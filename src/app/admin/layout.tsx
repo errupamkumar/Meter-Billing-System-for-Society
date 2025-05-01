@@ -1,15 +1,21 @@
 'use client';
 
 import { AppShell, NavItem } from '@/components/layout/app-shell';
-import { Settings, Users, Building, FileText, BarChart } from 'lucide-react';
+import { Settings, Users, Building, FileText, BarChart, Home, Landmark } from 'lucide-react'; // Added Home, Landmark
 import { usePathname } from 'next/navigation'; // Import usePathname
 
+// Updated Nav Items reflecting the new data model
 const adminNavItems: NavItem[] = [
   { href: '/admin/dashboard', label: 'Dashboard', icon: BarChart },
-  { href: '/admin/settings', label: 'Settings', icon: Settings },
-  { href: '/admin/users', label: 'Manage Users', icon: Users },
-  { href: '/admin/apartments', label: 'Manage Apartments', icon: Building },
+  // Consider adding pages for managing the new entities
+  { href: '/admin/companies', label: 'Companies', icon: Landmark }, // New
+  { href: '/admin/complexes', label: 'Complexes', icon: Home }, // New
+  { href: '/admin/buildings', label: 'Buildings', icon: Building }, // Changed context from Apartments
+  { href: '/admin/units', label: 'Units', icon: Users }, // Changed context from Users to Units (where users live)
+  { href: '/admin/users', label: 'User Accounts', icon: Users }, // Kept for managing logins/roles
+  { href: '/admin/meters', label: 'Meters', icon: Zap }, // New
   { href: '/admin/billing', label: 'Billing Config', icon: FileText },
+  { href: '/admin/settings', label: 'App Settings', icon: Settings }, // Renamed slightly
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

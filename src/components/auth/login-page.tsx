@@ -44,13 +44,30 @@ const loginSchema = z.object({
 
 type LoginFormValues = z.infer<typeof loginSchema>;
 
+// Mock user database
+const mockUsers = [
+  { email: 'admin@example.com', password: 'password', role: 'admin' },
+  { email: 'staff@example.com', password: 'password', role: 'staff' },
+  { email: 'user@example.com', password: 'password', role: 'user' },
+];
+
 // Mock authentication function (replace with actual authentication logic)
 const authenticateUser = async (values: LoginFormValues): Promise<boolean> => {
   console.log('Authenticating user:', values);
   // Simulate API call
   await new Promise((resolve) => setTimeout(resolve, 1000));
-  // Simple mock logic: allow login if password is 'password'
-  return values.password === 'password';
+
+  // Find user by email and role
+  const foundUser = mockUsers.find(
+    (user) => user.email === values.email && user.role === values.role
+  );
+
+  // Check if user exists and password matches
+  if (foundUser && foundUser.password === values.password) {
+    return true;
+  }
+
+  return false;
 };
 
 export function LoginPage() {
@@ -93,7 +110,7 @@ export function LoginPage() {
       } else {
         toast({
           title: 'Login Failed',
-          description: 'Invalid email or password.',
+          description: 'Invalid email, password, or role combination.',
           variant: 'destructive',
         });
       }
@@ -118,7 +135,7 @@ export function LoginPage() {
           </div>
           <CardTitle className="text-3xl font-bold">MeterMaestro</CardTitle>
           <CardDescription>
-            Access your electric meter readings and billing information.
+            Access your electric meter readings and billing information. Use 'password' for all roles.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -131,7 +148,7 @@ export function LoginPage() {
                   <FormItem>
                     <FormLabel>Email</FormLabel>
                     <FormControl>
-                      <Input placeholder="you@example.com" {...field} />
+                      <Input placeholder="admin/staff/user@example.com" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

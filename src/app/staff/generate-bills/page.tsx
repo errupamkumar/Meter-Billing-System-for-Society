@@ -20,7 +20,7 @@ import {
 } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/hooks/use-toast';
-import { FileText, Loader2, AlertCircle, Settings, ArrowLeft, Download, Printer, Building as BuildingIcon, User, Home } from 'lucide-react';
+import { FileText, Loader2, AlertCircle, Settings, ArrowLeft, Download, Printer, Building as BuildingIcon, User, Home, Maximize } from 'lucide-react';
 import type { Meter, MeterReading, Unit, Building, HousingComplex, RealEstateCompany } from '@/types/meter';
 import type { Bill, BillDetailsLineItem } from '@/types/billing'; // Updated import
 import Link from 'next/link';
@@ -79,13 +79,17 @@ const mockComplexes: (HousingComplex & { state?: string, stateCode?: string })[]
   { id: 'complexGamma', name: 'Gamma Gardens', realEstateCompanyId: 'comp2', address: '789 Pine Rd, Ranchi, Jharkhand 834001', state: 'Jharkhand', stateCode: '20' },
 ];
 
+// Updated Mock Buildings with types
 const mockBuildings: Building[] = [
-  { id: 'bldgA', name: 'Block A', housingComplexId: 'complexAlpha' },
-  { id: 'bldgBX12', name: 'BX/12 Daisy', housingComplexId: 'complexAlpha'}, // Example matching invoice structure
-  { id: 'bldgB', name: 'Block B', housingComplexId: 'complexAlpha' },
-  { id: 'bldgC', name: 'Tower West', housingComplexId: 'complexBeta' },
-  { id: 'bldgG1', name: 'Garden Villa 1', housingComplexId: 'complexGamma' },
+  { id: 'bldgA', name: 'Block A', housingComplexId: 'complexAlpha', type: 'Flats' },
+  { id: 'bldgBX12', name: 'BX/12 Daisy', housingComplexId: 'complexAlpha', type: 'Flats' }, // Example matching invoice structure
+  { id: 'bldgB', name: 'Block B', housingComplexId: 'complexAlpha', type: 'Flats' },
+  { id: 'bldgC', name: 'Tower West', housingComplexId: 'complexBeta', type: 'Flats' },
+  { id: 'bldgG1', name: 'Garden Villa 1', housingComplexId: 'complexGamma', type: 'Villa' },
+  { id: 'bldgDpx1', name: 'Duplex East 1', housingComplexId: 'complexAlpha', type: 'Duplex' },
+  { id: 'bldgBung1', name: 'Rose Bungalow', housingComplexId: 'complexBeta', type: 'Bungalow' },
 ];
+
 
 // Mock Users (Residents) - add more details
 const mockUsers: { id: string; name: string; }[] = [
@@ -95,20 +99,23 @@ const mockUsers: { id: string; name: string; }[] = [
     { id: 'userG', name: 'Gaurav Gupta'},
 ]
 
-const mockUnits: (Unit & { areaSqFt?: number })[] = [
+// Mock Units with areaSqFt
+const mockUnits: Unit[] = [
     { id: 'unitA101', number: 'A-101', buildingId: 'bldgBX12', ownerUserId: 'user3', areaSqFt: 1340.00 }, // Matched from invoice
     { id: 'unit102', number: '102', buildingId: 'bldgA', ownerUserId: 'user4', areaSqFt: 1200.00 },
-    { id: 'unit103', number: '103', buildingId: 'bldgA', areaSqFt: 1150.00 }, // Vacant
+    { id: 'unit103', number: 'Wing C', buildingId: 'bldgA', areaSqFt: 1150.00 }, // Vacant, updated name
     { id: 'unitB205', number: 'B-205', buildingId: 'bldgB', ownerUserId: 'userFiona', areaSqFt: 1450.00 },
     { id: 'unitC301', number: 'C-301', buildingId: 'bldgC', areaSqFt: 1600.00 },
     { id: 'unitG1A', number: 'G1-A', buildingId: 'bldgG1', ownerUserId: 'userG', areaSqFt: 1800.00 },
+    { id: 'unitDpxE1', number: 'East 1', buildingId: 'bldgDpx1', areaSqFt: 1950.00 }, // Duplex Unit
+    { id: 'unitBungR', number: 'Rose', buildingId: 'bldgBung1', areaSqFt: 2500.00 }, // Bungalow Unit
 ];
 
 // Mock Meters (focus on unit meters for billing - may not be needed for this specific bill format)
 const mockMeters: Meter[] = [
   { id: 'SN_A101', type: 'unit', ownerId: 'unitA101', locationDescription: 'Apt A-101', lastReading: 12050, buildingId: 'bldgBX12', complexId: 'complexAlpha', lastReadingDate: '2024-07-15T10:00:00Z' }, // Meter for A-101
   { id: 'SN1002B', type: 'unit', ownerId: 'unit102', locationDescription: 'Apt 102 (Block A)', lastReading: 8765, buildingId: 'bldgA', complexId: 'complexAlpha', lastReadingDate: '2024-07-14T11:30:00Z' },
-  { id: 'SN1003D', type: 'unit', ownerId: 'unit103', locationDescription: 'Apt 103 (Block A)', lastReading: 5500, buildingId: 'bldgA', complexId: 'complexAlpha', lastReadingDate: '2024-07-15T11:00:00Z' },
+  { id: 'SN1003D', type: 'unit', ownerId: 'unit103', locationDescription: 'Wing C (Block A)', lastReading: 5500, buildingId: 'bldgA', complexId: 'complexAlpha', lastReadingDate: '2024-07-15T11:00:00Z' },
   { id: 'SN2005C', type: 'unit', ownerId: 'unitB205', locationDescription: 'Apt B-205 (Block B)', lastReading: 21340, buildingId: 'bldgB', complexId: 'complexAlpha', lastReadingDate: '2024-07-16T09:15:00Z' },
   { id: 'SN_TW_301', type: 'unit', ownerId: 'unitC301', locationDescription: 'Apt C-301 (Tower West)', lastReading: 15000, buildingId: 'bldgC', complexId: 'complexBeta', lastReadingDate: '2024-07-10T14:00:00Z' },
   { id: 'SN_GV1_A', type: 'unit', ownerId: 'unitG1A', locationDescription: 'Villa G1-A (Gamma Gardens)', lastReading: 3200, buildingId: 'bldgG1', complexId: 'complexGamma', lastReadingDate: '2024-07-12T10:30:00Z' },
@@ -180,7 +187,7 @@ const calculateBillForUnit = async (unitId: string, config: BillingConfig, billD
 
   const unit = mockUnits.find(u => u.id === unitId);
   if (!unit) return { error: `Unit ${unitId} not found.` };
-  if (!unit.areaSqFt) return { error: `Area (sq.ft.) not defined for Unit ${unitId}.` };
+  if (!unit.areaSqFt) return { error: `Area (sq.ft.) not defined for Unit ${unit.number}.` };
 
   // Meter readings might not be directly used for this bill format, but kept for context
   const meter = mockMeters.find(m => m.type === 'unit' && m.ownerId === unitId);
@@ -233,7 +240,7 @@ const calculateBillForUnit = async (unitId: string, config: BillingConfig, billD
 
 
   // Calculate Maintenance Charges based on sq. ft.
-  const area = unit.areaSqFt;
+  const area = unit.areaSqFt; // Use area from the unit object
   const capitalMaintenance = (config.capitalMaintenanceRatePerSqFt ?? 0) * area;
   const fixedMaintenance = (config.fixedMaintenanceRatePerSqFt ?? 0) * area;
   const liftMaintenance = (config.liftMaintenanceRatePerSqFt ?? 0) * area;
@@ -326,7 +333,7 @@ const calculateBillForUnit = async (unitId: string, config: BillingConfig, billD
 
 
     // Denormalized data for display
-    unitDetails: unit,
+    unitDetails: unit, // Includes areaSqFt now
     buildingDetails: mockBuildings.find(b => b.id === unit.buildingId),
     complexDetails: mockComplexes.find(c => c.id === (mockBuildings.find(b => b.id === unit.buildingId)?.housingComplexId)),
     companyDetails: mockCompanies.find(co => co.id === (mockComplexes.find(c => c.id === (mockBuildings.find(b => b.id === unit.buildingId)?.housingComplexId))?.realEstateCompanyId)),
@@ -403,7 +410,9 @@ const BillPreview: React.FC<BillPreviewProps> = ({ bill }) => {
                         <div className="font-bold">Unit No:</div>
                         <div className="flex justify-between">
                              <span>{unitDetails?.number ?? 'N/A'}</span>
-                             <span className="font-bold mr-1">Area (sq.ft): {unitDetails?.areaSqFt?.toFixed(2) ?? 'N/A'}</span>
+                             <span className="font-bold mr-1 flex items-center gap-1">
+                                <Maximize className="h-2 w-2" /> Area (sq.ft): {unitDetails?.areaSqFt?.toFixed(2) ?? 'N/A'}
+                            </span>
                         </div>
 
 
@@ -838,7 +847,7 @@ export default function StaffGenerateBillPage() {
                      <SelectContent>
                          {buildingsInComplex.map(building => (
                              <SelectItem key={building.id} value={building.id}>
-                                 {building.name}
+                                 {building.name} {building.type ? `(${building.type})` : ''}
                              </SelectItem>
                          ))}
                      </SelectContent>
@@ -847,19 +856,19 @@ export default function StaffGenerateBillPage() {
 
              {/* Unit Selector */}
               <div className="space-y-1">
-                 <Label htmlFor="unit-select">Unit</Label>
+                 <Label htmlFor="unit-select">Unit / Wing</Label>
                  <Select
                     value={selectedUnitId}
                     onValueChange={setSelectedUnitId}
                     disabled={!selectedBuildingId}
                  >
                      <SelectTrigger id="unit-select">
-                         <SelectValue placeholder="Select Unit..." />
+                         <SelectValue placeholder="Select Unit/Wing..." />
                      </SelectTrigger>
                      <SelectContent>
                          {unitsInBuilding.length > 0 ? unitsInBuilding.map(unit => (
                              <SelectItem key={unit.id} value={unit.id}>
-                                 Unit {unit.number} ({mockUsers.find(u => u.id === unit.ownerUserId)?.name ?? 'Unassigned'})
+                                 {unit.number} ({mockUsers.find(u => u.id === unit.ownerUserId)?.name ?? 'Unassigned'})
                              </SelectItem>
                          )) : <SelectItem value="-" disabled>No occupied units in building</SelectItem>}
                      </SelectContent>

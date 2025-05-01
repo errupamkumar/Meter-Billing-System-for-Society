@@ -35,17 +35,21 @@ export interface Building {
   id: string;
   name: string; // e.g., "Block A", "Tower West"
   housingComplexId: string; // Belongs to a Housing Complex
+  type?: 'Flats' | 'Bungalow' | 'Duplex' | 'Villa' | 'Other'; // Type of building structure
 }
 
 /**
- * Represents a Unit (Apartment) within a Building.
+ * Represents a Unit (Apartment/Wing) within a Building.
  */
 export interface Unit {
   id: string;
-  number: string; // e.g., "101", "A-205"
+  number: string; // e.g., "101", "A-205", "Wing C"
   buildingId: string; // Belongs to a Building
   ownerUserId?: string; // ID of the User who owns/resides here
-  areaSqFt?: number; // Area in square feet
+  /**
+   * Area of the unit in square feet, used for maintenance and other area-based charges.
+   */
+  areaSqFt?: number;
 }
 
 /**

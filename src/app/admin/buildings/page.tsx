@@ -33,13 +33,16 @@ import { MoreHorizontal, PlusCircle, Trash2, Edit, Building, Home } from "lucide
  } from "@/components/ui/alert-dialog";
  import { toast } from '@/hooks/use-toast';
  import type { Building as BuildingType, HousingComplex } from '@/types/meter'; // Renamed import
+ import { Badge } from '@/components/ui/badge'; // Import Badge
 
-// Mock data (replace with API calls)
-const mockBuildings: (BuildingType & { complexName?: string })[] = [ // Added complexName for display
-  { id: 'bldgA', name: 'Block A', housingComplexId: 'complexAlpha', complexName: 'Complex Alpha' },
-  { id: 'bldgB', name: 'Block B', housingComplexId: 'complexAlpha', complexName: 'Complex Alpha' },
-  { id: 'bldgC', name: 'Tower West', housingComplexId: 'complexBeta', complexName: 'Beta Residences' },
-  { id: 'bldgG1', name: 'Garden Villa 1', housingComplexId: 'complexGamma', complexName: 'Gamma Gardens' },
+// Mock data (replace with API calls) - Added 'type' field
+const mockBuildings: (BuildingType & { complexName?: string })[] = [
+  { id: 'bldgA', name: 'Block A', housingComplexId: 'complexAlpha', complexName: 'Complex Alpha', type: 'Flats' },
+  { id: 'bldgB', name: 'Block B', housingComplexId: 'complexAlpha', complexName: 'Complex Alpha', type: 'Flats' },
+  { id: 'bldgC', name: 'Tower West', housingComplexId: 'complexBeta', complexName: 'Beta Residences', type: 'Flats' },
+  { id: 'bldgG1', name: 'Garden Villa 1', housingComplexId: 'complexGamma', complexName: 'Gamma Gardens', type: 'Villa' },
+  { id: 'bldgDpx1', name: 'Duplex East 1', housingComplexId: 'complexAlpha', complexName: 'Complex Alpha', type: 'Duplex' },
+  { id: 'bldgBung1', name: 'Rose Bungalow', housingComplexId: 'complexBeta', complexName: 'Beta Residences', type: 'Bungalow' },
 ];
 const mockComplexes: HousingComplex[] = [ // Needed for filtering/adding
   { id: 'complexAlpha', name: 'Complex Alpha', realEstateCompanyId: 'comp1', address: '123 Main St' },
@@ -64,7 +67,8 @@ export default function AdminBuildingsPage() {
 
   const filteredBuildings = buildings.filter(bldg =>
      bldg.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-     (bldg.complexName && bldg.complexName.toLowerCase().includes(searchTerm.toLowerCase()))
+     (bldg.complexName && bldg.complexName.toLowerCase().includes(searchTerm.toLowerCase())) ||
+     (bldg.type && bldg.type.toLowerCase().includes(searchTerm.toLowerCase())) // Filter by type
   );
 
    return (
@@ -80,7 +84,7 @@ export default function AdminBuildingsPage() {
       </div>
 
        <Input
-          placeholder="Search by building name or complex..."
+          placeholder="Search by name, complex, or type..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           className="max-w-sm"
@@ -92,7 +96,7 @@ export default function AdminBuildingsPage() {
             <TableRow>
               <TableHead>Building Name</TableHead>
               <TableHead>Housing Complex</TableHead>
-              {/* Add more columns like Number of Units? */}
+              <TableHead>Building Type</TableHead> {/* New column */}
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -107,6 +111,9 @@ export default function AdminBuildingsPage() {
                         {bldg.complexName || bldg.housingComplexId} {/* Show name if available */}
                      </div>
                   </TableCell>
+                   <TableCell>
+                      {bldg.type ? <Badge variant="secondary">{bldg.type}</Badge> : <span className="text-muted-foreground">N/A</span>}
+                   </TableCell> {/* New cell */}
                   <TableCell className="text-right">
                     <AlertDialog>
                        <DropdownMenu>
@@ -160,7 +167,7 @@ export default function AdminBuildingsPage() {
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={3} className="h-24 text-center">
+                <TableCell colSpan={4} className="h-24 text-center"> {/* Adjusted colspan */}
                   No buildings found matching your criteria.
                 </TableCell>
               </TableRow>

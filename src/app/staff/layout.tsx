@@ -1,13 +1,14 @@
 'use client';
 
 import { AppShell, NavItem } from '@/components/layout/app-shell';
-import { Edit, ListChecks, BarChart } from 'lucide-react';
+import { Edit, ListChecks, BarChart, FileText } from 'lucide-react'; // Added FileText
 import { usePathname } from 'next/navigation';
 
 const staffNavItems: NavItem[] = [
    { href: '/staff/dashboard', label: 'Dashboard', icon: BarChart },
    { href: '/staff/enter-reading', label: 'Enter Reading', icon: Edit },
    { href: '/staff/view-readings', label: 'View Readings', icon: ListChecks },
+   { href: '/staff/generate-bills', label: 'Generate Bills', icon: FileText }, // Added Generate Bills link
 ];
 
 export default function StaffLayout({ children }: { children: React.ReactNode }) {

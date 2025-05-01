@@ -24,7 +24,7 @@ import { FileText, Loader2, AlertCircle, Settings, ArrowLeft, Download, Printer 
 import type { Meter, MeterReading, Unit, Building, HousingComplex } from '@/types/meter';
 import type { Bill } from '@/types/billing';
 import Link from 'next/link';
-import { format, parseISO } from 'date-fns';
+import { format, parseISO, isValid } from 'date-fns';
 
 // --- Mock Data & Functions (Replace with API calls/React Query) ---
 
@@ -67,7 +67,7 @@ const mockBuildings: Building[] = [
 const mockUnits: Unit[] = [
     { id: 'unit101', number: '101', buildingId: 'bldgA', ownerUserId: 'user3'},
     { id: 'unit102', number: '102', buildingId: 'bldgA', ownerUserId: 'user4'},
-    { id: 'unit103', number: '103', buildingId: 'bldgA' },
+    { id: 'unit103', number: '103', buildingId: 'bldgA' }, // Vacant
     { id: 'unitB205', number: '205', buildingId: 'bldgB', ownerUserId: 'userFiona'},
     { id: 'unitC301', number: 'C-301', buildingId: 'bldgC'},
     { id: 'unitG1A', number: 'A', buildingId: 'bldgG1'},
@@ -77,18 +77,18 @@ const mockUnits: Unit[] = [
 const mockMeters: Meter[] = [
   { id: 'SN1001A', type: 'unit', ownerId: 'unit101', locationDescription: 'Apt 101 (Block A)', lastReading: 12050, buildingId: 'bldgA', complexId: 'complexAlpha', lastReadingDate: '2024-07-15T10:00:00Z' },
   { id: 'SN1002B', type: 'unit', ownerId: 'unit102', locationDescription: 'Apt 102 (Block A)', lastReading: 8765, buildingId: 'bldgA', complexId: 'complexAlpha', lastReadingDate: '2024-07-14T11:30:00Z' },
-  { id: 'SN1003D', type: 'unit', ownerId: 'unit103', locationDescription: 'Apt 103 (Block A)', lastReading: 5500, buildingId: 'bldgA', complexId: 'complexAlpha', lastReadingDate: '2024-06-15T11:00:00Z' },
+  { id: 'SN1003D', type: 'unit', ownerId: 'unit103', locationDescription: 'Apt 103 (Block A)', lastReading: 5500, buildingId: 'bldgA', complexId: 'complexAlpha', lastReadingDate: '2024-07-15T11:00:00Z' }, // Updated date for unit 103
   { id: 'SN2005C', type: 'unit', ownerId: 'unitB205', locationDescription: 'Apt 205 (Block B)', lastReading: 21340, buildingId: 'bldgB', complexId: 'complexAlpha', lastReadingDate: '2024-07-16T09:15:00Z' },
   { id: 'SN_TW_301', type: 'unit', ownerId: 'unitC301', locationDescription: 'Apt C-301 (Tower West)', lastReading: 15000, buildingId: 'bldgC', complexId: 'complexBeta', lastReadingDate: '2024-07-10T14:00:00Z' },
   { id: 'SN_GV1_A', type: 'unit', ownerId: 'unitG1A', locationDescription: 'Villa A (Gamma Gardens)', lastReading: 3200, buildingId: 'bldgG1', complexId: 'complexGamma', lastReadingDate: '2024-07-12T10:30:00Z' },
 ];
 
-// Mock Readings (including previous readings)
+// Mock Readings (ensure enough history for calculation)
 const mockReadings: MeterReading[] = [
-   // Current readings (match mockMeters lastReadingDate)
+   // Current readings (match mockMeters lastReadingDate where applicable)
    { id: 'r1', meterId: 'SN1001A', readingValue: 12050, readingDate: '2024-07-15T10:00:00Z', enteredBy: 'Bob Staff' },
    { id: 'r2', meterId: 'SN1002B', readingValue: 8765, readingDate: '2024-07-14T11:30:00Z', enteredBy: 'Eve Staff' },
-   { id: 'r11', meterId: 'SN1003D', readingValue: 5500, readingDate: '2024-06-15T11:00:00Z', enteredBy: 'Bob Staff' },
+   { id: 'r11', meterId: 'SN1003D', readingValue: 5500, readingDate: '2024-07-15T11:00:00Z', enteredBy: 'Bob Staff' }, // Reading for unit 103
    { id: 'r3', meterId: 'SN2005C', readingValue: 21340, readingDate: '2024-07-16T09:15:00Z', enteredBy: 'Bob Staff' },
    { id: 'r20', meterId: 'SN_TW_301', readingValue: 15000, readingDate: '2024-07-10T14:00:00Z', enteredBy: 'Eve Staff'},
    { id: 'r21', meterId: 'SN_GV1_A', readingValue: 3200, readingDate: '2024-07-12T10:30:00Z', enteredBy: 'Bob Staff'},
@@ -96,16 +96,21 @@ const mockReadings: MeterReading[] = [
    // Previous readings (needed for calculation)
    { id: 'r4', meterId: 'SN1001A', readingValue: 11900, readingDate: '2024-06-15T10:05:00Z', enteredBy: 'Bob Staff' },
    { id: 'r5', meterId: 'SN1002B', readingValue: 8600, readingDate: '2024-06-14T11:35:00Z', enteredBy: 'Eve Staff' },
-   { id: 'r12', meterId: 'SN1003D', readingValue: 5350, readingDate: '2024-05-15T11:05:00Z', enteredBy: 'Bob Staff' },
+   { id: 'r12', meterId: 'SN1003D', readingValue: 5350, readingDate: '2024-06-15T11:05:00Z', enteredBy: 'Bob Staff' }, // Previous for unit 103
    { id: 'r10', meterId: 'SN2005C', readingValue: 21150, readingDate: '2024-06-16T09:20:00Z', enteredBy: 'Bob Staff' },
    { id: 'r22', meterId: 'SN_TW_301', readingValue: 14750, readingDate: '2024-06-10T14:05:00Z', enteredBy: 'Eve Staff'},
    { id: 'r23', meterId: 'SN_GV1_A', readingValue: 3050, readingDate: '2024-06-12T10:35:00Z', enteredBy: 'Bob Staff'},
+
+   // Older readings
+   { id: 'r30', meterId: 'SN1001A', readingValue: 11750, readingDate: '2024-05-15T10:00:00Z', enteredBy: 'Bob Staff' },
+   { id: 'r31', meterId: 'SN1002B', readingValue: 8450, readingDate: '2024-05-14T11:30:00Z', enteredBy: 'Eve Staff' },
+   { id: 'r32', meterId: 'SN1003D', readingValue: 5200, readingDate: '2024-05-15T11:00:00Z', enteredBy: 'Bob Staff' },
 ];
 
-// Mock function to calculate a single bill for a unit
+// Mock function to calculate a single bill for a unit based on last two readings
 const calculateBillForUnit = async (unitId: string, config: BillingConfig): Promise<Bill | { error: string }> => {
   console.log(`Calculating bill for Unit ID: ${unitId}`);
-  await new Promise(resolve => setTimeout(resolve, 500)); // Simulate calculation time
+  await new Promise(resolve => setTimeout(resolve, 200)); // Simulate calculation time
 
   const meter = mockMeters.find(m => m.type === 'unit' && m.ownerId === unitId);
   if (!meter) {
@@ -113,48 +118,44 @@ const calculateBillForUnit = async (unitId: string, config: BillingConfig): Prom
   }
 
   const today = new Date();
-  const currentMonth = today.getMonth();
-  const currentYear = today.getFullYear();
+  const calculationCutoffDate = new Date(); // Use current time as cutoff
 
-  // Simplified: Bill for the period ending roughly last month. A real app would use cycle day more precisely.
-  let billPeriodEnd = new Date(currentYear, currentMonth, 1); // Start of current month as proxy for end date
-  billPeriodEnd.setDate(billPeriodEnd.getDate() -1); // End of last month
-  let billPeriodStart = new Date(billPeriodEnd);
-  billPeriodStart.setMonth(billPeriodStart.getMonth() - 1); // Approximately one month before
+  // Find the two most recent readings *before or on* the cutoff date
+  const relevantReadings = mockReadings
+    .filter(r => r.meterId === meter.id && isValid(parseISO(r.readingDate)) && parseISO(r.readingDate) <= calculationCutoffDate)
+    .sort((a, b) => parseISO(b.readingDate).getTime() - parseISO(a.readingDate).getTime());
 
-  const billDate = today;
-  let dueDate = new Date(billDate);
-  dueDate.setDate(dueDate.getDate() + 28);
-
-  // Find latest reading *before or on* the bill period end date
-     const latestReading = mockReadings
-         .filter(r => r.meterId === meter.id && new Date(r.readingDate) <= billPeriodEnd)
-         .sort((a, b) => new Date(b.readingDate).getTime() - new Date(a.readingDate).getTime())[0];
-
-     // Find the reading *just before* the latest reading (simplification)
-     const previousReading = mockReadings
-         .filter(r => r.meterId === meter.id && (!latestReading || new Date(r.readingDate) < new Date(latestReading.readingDate)))
-         .sort((a, b) => new Date(b.readingDate).getTime() - new Date(a.readingDate).getTime())[0];
-
-
-  if (!latestReading || !previousReading) {
-    return { error: `Could not find sufficient reading history for meter ${meter.id} in the billing period.` };
+  if (relevantReadings.length < 2) {
+    return { error: `Insufficient reading history for meter ${meter.id}. At least two readings are required.` };
   }
 
+  const latestReading = relevantReadings[0];
+  const previousReading = relevantReadings[1];
+
+   // Ensure readings are valid dates after finding them
+   if (!isValid(parseISO(latestReading.readingDate)) || !isValid(parseISO(previousReading.readingDate))) {
+     return { error: `Invalid date format found in readings for meter ${meter.id}.` };
+   }
+
   if (latestReading.readingValue < previousReading.readingValue) {
-    return { error: `Error for meter ${meter.id}: Current reading (${latestReading.readingValue}) is less than previous (${previousReading.readingValue}). Cannot generate bill.` };
+    // Consider flagging this instead of outright error in a real app
+    return { error: `Error for meter ${meter.id}: Current reading (${latestReading.readingValue} on ${format(parseISO(latestReading.readingDate), 'P')}) is less than previous reading (${previousReading.readingValue} on ${format(parseISO(previousReading.readingDate), 'P')}). Cannot generate bill.` };
   }
 
   const usageKwh = latestReading.readingValue - previousReading.readingValue;
   const amountDue = usageKwh * config.billingRatePerKwh;
   const unit = mockUnits.find(u => u.id === unitId);
 
+  const billDate = today;
+  let dueDate = new Date(billDate);
+  dueDate.setDate(dueDate.getDate() + 28); // Simple due date logic
+
   const generatedBill: Bill = {
-    id: `bill_${unitId}_${billPeriodEnd.toISOString().split('T')[0]}`,
+    id: `bill_${unitId}_${latestReading.readingDate.split('T')[0]}`, // Use latest reading date in ID
     unitId: unitId,
     userId: unit?.ownerUserId,
-    billPeriodStart: previousReading.readingDate, // Use actual previous reading date
-    billPeriodEnd: latestReading.readingDate,     // Use actual latest reading date
+    billPeriodStart: previousReading.readingDate, // Actual previous reading date
+    billPeriodEnd: latestReading.readingDate,     // Actual latest reading date
     billDate: billDate.toISOString(),
     dueDate: dueDate.toISOString(),
     amountDue: parseFloat(amountDue.toFixed(2)),
@@ -267,9 +268,6 @@ export default function StaffGenerateBillPage() {
     const handleExportPdf = () => {
         if (!generatedBill) return;
         // TODO: Implement PDF generation logic here
-        // This could involve:
-        // 1. Sending `generatedBill` data to a backend endpoint that generates a PDF.
-        // 2. Using a client-side library like jsPDF or react-pdf to generate the PDF directly.
         toast({ title: "Export PDF (Not Implemented)", description: "Functionality to generate PDF bill needs to be added." });
         console.log("Exporting Bill as PDF:", generatedBill);
     };
@@ -277,10 +275,9 @@ export default function StaffGenerateBillPage() {
      const handlePrintBill = () => {
         if (!generatedBill) return;
         // TODO: Implement print logic
-        // This might involve opening a print dialog for the preview section or generating a print-friendly format.
         toast({ title: "Print Bill (Not Implemented)", description: "Functionality to print the bill needs to be added." });
         console.log("Printing Bill:", generatedBill);
-        // window.print(); // Basic browser print - may need refinement
+        // Consider using a dedicated print component or styling for better results than window.print()
     };
 
   const ownerName = useMemo(() => {
@@ -297,6 +294,18 @@ export default function StaffGenerateBillPage() {
       return owner?.name || `User ID: ${unit.ownerUserId}`;
   }, [selectedUnitId]);
 
+  // Helper to safely format dates
+   const formatDateSafe = (dateString: string | undefined, formatString: string = 'PPP') => {
+       if (!dateString) return 'N/A';
+       try {
+           const date = parseISO(dateString);
+           return isValid(date) ? format(date, formatString) : 'Invalid Date';
+       } catch (error) {
+           console.error("Date formatting error:", error);
+           return 'Invalid Date';
+       }
+   };
+
 
   return (
     <div className="space-y-6">
@@ -311,7 +320,7 @@ export default function StaffGenerateBillPage() {
          </Button>
       </div>
       <p className="text-muted-foreground">
-        Select a unit to calculate and preview its electricity bill based on the current billing configuration.
+        Select a unit to calculate and preview its electricity bill based on the two most recent readings and current billing configuration.
       </p>
 
       <Card>
@@ -335,7 +344,7 @@ export default function StaffGenerateBillPage() {
               </div>
           ) : (
                <p className="text-sm text-muted-foreground">
-                  Using Rate: ${billingConfig.billingRatePerKwh.toFixed(2)}/kWh | Cycle Day: {billingConfig.billingCycleDay}
+                  Using Rate: ${billingConfig.billingRatePerKwh.toFixed(3)}/kWh | Cycle Day: {billingConfig.billingCycleDay} | Late Fee: {billingConfig.lateFeePercentage}%
               </p>
           )}
 
@@ -442,33 +451,33 @@ export default function StaffGenerateBillPage() {
                     <div><strong>Unit:</strong> {mockUnits.find(u => u.id === generatedBill.unitId)?.number} ({mockBuildings.find(b => b.id === mockUnits.find(u => u.id === generatedBill.unitId)?.buildingId)?.name})</div>
                     <div><strong>Resident:</strong> {ownerName}</div>
                     <div><strong>Bill ID:</strong> <span className="font-mono text-xs">{generatedBill.id}</span></div>
-                    <div><strong>Bill Date:</strong> {format(parseISO(generatedBill.billDate), 'PPP')}</div>
-                    <div><strong>Billing Period:</strong> {format(parseISO(generatedBill.billPeriodStart), 'PPP')} - {format(parseISO(generatedBill.billPeriodEnd), 'PPP')}</div>
-                     <div><strong>Due Date:</strong> <span className="font-semibold">{format(parseISO(generatedBill.dueDate), 'PPP')}</span></div>
+                    <div><strong>Bill Date:</strong> {formatDateSafe(generatedBill.billDate)}</div>
+                    <div><strong>Billing Period:</strong> {formatDateSafe(generatedBill.billPeriodStart)} - {formatDateSafe(generatedBill.billPeriodEnd)}</div>
+                     <div><strong>Due Date:</strong> <span className="font-semibold">{formatDateSafe(generatedBill.dueDate)}</span></div>
                 </div>
 
                 <div className="mt-4 pt-4 border-t">
                     <h4 className="font-semibold mb-2">Usage Details</h4>
                     <div className="grid grid-cols-2 gap-x-8 gap-y-1 text-sm">
-                         <div>Previous Reading ({format(parseISO(generatedBill.billPeriodStart), 'PP')}):</div>
+                         <div>Previous Reading ({formatDateSafe(generatedBill.billPeriodStart, 'PP')}):</div>
                          <div className="text-right">{generatedBill.startReadingValue?.toLocaleString()} kWh</div>
-                         <div>Current Reading ({format(parseISO(generatedBill.billPeriodEnd), 'PP')}):</div>
+                         <div>Current Reading ({formatDateSafe(generatedBill.billPeriodEnd, 'PP')}):</div>
                          <div className="text-right">{generatedBill.endReadingValue?.toLocaleString()} kWh</div>
                          <div className="font-medium">Total Usage:</div>
-                         <div className="text-right font-medium">{generatedBill.usageKwh.toLocaleString()} kWh</div>
+                         <div className="text-right font-medium">{generatedBill.usageKwh?.toLocaleString() ?? 'N/A'} kWh</div>
                     </div>
                 </div>
 
                 <div className="mt-4 pt-4 border-t">
                     <h4 className="font-semibold mb-2">Charges</h4>
                      <div className="grid grid-cols-2 gap-x-8 gap-y-1 text-sm">
-                          <div>Electricity Usage ({generatedBill.usageKwh} kWh @ ${generatedBill.billingRatePerKwh?.toFixed(3)}/kWh):</div>
+                          <div>Electricity Usage ({generatedBill.usageKwh?.toLocaleString() ?? '?'} kWh @ ${generatedBill.billingRatePerKwh?.toFixed(3)}/kWh):</div>
                          <div className="text-right">${(generatedBill.usageKwh * (generatedBill.billingRatePerKwh || 0)).toFixed(2)}</div>
                          {/* Add Common Area Charges row here if implemented */}
                          {/* <div>Common Area Charges:</div>
                          <div className="text-right">${generatedBill.commonAreaCharge?.toFixed(2)}</div> */}
                           <div className="mt-2 pt-2 border-t font-bold text-base">Amount Due:</div>
-                         <div className="mt-2 pt-2 border-t font-bold text-base text-right">${generatedBill.amountDue.toFixed(2)}</div>
+                         <div className="mt-2 pt-2 border-t font-bold text-base text-right">${generatedBill.amountDue?.toFixed(2)}</div>
                     </div>
                 </div>
 

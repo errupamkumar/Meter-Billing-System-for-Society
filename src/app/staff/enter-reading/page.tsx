@@ -39,8 +39,9 @@ import { toast } from '@/hooks/use-toast';
 import { useState, useEffect } from 'react'; // Import useEffect
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
-import { CalendarIcon, Save, Zap, Building, MapPin } from 'lucide-react';
+import { CalendarIcon, Save, Zap, Building, MapPin, ArrowLeft, Loader2 } from 'lucide-react';
 import type { Meter, MeterReading } from '@/types/meter'; // Import new types
+import Link from 'next/link';
 
 // Mock data reflecting the new Meter structure (replace with API call)
 const mockMeters: Meter[] = [
@@ -317,11 +318,11 @@ export default function StaffEnterReadingPage() {
                 )}
               />
 
-
-              <Button type="submit" disabled={isLoading || !selectedMeterId} className="w-full">
+            <div className="flex gap-2">
+              <Button type="submit" disabled={isLoading || !selectedMeterId}>
                 {isLoading ? (
                    <div className="flex items-center gap-2">
-                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground border-t-primary" />
+                    <Loader2 className="h-4 w-4 animate-spin" />
                     <span>Saving...</span>
                   </div>
                 ) : (
@@ -331,6 +332,12 @@ export default function StaffEnterReadingPage() {
                    </div>
                 )}
               </Button>
+               <Button variant="outline" asChild>
+                    <Link href="/staff/dashboard">
+                        <ArrowLeft className="mr-2 h-4 w-4" /> Back to Dashboard
+                    </Link>
+                </Button>
+            </div>
             </form>
           </Form>
         </CardContent>

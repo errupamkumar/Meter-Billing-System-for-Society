@@ -1,0 +1,90 @@
+/* /public/print-styles.css */
+
+@media print {
+  body {
+    font-family: 'Times New Roman', Times, serif; /* Or another standard print font */
+    font-size: 9pt; /* Adjust base font size for print */
+    color: black;
+    background-color: white;
+    margin: 0.5in; /* Typical print margins */
+    -webkit-print-color-adjust: exact; /* Ensure background colors/styles print in WebKit */
+            print-color-adjust: exact; /* Standard property */
+  }
+
+  /* Hide elements not meant for printing */
+  .no-print {
+    display: none !important;
+  }
+
+  /* Ensure the bill preview takes full width and removes card styling */
+  .bill-preview {
+    border: 1px solid black !important; /* Keep a simple border for structure */
+    box-shadow: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0.25in !important; /* Add some internal padding */
+    font-size: 9pt !important; /* Ensure consistent font size */
+  }
+
+  .bill-preview .text-xs { font-size: 8pt !important; }
+  .bill-preview .text-sm { font-size: 9pt !important; }
+  .bill-preview .text-lg { font-size: 11pt !important; }
+  .bill-preview .text-\[10px\] { font-size: 8pt !important; }
+  .bill-preview .text-\[11px\] { font-size: 9pt !important; }
+  .bill-preview .text-\[9px\] { font-size: 7pt !important; }
+
+
+  /* Table styling for print */
+  table, th, td {
+     border-color: black !important;
+     color: black !important;
+     padding: 2px 4px !important; /* Reduce padding for print */
+  }
+
+  thead {
+    background-color: #e2e8f0 !important; /* Light gray background for headers */
+  }
+
+  /* Ensure separators are visible */
+  hr, .separator {
+      border-color: black !important;
+      opacity: 1 !important;
+  }
+
+  /* Adjust spacing */
+  .mb-1 { margin-bottom: 0.1in !important; }
+  .mb-2 { margin-bottom: 0.2in !important; }
+  .p-1 { padding: 0.05in !important; }
+  .p-0\.5 { padding: 0.025in !important; }
+
+
+  /* Prevent page breaks inside key sections if possible */
+  .flex, .grid, table, thead, tbody, tr {
+      page-break-inside: avoid !important;
+  }
+  .bill-preview > div {
+       page-break-inside: avoid !important;
+  }
+
+
+  /* Style links for print (optional) */
+  a {
+    color: black !important;
+    text-decoration: none !important;
+  }
+
+  /* Hide placeholder elements specifically */
+   [data-placeholder="true"] {
+      display: none !important;
+   }
+
+   /* Ensure QR code placeholder is visible if needed, or hide */
+   .qr-code-placeholder svg {
+      display: block !important; /* Or display: none; if you don't want it */
+   }
+}
+
+/* Styles for screen - these won't apply when printing */
+@media screen {
+    /* You can add screen-specific overrides here if needed */
+}

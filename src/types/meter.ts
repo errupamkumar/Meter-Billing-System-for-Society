@@ -8,6 +8,12 @@
 export interface RealEstateCompany {
   id: string;
   name: string;
+  regnNo?: string; // Registration number
+  address?: string; // Registered office address
+  pan?: string; // PAN number
+  gstin?: string; // GST Identification Number
+  sac?: string; // Service Accounting Code
+  logoUrl?: string; // URL for the company logo
 }
 
 /**
@@ -18,6 +24,8 @@ export interface HousingComplex {
   name: string;
   realEstateCompanyId: string; // Belongs to a Real Estate Company
   address: string;
+  state?: string; // e.g., Jharkhand
+  stateCode?: string; // e.g., 20
 }
 
 /**
@@ -37,17 +45,20 @@ export interface Unit {
   number: string; // e.g., "101", "A-205"
   buildingId: string; // Belongs to a Building
   ownerUserId?: string; // ID of the User who owns/resides here
+  areaSqFt?: number; // Area in square feet
 }
 
 /**
  * Represents a Common Area within a Building or Housing Complex.
+ * (Potentially useful for allocating common area charges later)
  */
-export interface CommonArea {
-  id: string;
-  name: string; // e.g., "Staircase", "Lift", "Park Lighting", "Street Lights"
-  locationType: 'building' | 'complex';
-  locationId: string; // ID of the Building or HousingComplex it belongs to
-}
+// export interface CommonArea {
+//   id: string;
+//   name: string; // e.g., "Staircase", "Lift", "Park Lighting", "Street Lights"
+//   locationType: 'building' | 'complex';
+//   locationId: string; // ID of the Building or HousingComplex it belongs to
+// }
+
 
 /**
  * Represents an Electric Meter.
@@ -75,4 +86,17 @@ export interface Meter {
   enteredBy: string; // Staff name or ID
   notes?: string;
   flagged?: boolean; // Indicates potential issue (e.g., lower than previous)
+}
+
+/**
+ * Represents a User Account in the system, focusing on login and role.
+ * Re-declared here from auth.ts for simplicity in meter.ts context if needed,
+ * but ideally imported from a central auth types file.
+ */
+ export interface User {
+  id: string;
+  name: string;
+  email?: string; // Email might not be needed everywhere
+  // role?: 'admin' | 'staff' | 'user';
+  // status?: 'active' | 'inactive';
 }

@@ -34,18 +34,22 @@ import type { Meter, MeterReading } from '@/types/meter'; // Import new types
 
 // Mock data structure for readings (replace with API call)
 // Assuming MeterReading now has meterId and optionally denormalized locationDescription
+// Use consistent data with enter-reading page
 const mockReadings: (MeterReading & { meterLocationDescription: string, meterType: Meter['type'] })[] = [ // Added denormalized fields
   { id: 'r1', meterId: 'SN1001A', meterLocationDescription: 'Apt 101 (Block A)', meterType: 'unit', readingValue: 12050, readingDate: '2024-07-15T10:00:00Z', enteredBy: 'Bob Staff' },
   { id: 'r2', meterId: 'SN1002B', meterLocationDescription: 'Apt 102 (Block A)', meterType: 'unit', readingValue: 8765, readingDate: '2024-07-14T11:30:00Z', enteredBy: 'Eve Staff' },
   { id: 'r3', meterId: 'SN2005C', meterLocationDescription: 'Apt 205 (Block B)', meterType: 'unit', readingValue: 21340, readingDate: '2024-07-16T09:15:00Z', enteredBy: 'Bob Staff' },
-   { id: 'r4', meterId: 'SN1001A', meterLocationDescription: 'Apt 101 (Block A)', meterType: 'unit', readingValue: 11900, readingDate: '2024-06-15T10:05:00Z', enteredBy: 'Bob Staff', flagged: true, notes: "Reading lower than previous month." }, // Flagged example
-  { id: 'r5', meterId: 'SN1002B', meterLocationDescription: 'Apt 102 (Block A)', meterType: 'unit', readingValue: 8600, readingDate: '2024-06-14T11:35:00Z', enteredBy: 'Eve Staff' },
   { id: 'r6', meterId: 'SN_STAIR_A', meterLocationDescription: 'Block A - Staircase', meterType: 'building_common', readingValue: 55012, readingDate: '2024-07-20T08:00:00Z', enteredBy: 'Bob Staff' },
   { id: 'r7', meterId: 'SN_LIFT_B', meterLocationDescription: 'Block B - Lift', meterType: 'building_common', readingValue: 112345, readingDate: '2024-07-20T08:05:00Z', enteredBy: 'Bob Staff' },
   { id: 'r8', meterId: 'SN_STREET_N', meterLocationDescription: 'Complex Alpha - North Street Lights', meterType: 'complex_common', readingValue: 98765, readingDate: '2024-07-21T07:00:00Z', enteredBy: 'Eve Staff' },
+  { id: 'r9', meterId: 'SN_PARK', meterLocationDescription: 'Complex Alpha - Central Park', meterType: 'complex_common', readingValue: 34567, readingDate: '2024-07-21T07:05:00Z', enteredBy: 'Eve Staff' },
+   // Previous readings for some meters
+   { id: 'r4', meterId: 'SN1001A', meterLocationDescription: 'Apt 101 (Block A)', meterType: 'unit', readingValue: 11900, readingDate: '2024-06-15T10:05:00Z', enteredBy: 'Bob Staff', flagged: true, notes: "Reading lower than previous month." }, // Flagged example
+   { id: 'r5', meterId: 'SN1002B', meterLocationDescription: 'Apt 102 (Block A)', meterType: 'unit', readingValue: 8600, readingDate: '2024-06-14T11:35:00Z', enteredBy: 'Eve Staff' },
+   { id: 'r10', meterId: 'SN2005C', meterLocationDescription: 'Apt 205 (Block B)', meterType: 'unit', readingValue: 21150, readingDate: '2024-06-16T09:20:00Z', enteredBy: 'Bob Staff' },
 ];
 
-// Mock meters for filtering (replace with API call)
+// Mock meters for filtering (replace with API call) - Should align with enter-reading page meters
 const mockMetersFilter: ({ id: string; locationDescription: string, type: Meter['type']})[] = [
    { id: 'all', locationDescription: 'All Meters', type: 'unit' /* Placeholder type */ },
    { id: 'SN1001A', locationDescription: 'Apt 101 (Block A)', type: 'unit' },
@@ -55,6 +59,7 @@ const mockMetersFilter: ({ id: string; locationDescription: string, type: Meter[
    { id: 'SN_LIFT_B', locationDescription: 'Block B - Lift', type: 'building_common' },
    { id: 'SN_STREET_N', locationDescription: 'Complex Alpha - North Street Lights', type: 'complex_common' },
    { id: 'SN_PARK', locationDescription: 'Complex Alpha - Central Park', type: 'complex_common' },
+   { id: 'SN_UNUSED', locationDescription: 'Apt 103 (Block A) - Vacant', type: 'unit' },
 ];
 
 export default function StaffViewReadingsPage() {
@@ -64,26 +69,32 @@ export default function StaffViewReadingsPage() {
    const [filterFlagged, setFilterFlagged] = useState<boolean>(false);
 
   const filteredReadings = useMemo(() => {
-    return readings.filter(reading => {
-      const readingDate = parseISO(reading.readingDate);
-      if (!isValid(readingDate)) return false; // Skip invalid dates
+    return readings
+      .filter(reading => {
+        const readingDate = parseISO(reading.readingDate);
+        if (!isValid(readingDate)) return false; // Skip invalid dates
 
-      const matchesMeter = filterMeterId === 'all' || reading.meterId === filterMeterId;
+        const matchesMeter = filterMeterId === 'all' || reading.meterId === filterMeterId;
 
-      let matchesDate = true;
-      if (filterDateRange?.from && filterDateRange?.to) {
-        matchesDate = readingDate >= filterDateRange.from && readingDate <= filterDateRange.to;
-      } else if (filterDateRange?.from) {
-         matchesDate = readingDate >= filterDateRange.from;
-      } else if (filterDateRange?.to) {
-         matchesDate = readingDate <= filterDateRange.to;
-      }
+        let matchesDate = true;
+        if (filterDateRange?.from && filterDateRange?.to) {
+          const fromDateStart = new Date(filterDateRange.from.setHours(0, 0, 0, 0));
+          const toDateEnd = new Date(filterDateRange.to.setHours(23, 59, 59, 999));
+          matchesDate = readingDate >= fromDateStart && readingDate <= toDateEnd;
+        } else if (filterDateRange?.from) {
+           const fromDateStart = new Date(filterDateRange.from.setHours(0, 0, 0, 0));
+           matchesDate = readingDate >= fromDateStart;
+        } else if (filterDateRange?.to) {
+           const toDateEnd = new Date(filterDateRange.to.setHours(23, 59, 59, 999));
+           matchesDate = readingDate <= toDateEnd;
+        }
 
-      const matchesFlagged = !filterFlagged || reading.flagged === true;
+        const matchesFlagged = !filterFlagged || reading.flagged === true;
 
 
-      return matchesMeter && matchesDate && matchesFlagged;
-    });
+        return matchesMeter && matchesDate && matchesFlagged;
+      })
+      .sort((a, b) => parseISO(b.readingDate).getTime() - parseISO(a.readingDate).getTime()); // Sort by date descending
   }, [readings, filterMeterId, filterDateRange, filterFlagged]);
 
    const clearFilters = () => {
@@ -200,7 +211,7 @@ export default function StaffViewReadingsPage() {
                       {getIconForMeterType(reading.meterType)}
                       {reading.meterLocationDescription}
                   </TableCell>
-                   <TableCell className="text-muted-foreground">{reading.meterId}</TableCell>
+                   <TableCell className="text-muted-foreground font-mono">{reading.meterId}</TableCell>
                   <TableCell>{reading.readingValue.toLocaleString()}</TableCell>
                   <TableCell>{format(parseISO(reading.readingDate), 'PPp')}</TableCell> {/* Format date and time */}
                   <TableCell>{reading.enteredBy}</TableCell>

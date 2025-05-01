@@ -36,7 +36,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { toast } from '@/hooks/use-toast';
-import { useState } from 'react';
+import { useState, useEffect } from 'react'; // Import useEffect
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { CalendarIcon, Save, Zap, Building, MapPin } from 'lucide-react';
@@ -44,13 +44,14 @@ import type { Meter, MeterReading } from '@/types/meter'; // Import new types
 
 // Mock data reflecting the new Meter structure (replace with API call)
 const mockMeters: Meter[] = [
-  { id: 'SN1001A', type: 'unit', ownerId: 'unit101', locationDescription: 'Apt 101 (Block A)', lastReading: 12050, buildingId: 'bldgA', complexId: 'complexAlpha' },
-  { id: 'SN1002B', type: 'unit', ownerId: 'unit102', locationDescription: 'Apt 102 (Block A)', lastReading: 8765, buildingId: 'bldgA', complexId: 'complexAlpha' },
-  { id: 'SN2005C', type: 'unit', ownerId: 'unitB205', locationDescription: 'Apt 205 (Block B)', lastReading: 21340, buildingId: 'bldgB', complexId: 'complexAlpha' },
-  { id: 'SN_STAIR_A', type: 'building_common', ownerId: 'bldgA', locationDescription: 'Block A - Staircase', lastReading: 55012, buildingId: 'bldgA', complexId: 'complexAlpha' },
-  { id: 'SN_LIFT_B', type: 'building_common', ownerId: 'bldgB', locationDescription: 'Block B - Lift', lastReading: 112345, buildingId: 'bldgB', complexId: 'complexAlpha' },
-  { id: 'SN_STREET_N', type: 'complex_common', ownerId: 'complexAlpha', locationDescription: 'Complex Alpha - North Street Lights', lastReading: 98765, complexId: 'complexAlpha' },
-  { id: 'SN_PARK', type: 'complex_common', ownerId: 'complexAlpha', locationDescription: 'Complex Alpha - Central Park', lastReading: 34567, complexId: 'complexAlpha' },
+  { id: 'SN1001A', type: 'unit', ownerId: 'unit101', locationDescription: 'Apt 101 (Block A)', lastReading: 12050, buildingId: 'bldgA', complexId: 'complexAlpha', lastReadingDate: '2024-07-15T10:00:00Z' },
+  { id: 'SN1002B', type: 'unit', ownerId: 'unit102', locationDescription: 'Apt 102 (Block A)', lastReading: 8765, buildingId: 'bldgA', complexId: 'complexAlpha', lastReadingDate: '2024-07-14T11:30:00Z' },
+  { id: 'SN2005C', type: 'unit', ownerId: 'unitB205', locationDescription: 'Apt 205 (Block B)', lastReading: 21340, buildingId: 'bldgB', complexId: 'complexAlpha', lastReadingDate: '2024-07-16T09:15:00Z' },
+  { id: 'SN_STAIR_A', type: 'building_common', ownerId: 'bldgA', locationDescription: 'Block A - Staircase', lastReading: 55012, buildingId: 'bldgA', complexId: 'complexAlpha', lastReadingDate: '2024-07-20T08:00:00Z' },
+  { id: 'SN_LIFT_B', type: 'building_common', ownerId: 'bldgB', locationDescription: 'Block B - Lift', lastReading: 112345, buildingId: 'bldgB', complexId: 'complexAlpha', lastReadingDate: '2024-07-20T08:05:00Z' },
+  { id: 'SN_STREET_N', type: 'complex_common', ownerId: 'complexAlpha', locationDescription: 'Complex Alpha - North Street Lights', lastReading: 98765, complexId: 'complexAlpha', lastReadingDate: '2024-07-21T07:00:00Z' },
+  { id: 'SN_PARK', type: 'complex_common', ownerId: 'complexAlpha', locationDescription: 'Complex Alpha - Central Park', lastReading: 34567, complexId: 'complexAlpha', lastReadingDate: '2024-07-21T07:05:00Z' },
+  { id: 'SN_UNUSED', type: 'unit', ownerId: 'unit103', locationDescription: 'Apt 103 (Block A) - Vacant', buildingId: 'bldgA', complexId: 'complexAlpha'}, // Example with no reading
 ];
 
 // Updated Zod schema using meterId
@@ -119,13 +120,21 @@ export default function StaffEnterReadingPage() {
     defaultValues: {
       meterId: undefined,
       readingValue: undefined,
-      readingDate: new Date(), // Default to today
+      readingDate: undefined, // Clear default date to ensure user selects it
       notes: '',
     },
   });
 
    const selectedMeterId = form.watch("meterId");
    const selectedMeter = meters.find(m => m.id === selectedMeterId);
+
+   // Set readingDate to today when a meter is selected and date is not already set
+   useEffect(() => {
+      if (selectedMeterId && !form.getValues('readingDate')) {
+        form.setValue('readingDate', new Date());
+      }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [selectedMeterId]);
 
 
   const onSubmit = async (values: ReadingFormValues) => {
@@ -145,8 +154,8 @@ export default function StaffEnterReadingPage() {
         });
         form.reset(); // Reset form after successful submission
          // Optionally reset date to today and keep meter selected? Or clear meter too?
-        form.setValue('readingDate', new Date());
-        // form.setValue('meterId', undefined); // Uncomment to clear meter selection
+        // form.setValue('readingDate', new Date()); // Removed, handled by useEffect or cleared by reset
+        form.setValue('meterId', undefined); // Uncomment to clear meter selection after save
       } else {
         throw new Error("Failed to save reading");
       }
@@ -189,7 +198,7 @@ export default function StaffEnterReadingPage() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Meter</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <Select onValueChange={field.onChange} value={field.value || ''}> {/* Ensure value is controlled */}
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Select a meter..." />
@@ -206,15 +215,23 @@ export default function StaffEnterReadingPage() {
                         ))}
                       </SelectContent>
                     </Select>
-                     {selectedMeter?.lastReading !== undefined && (
-                        <FormDescription>
-                          Last recorded reading: {selectedMeter.lastReading.toLocaleString()} kWh
-                          {selectedMeter.lastReadingDate && ` on ${format(new Date(selectedMeter.lastReadingDate), 'P')}`}
-                        </FormDescription>
+                     {selectedMeter ? ( // Check if selectedMeter object exists
+                        selectedMeter.lastReading !== undefined && selectedMeter.lastReadingDate ? (
+                           <FormDescription>
+                                Last recorded: <span className="font-medium">{selectedMeter.lastReading.toLocaleString()} kWh</span> on <span className="font-medium">{format(new Date(selectedMeter.lastReadingDate), 'P')}</span>
+                           </FormDescription>
+                        ) : selectedMeter.lastReading !== undefined ? (
+                            <FormDescription>
+                                Last recorded: <span className="font-medium">{selectedMeter.lastReading.toLocaleString()} kWh</span> (Date unknown)
+                            </FormDescription>
+                        ) : (
+                            <FormDescription>No previous reading recorded for this meter.</FormDescription>
+                        )
+                      ) : field.value ? ( // Handle case where meter is selected but object not found (shouldn't happen with mock)
+                         <FormDescription className="text-destructive">Error: Could not find details for selected meter.</FormDescription>
+                      ) : (
+                         <FormDescription>Please select a meter to view its last reading.</FormDescription>
                       )}
-                       {selectedMeter === undefined && !field.value && (
-                            <FormDescription>Please select a meter to view its last reading.</FormDescription>
-                       )}
                     <FormMessage />
                   </FormItem>
                 )}
@@ -225,12 +242,12 @@ export default function StaffEnterReadingPage() {
                 name="readingValue"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Meter Reading (kWh)</FormLabel>
+                    <FormLabel>Current Meter Reading (kWh)</FormLabel>
                     <FormControl>
                       <Input type="number" placeholder="e.g., 12345" {...field} disabled={!selectedMeterId} />
                     </FormControl>
                     <FormDescription>
-                      Enter the value displayed on the electric meter.
+                      Enter the value currently displayed on the electric meter.
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -255,7 +272,7 @@ export default function StaffEnterReadingPage() {
                              disabled={!selectedMeterId}
                           >
                             {field.value ? (
-                              format(field.value, "PPP")
+                              format(field.value, "PPP") // Format as Jun 15, 2024
                             ) : (
                               <span>Pick a date</span>
                             )}
@@ -276,7 +293,7 @@ export default function StaffEnterReadingPage() {
                       </PopoverContent>
                     </Popover>
                     <FormDescription>
-                      The date when the meter reading was taken.
+                      The date when the meter reading was taken. Defaults to today.
                     </FormDescription>
                     <FormMessage />
                   </FormItem>

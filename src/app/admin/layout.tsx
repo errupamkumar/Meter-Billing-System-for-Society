@@ -1,7 +1,7 @@
 'use client';
 
 import { AppShell, NavItem } from '@/components/layout/app-shell';
-import { Settings, Users, Building, FileText, BarChart, Home, Landmark } from 'lucide-react'; // Added Home, Landmark
+import { Settings, Users, Building, FileText, BarChart, Home, Landmark, Zap } from 'lucide-react'; // Added Home, Landmark, Zap
 import { usePathname } from 'next/navigation'; // Import usePathname
 
 // Updated Nav Items reflecting the new data model

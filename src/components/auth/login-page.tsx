@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
 import { useRouter } from 'next/navigation';
-import { Gauge, User, Settings, LogIn } from 'lucide-react';
+import { Gauge, User, Settings, LogIn, Loader2 } from 'lucide-react'; // Added Loader2
 
 import { Button } from '@/components/ui/button';
 import {
@@ -175,7 +175,7 @@ export function LoginPage() {
                     <FormLabel>Role</FormLabel>
                     <Select
                       onValueChange={field.onChange}
-                      defaultValue={field.value}
+                      value={field.value || ''} // Ensure value is controlled
                       disabled={isLoading}
                     >
                       <FormControl>
@@ -210,12 +210,12 @@ export function LoginPage() {
               />
               <Button type="submit" className="w-full" disabled={isLoading}>
                 {isLoading ? (
-                  <div className="flex items-center gap-2">
-                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-background border-t-primary" />
+                  <div className="flex items-center justify-center gap-2">
+                    <Loader2 className="h-4 w-4 animate-spin" /> {/* Use Loader2 */}
                     <span>Logging in...</span>
                   </div>
                 ) : (
-                   <div className="flex items-center gap-2">
+                   <div className="flex items-center justify-center gap-2"> {/* Center content */}
                      <LogIn />
                      <span>Login</span>
                    </div>

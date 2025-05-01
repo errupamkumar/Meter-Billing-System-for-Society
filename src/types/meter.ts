@@ -33,9 +33,12 @@ export interface HousingComplex {
  */
 export interface Building {
   id: string;
-  name: string; // e.g., "Block A", "Tower West"
+  name: string; // e.g., "Block A", "Tower West", "BX/12 Daisy"
   housingComplexId: string; // Belongs to a Housing Complex
-  type?: 'Flats' | 'Bungalow' | 'Duplex' | 'Villa' | 'Other'; // Type of building structure
+  /**
+   * Type of building structure, e.g., 'Flats', 'Bungalow', 'Duplex', 'Villa'.
+   */
+  type?: string; // Changed from specific enum to string for flexibility
 }
 
 /**
@@ -43,11 +46,15 @@ export interface Building {
  */
 export interface Unit {
   id: string;
-  number: string; // e.g., "101", "A-205", "Wing C"
+  /**
+   * The identifier of the unit within the building, e.g., "101", "A-205", "Wing C".
+   */
+  number: string;
   buildingId: string; // Belongs to a Building
-  ownerUserId?: string; // ID of the User who owns/resides here
+  ownerUserId?: string; // ID of the User who owns/resides here (resident)
   /**
    * Area of the unit in square feet, used for maintenance and other area-based charges.
+   * Example: 1340.00
    */
   areaSqFt?: number;
 }
@@ -70,13 +77,21 @@ export interface Unit {
 export interface Meter {
   id: string; // Unique meter identifier (e.g., serial number)
   type: 'unit' | 'building_common' | 'complex_common';
-  ownerId: string; // ID of the Unit, Building (for common), or HousingComplex (for common)
-  locationDescription: string; // User-friendly description, e.g., "Apt 101", "Block A - Staircase", "Complex Alpha - Street Lights"
+  /**
+   * ID of the Unit (for unit meter), Building (for building common meter),
+   * or HousingComplex (for complex common meter) this meter serves.
+   */
+  ownerId: string;
+  /**
+   * User-friendly description of the meter's location or purpose.
+   * Examples: "Apt 101", "Block A - Staircase", "Complex Alpha - Street Lights North"
+   */
+  locationDescription: string;
   lastReading?: number;
   lastReadingDate?: string; // ISO date string
   // Add potentially useful denormalized fields if needed for display/filtering
-  buildingId?: string;
-  complexId?: string;
+  buildingId?: string; // Denormalized: Building ID this meter is associated with (directly or via unit)
+  complexId?: string; // Denormalized: Complex ID this meter is associated with
 }
 
 /**
@@ -87,9 +102,16 @@ export interface Meter {
   meterId: string; // Link to the Meter
   readingValue: number;
   readingDate: string; // ISO date string
-  enteredBy: string; // Staff name or ID
+  /**
+   * ID of the staff user who entered the reading.
+   */
+  enteredBy: string;
   notes?: string;
-  flagged?: boolean; // Indicates potential issue (e.g., lower than previous)
+  /**
+   * Indicates a potential issue with the reading that requires review
+   * (e.g., value is lower than the previous reading).
+   */
+  flagged?: boolean;
 }
 
 /**
@@ -101,6 +123,8 @@ export interface Meter {
   id: string;
   name: string;
   email?: string; // Email might not be needed everywhere
-  // role?: 'admin' | 'staff' | 'user';
-  // status?: 'active' | 'inactive';
+  role?: 'admin' | 'staff' | 'user'; // Add role if needed in this context
+  status?: 'active' | 'inactive'; // Add status if needed
 }
+
+```

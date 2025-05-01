@@ -1,221 +1,200 @@
--- Database Schema for MeterMaestro Application
+-- Database Schema for MeterMaestro
 
--- Represents the Real Estate Companies managing complexes
-CREATE TABLE real_estate_companies (
-    id VARCHAR(255) PRIMARY KEY, -- Consider using UUID or SERIAL for auto-increment
-    name VARCHAR(255) NOT NULL,
-    regn_no VARCHAR(100) UNIQUE,
-    address TEXT,
-    pan VARCHAR(20) UNIQUE,
-    gstin VARCHAR(15) UNIQUE,
-    sac VARCHAR(10),
-    logo_url VARCHAR(255),
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-);
-
--- Represents Housing Complexes managed by Real Estate Companies
-CREATE TABLE housing_complexes (
+-- Table for Real Estate Companies
+CREATE TABLE companies (
     id VARCHAR(255) PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
-    real_estate_company_id VARCHAR(255) NOT NULL REFERENCES real_estate_companies(id) ON DELETE RESTRICT,
-    address TEXT NOT NULL,
-    state VARCHAR(100),
-    state_code VARCHAR(10),
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+    regn_no VARCHAR(255),        -- Registration number
+    address TEXT,                -- Registered office address
+    pan VARCHAR(50),             -- PAN number
+    gstin VARCHAR(50),           -- GST Identification Number
+    sac VARCHAR(50),             -- Service Accounting Code
+    logo_url VARCHAR(255)        -- URL for the company logo
 );
 
--- Represents Buildings within a Housing Complex
+-- Table for Housing Complexes
+CREATE TABLE complexes (
+    id VARCHAR(255) PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    company_id VARCHAR(255) NOT NULL, -- Foreign key to companies table
+    address TEXT NOT NULL,
+    state VARCHAR(100),          -- e.g., Jharkhand
+    state_code VARCHAR(10),      -- e.g., 20
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE RESTRICT -- Prevent deleting company if complexes exist
+);
+
+-- Table for Buildings within Complexes
 CREATE TABLE buildings (
     id VARCHAR(255) PRIMARY KEY,
-    name VARCHAR(255) NOT NULL, -- e.g., 'Block A', 'BX/12 Daisy'
-    housing_complex_id VARCHAR(255) NOT NULL REFERENCES housing_complexes(id) ON DELETE CASCADE,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+    name VARCHAR(255) NOT NULL,      -- e.g., "Block A", "Tower West", "BX/12 Daisy"
+    complex_id VARCHAR(255) NOT NULL, -- Foreign key to complexes table
+    type VARCHAR(50),                -- Type of building structure (e.g., 'Flats', 'Bungalow', 'Duplex', 'Villa')
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (complex_id) REFERENCES complexes(id) ON DELETE CASCADE -- If complex is deleted, delete buildings
 );
 
--- Represents User Accounts (for login, roles)
+-- Table for User Accounts (Login, Roles)
 CREATE TABLE users (
-    id VARCHAR(255) PRIMARY KEY, -- Can be UUID or derived from auth provider
+    id VARCHAR(255) PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
-    email VARCHAR(255) NOT NULL UNIQUE,
-    password_hash VARCHAR(255) NOT NULL, -- Store hashed passwords only
-    role VARCHAR(10) NOT NULL CHECK (role IN ('admin', 'staff', 'user')), -- 'user' typically means resident
-    status VARCHAR(10) NOT NULL CHECK (status IN ('active', 'inactive')),
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+    email VARCHAR(255) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL, -- Store hashed passwords, never plain text
+    role VARCHAR(50) NOT NULL CHECK (role IN ('admin', 'staff', 'user')), -- admin, staff, user (resident)
+    status VARCHAR(50) NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'inactive')),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
 
--- Represents Units (Apartments) within Buildings
+-- Table for Units (Apartments/Wings) within Buildings
 CREATE TABLE units (
     id VARCHAR(255) PRIMARY KEY,
-    unit_number VARCHAR(50) NOT NULL, -- e.g., '101', 'A-205'
-    building_id VARCHAR(255) NOT NULL REFERENCES buildings(id) ON DELETE CASCADE,
-    owner_user_id VARCHAR(255) REFERENCES users(id) ON DELETE SET NULL, -- Link to the resident/owner user
-    area_sqft NUMERIC(10, 2), -- Area in square feet
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE(building_id, unit_number) -- Ensure unit numbers are unique within a building
+    unit_number VARCHAR(100) NOT NULL, -- e.g., "101", "A-205", "Wing C"
+    building_id VARCHAR(255) NOT NULL, -- Foreign key to buildings table
+    owner_user_id VARCHAR(255),         -- Foreign key to users table (the resident/owner) nullable if vacant
+    area_sq_ft DECIMAL(10, 2),         -- Area in square feet (e.g., 1340.00)
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (building_id) REFERENCES buildings(id) ON DELETE CASCADE, -- If building is deleted, delete units
+    FOREIGN KEY (owner_user_id) REFERENCES users(id) ON DELETE SET NULL -- If owner user deleted, set unit owner to NULL
 );
 
--- Represents Electric Meters
+-- Table for Meters
 CREATE TABLE meters (
-    id VARCHAR(255) PRIMARY KEY, -- Meter Serial Number
-    meter_type VARCHAR(20) NOT NULL CHECK (meter_type IN ('unit', 'building_common', 'complex_common')),
-    -- Option 1: Separate FKs for owner (clearer relational model)
-    unit_id VARCHAR(255) REFERENCES units(id) ON DELETE CASCADE,
-    building_common_id VARCHAR(255) REFERENCES buildings(id) ON DELETE CASCADE, -- For building common areas
-    complex_common_id VARCHAR(255) REFERENCES housing_complexes(id) ON DELETE CASCADE, -- For complex common areas
-    -- Constraint to ensure only one owner type is set based on meter_type
-    CONSTRAINT chk_meter_owner CHECK (
-        (meter_type = 'unit' AND unit_id IS NOT NULL AND building_common_id IS NULL AND complex_common_id IS NULL) OR
-        (meter_type = 'building_common' AND unit_id IS NULL AND building_common_id IS NOT NULL AND complex_common_id IS NULL) OR
-        (meter_type = 'complex_common' AND unit_id IS NULL AND building_common_id IS NULL AND complex_common_id IS NOT NULL)
-    ),
-    location_description VARCHAR(255) NOT NULL, -- e.g., "Apt 101", "Block A - Staircase"
-    -- Denormalized fields for easier querying/filtering, update if owner changes
-    building_id VARCHAR(255) REFERENCES buildings(id) ON DELETE SET NULL, -- Building the meter is physically in/associated with
-    complex_id VARCHAR(255) REFERENCES housing_complexes(id) ON DELETE SET NULL, -- Complex the meter is associated with
-    last_reading NUMERIC(12, 2),
-    last_reading_date TIMESTAMP WITH TIME ZONE,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+    id VARCHAR(255) PRIMARY KEY,         -- Unique meter identifier (e.g., serial number)
+    type VARCHAR(50) NOT NULL CHECK (type IN ('unit', 'building_common', 'complex_common')),
+    owner_id VARCHAR(255) NOT NULL,     -- ID of the Unit, Building, or Complex this meter belongs to
+    location_description VARCHAR(255), -- e.g., "Apt 101", "Block A - Staircase"
+    building_id VARCHAR(255),         -- Denormalized/derived: Building ID (useful for filtering)
+    complex_id VARCHAR(255),          -- Denormalized/derived: Complex ID (useful for filtering)
+    last_reading DECIMAL(12, 2),      -- Store readings with decimals if needed
+    last_reading_date TIMESTAMP,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    -- Consider adding foreign key constraints on owner_id based on type if DB supports it,
+    -- or handle logic in application layer.
+    -- FOREIGN KEY (building_id) REFERENCES buildings(id) ON DELETE SET NULL,
+    -- FOREIGN KEY (complex_id) REFERENCES complexes(id) ON DELETE SET NULL
 );
--- Ensure unit meters are unique per unit
-CREATE UNIQUE INDEX idx_unique_unit_meter ON meters (unit_id) WHERE meter_type = 'unit';
 
--- Represents individual Meter Readings
+-- Table for Meter Readings
 CREATE TABLE meter_readings (
-    id VARCHAR(255) PRIMARY KEY, -- Consider using UUID or SERIAL
-    meter_id VARCHAR(255) NOT NULL REFERENCES meters(id) ON DELETE CASCADE,
-    reading_value NUMERIC(12, 2) NOT NULL CHECK (reading_value >= 0),
-    reading_date TIMESTAMP WITH TIME ZONE NOT NULL,
-    entered_by_user_id VARCHAR(255) NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+    id VARCHAR(255) PRIMARY KEY,
+    meter_id VARCHAR(255) NOT NULL,          -- Foreign key to meters table
+    reading_value DECIMAL(12, 2) NOT NULL,   -- Store readings with decimals if needed
+    reading_date TIMESTAMP NOT NULL,
+    entered_by_user_id VARCHAR(255) NOT NULL, -- Foreign key to users table (staff/admin who entered)
     notes TEXT,
-    flagged BOOLEAN DEFAULT FALSE, -- True if reading is potentially problematic (e.g., lower than previous)
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+    flagged BOOLEAN DEFAULT FALSE,           -- Indicates potential issue (e.g., lower than previous)
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (meter_id) REFERENCES meters(id) ON DELETE CASCADE, -- If meter is deleted, delete readings
+    FOREIGN KEY (entered_by_user_id) REFERENCES users(id) ON DELETE RESTRICT -- Prevent deleting user if they entered readings
 );
 
--- Represents Billing Configuration (assuming one active config set via UI)
-CREATE TABLE billing_config (
-    id INT PRIMARY KEY DEFAULT 1, -- Singleton row
-    billing_rate_per_kwh NUMERIC(10, 4) NOT NULL DEFAULT 0,
-    late_fee_percentage NUMERIC(5, 2) NOT NULL DEFAULT 0 CHECK (late_fee_percentage >= 0 AND late_fee_percentage <= 100),
-    billing_cycle_day INT NOT NULL DEFAULT 1 CHECK (billing_cycle_day >= 1 AND billing_cycle_day <= 28),
-    gst_rate NUMERIC(5, 2) NOT NULL DEFAULT 0 CHECK (gst_rate >= 0 AND gst_rate <= 100),
-    capital_maintenance_rate_per_sqft NUMERIC(10, 4),
-    fixed_maintenance_rate_per_sqft NUMERIC(10, 4),
-    lift_maintenance_rate_per_sqft NUMERIC(10, 4),
-    repair_painting_rate_per_sqft NUMERIC(10, 4),
-    reimbursement_elect_rate_per_sqft NUMERIC(10, 4),
-    reimbursement_fuel_rate_per_sqft NUMERIC(10, 4),
-    auto_bill_generation BOOLEAN DEFAULT FALSE,
-    send_bill_notifications BOOLEAN DEFAULT TRUE,
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT enforce_single_row CHECK (id = 1)
-);
--- Initialize the single config row if it doesn't exist
-INSERT INTO billing_config (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
-
-
--- Represents generated Bills
+-- Table for Bills
 CREATE TABLE bills (
-    id VARCHAR(255) PRIMARY KEY, -- Consider using UUID or SERIAL
-    unit_id VARCHAR(255) NOT NULL REFERENCES units(id) ON DELETE RESTRICT, -- Don't delete bill if unit is deleted, maybe archive unit instead
-    user_id VARCHAR(255) REFERENCES users(id) ON DELETE SET NULL, -- Resident at the time of billing
-    bill_number VARCHAR(100) NOT NULL UNIQUE,
-    bill_date DATE NOT NULL,
-    bill_month VARCHAR(20) NOT NULL, -- e.g., 'Feb 2025'
+    id VARCHAR(255) PRIMARY KEY,               -- Unique bill identifier
+    unit_id VARCHAR(255) NOT NULL,             -- Foreign key to units table
+    user_id VARCHAR(255),                      -- Foreign key to users table (the resident billed)
+    bill_number VARCHAR(100) UNIQUE NOT NULL,  -- Unique bill number (e.g., ARG/24-25/1634)
+    bill_date DATE NOT NULL,                   -- Date the bill was generated
+    bill_month VARCHAR(20) NOT NULL,           -- e.g., Feb 2025
     due_date DATE NOT NULL,
-    bill_period_start DATE NOT NULL,
-    bill_period_end DATE NOT NULL,
-    previous_dues NUMERIC(12, 2) DEFAULT 0,
-    credits NUMERIC(12, 2) DEFAULT 0,
-    balance_carried_forward NUMERIC(12, 2) GENERATED ALWAYS AS (previous_dues - credits) STORED, -- Calculated
-    delayed_payment_charges NUMERIC(12, 2) DEFAULT 0,
-    current_charges NUMERIC(12, 2) NOT NULL, -- Taxable Amount + GST
-    amount_due NUMERIC(12, 2) GENERATED ALWAYS AS (previous_dues - credits + delayed_payment_charges + current_charges) STORED, -- Calculated
+    bill_period_start DATE,                    -- Start date of the billing period
+    bill_period_end DATE,                      -- End date of the billing period
+    previous_dues DECIMAL(12, 2) DEFAULT 0.00,
+    credits DECIMAL(12, 2) DEFAULT 0.00,
+    balance_carried_forward DECIMAL(12, 2) DEFAULT 0.00,
+    delayed_payment_charges DECIMAL(12, 2) DEFAULT 0.00,
+    current_charges DECIMAL(12, 2) NOT NULL,
+    amount_due DECIMAL(12, 2) NOT NULL,
     amount_due_in_words TEXT,
-    taxable_amount_total NUMERIC(12, 2) NOT NULL,
-    non_taxable_amount_total NUMERIC(12, 2) DEFAULT 0,
-    cgst_amount NUMERIC(12, 2) NOT NULL,
-    sgst_amount NUMERIC(12, 2) NOT NULL,
-    total_gst_amount NUMERIC(12, 2) GENERATED ALWAYS AS (cgst_amount + sgst_amount) STORED, -- Calculated
-    status VARCHAR(10) NOT NULL CHECK (status IN ('Paid', 'Due', 'Overdue', 'Draft')),
+    taxable_amount_total DECIMAL(12, 2) DEFAULT 0.00,
+    non_taxable_amount_total DECIMAL(12, 2) DEFAULT 0.00,
+    cgst_amount DECIMAL(12, 2) DEFAULT 0.00,
+    sgst_amount DECIMAL(12, 2) DEFAULT 0.00,
+    total_gst_amount DECIMAL(12, 2) DEFAULT 0.00,
+    status VARCHAR(50) NOT NULL DEFAULT 'Draft' CHECK (status IN ('Paid', 'Due', 'Overdue', 'Draft')),
     payment_date DATE,
-    start_reading_id VARCHAR(255) REFERENCES meter_readings(id),
-    end_reading_id VARCHAR(255) REFERENCES meter_readings(id),
-    start_reading_value NUMERIC(12, 2),
-    end_reading_value NUMERIC(12, 2),
-    usage_kwh NUMERIC(12, 2), -- Optional, for info
-    billing_rate_per_kwh NUMERIC(10, 4), -- Rate used for this bill (if applicable)
-    gst_rate NUMERIC(5, 2), -- GST rate used for this bill
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+    -- Optional traceability fields from calculation
+    start_reading_id VARCHAR(255),
+    end_reading_id VARCHAR(255),
+    usage_kwh DECIMAL(10, 2),
+    billing_rate_per_kwh DECIMAL(10, 4),
+    gst_rate DECIMAL(5, 2),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (unit_id) REFERENCES units(id) ON DELETE RESTRICT, -- Prevent deleting unit if bills exist
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL, -- If user is deleted, keep bill but remove user link
+    FOREIGN KEY (start_reading_id) REFERENCES meter_readings(id) ON DELETE SET NULL,
+    FOREIGN KEY (end_reading_id) REFERENCES meter_readings(id) ON DELETE SET NULL
 );
 
--- Represents the detailed line items for each Bill
-CREATE TABLE bill_details_line_items (
-    id VARCHAR(255) PRIMARY KEY, -- Consider using UUID or SERIAL
-    bill_id VARCHAR(255) NOT NULL REFERENCES bills(id) ON DELETE CASCADE,
+-- Table for Bill Line Items
+CREATE TABLE bill_line_items (
+    id VARCHAR(255) PRIMARY KEY,
+    bill_id VARCHAR(255) NOT NULL,        -- Foreign key to bills table
     description VARCHAR(255) NOT NULL,
-    rate NUMERIC(10, 4),
-    unit VARCHAR(20), -- e.g., 'kWh', 'sq.ft.'
-    taxable_amount NUMERIC(12, 2) NOT NULL,
-    non_taxable_amount NUMERIC(12, 2) DEFAULT 0,
-    total NUMERIC(12, 2) GENERATED ALWAYS AS (taxable_amount + non_taxable_amount) STORED -- Calculated
+    rate DECIMAL(10, 4),                 -- Rate per unit (e.g., per sq.ft.) - Nullable
+    unit VARCHAR(50),                    -- e.g., sq.ft., kWh, fixed
+    taxable_amount DECIMAL(12, 2) DEFAULT 0.00,
+    non_taxable_amount DECIMAL(12, 2) DEFAULT 0.00,
+    total DECIMAL(12, 2) NOT NULL,
+    FOREIGN KEY (bill_id) REFERENCES bills(id) ON DELETE CASCADE -- If bill is deleted, delete items
 );
 
--- Represents the account summary snapshot included in each Bill
-CREATE TABLE bill_account_summary (
-    id VARCHAR(255) PRIMARY KEY, -- Consider using UUID or SERIAL
-    bill_id VARCHAR(255) NOT NULL REFERENCES bills(id) ON DELETE CASCADE,
-    summary_month VARCHAR(20) NOT NULL, -- e.g., 'Jan 2025'
-    amount_due NUMERIC(12, 2) NOT NULL,
-    amount_paid NUMERIC(12, 2) NOT NULL,
-    display_order INT NOT NULL -- To maintain the order shown on the bill
+-- Table for Account Summary (potentially snapshot per bill)
+CREATE TABLE bill_account_summaries (
+    id VARCHAR(255) PRIMARY KEY,
+    bill_id VARCHAR(255) NOT NULL,       -- Foreign key to the specific bill this summary belongs to
+    summary_month VARCHAR(20) NOT NULL,   -- e.g., "Jan", "Dec" (relative to the bill date)
+    amount_due DECIMAL(12, 2) NOT NULL,
+    amount_paid DECIMAL(12, 2) NOT NULL,
+    FOREIGN KEY (bill_id) REFERENCES bills(id) ON DELETE CASCADE -- If bill is deleted, delete summary
 );
 
 
--- --- Indexes for Performance ---
-CREATE INDEX idx_buildings_complex_id ON buildings(housing_complex_id);
+-- Table for Application Settings (simple key-value store)
+CREATE TABLE settings (
+    setting_key VARCHAR(255) PRIMARY KEY,
+    setting_value TEXT,
+    description TEXT,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+-- Indexes for performance
+CREATE INDEX idx_complexes_company_id ON complexes(company_id);
+CREATE INDEX idx_buildings_complex_id ON buildings(complex_id);
 CREATE INDEX idx_units_building_id ON units(building_id);
 CREATE INDEX idx_units_owner_user_id ON units(owner_user_id);
-CREATE INDEX idx_meters_unit_id ON meters(unit_id);
-CREATE INDEX idx_meters_building_common_id ON meters(building_common_id);
-CREATE INDEX idx_meters_complex_common_id ON meters(complex_common_id);
+CREATE INDEX idx_meters_owner_id ON meters(owner_id);
+CREATE INDEX idx_meters_building_id ON meters(building_id);
+CREATE INDEX idx_meters_complex_id ON meters(complex_id);
 CREATE INDEX idx_meter_readings_meter_id ON meter_readings(meter_id);
 CREATE INDEX idx_meter_readings_reading_date ON meter_readings(reading_date);
 CREATE INDEX idx_bills_unit_id ON bills(unit_id);
 CREATE INDEX idx_bills_user_id ON bills(user_id);
 CREATE INDEX idx_bills_bill_date ON bills(bill_date);
-CREATE INDEX idx_bill_details_bill_id ON bill_details_line_items(bill_id);
-CREATE INDEX idx_bill_account_summary_bill_id ON bill_account_summary(bill_id);
+CREATE INDEX idx_bills_due_date ON bills(due_date);
+CREATE INDEX idx_bill_line_items_bill_id ON bill_line_items(bill_id);
+CREATE INDEX idx_bill_account_summaries_bill_id ON bill_account_summaries(bill_id);
 
--- --- Functions/Triggers (Optional, example for updated_at) ---
-CREATE OR REPLACE FUNCTION trigger_set_timestamp()
-RETURNS TRIGGER AS $$
-BEGIN
-  NEW.updated_at = NOW();
-  RETURN NEW;
-END;
-$$ LANGUAGE plpgsql;
+-- Example: Insert default billing settings (if using this table)
+-- INSERT INTO settings (setting_key, setting_value, description) VALUES
+-- ('billingRatePerKwh', '0.15', 'Cost per kilowatt-hour'),
+-- ('lateFeePercentage', '5', 'Percentage penalty for late payments'),
+-- ('billingCycleDay', '25', 'Day of the month for bill generation (1-28)'),
+-- ('autoBillGeneration', 'true', 'Enable automatic bill generation'),
+-- ('paymentGatewayEnabled', 'false', 'Enable online payments'),
+-- ('gstRate', '18.0', 'GST Rate (%)'),
+-- ('capitalMaintenanceRatePerSqFt', '0.16', 'Capital Maintenance Rate (per sqft)'),
+-- ('fixedMaintenanceRatePerSqFt', '2.11', 'Fixed Maintenance Rate (per sqft)'),
+-- ('liftMaintenanceRatePerSqFt', '0.05', 'Lift Maintenance Rate (per sqft)'),
+-- ('repairPaintingRatePerSqFt', '2.39', 'Repair & Painting Rate (per sqft)'),
+-- ('reimbursementElectRatePerSqFt', '0.36', 'Reimbursement of Electricity Rate (per sqft)'),
+-- ('reimbursementFuelRatePerSqFt', '0.09', 'Reimbursement of Fuel/Mobil Rate (per sqft)');
 
--- Apply the trigger to tables that have an updated_at column
-DO $$
-DECLARE
-    t text;
-BEGIN
-    FOR t IN
-        SELECT table_name FROM information_schema.columns
-        WHERE table_schema = 'public' AND column_name = 'updated_at'
-    LOOP
-        EXECUTE format('CREATE TRIGGER set_timestamp
-                        BEFORE UPDATE ON %I
-                        FOR EACH ROW
-                        EXECUTE FUNCTION trigger_set_timestamp();', t);
-    END LOOP;
-END;
-$$ LANGUAGE plpgsql;
+```

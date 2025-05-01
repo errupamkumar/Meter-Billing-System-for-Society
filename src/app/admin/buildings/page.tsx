@@ -19,7 +19,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, PlusCircle, Trash2, Edit, Building, Home } from "lucide-react";
+import { MoreHorizontal, PlusCircle, Trash2, Edit, Building as BuildingIcon, Home } from "lucide-react"; // Renamed Building to BuildingIcon
  import {
    AlertDialog,
    AlertDialogAction,
@@ -32,12 +32,13 @@ import { MoreHorizontal, PlusCircle, Trash2, Edit, Building, Home } from "lucide
    AlertDialogTrigger,
  } from "@/components/ui/alert-dialog";
  import { toast } from '@/hooks/use-toast';
- import type { Building as BuildingType, HousingComplex } from '@/types/meter'; // Renamed import
+ import type { Building, HousingComplex } from '@/types/meter'; // Use updated Building type
  import { Badge } from '@/components/ui/badge'; // Import Badge
 
 // Mock data (replace with API calls) - Added 'type' field
-const mockBuildings: (BuildingType & { complexName?: string })[] = [
+const mockBuildings: (Building & { complexName?: string })[] = [
   { id: 'bldgA', name: 'Block A', housingComplexId: 'complexAlpha', complexName: 'Complex Alpha', type: 'Flats' },
+  { id: 'bldgBX12', name: 'BX/12 Daisy', housingComplexId: 'complexAlpha', complexName: 'Complex Alpha', type: 'Flats' }, // Example matching invoice structure
   { id: 'bldgB', name: 'Block B', housingComplexId: 'complexAlpha', complexName: 'Complex Alpha', type: 'Flats' },
   { id: 'bldgC', name: 'Tower West', housingComplexId: 'complexBeta', complexName: 'Beta Residences', type: 'Flats' },
   { id: 'bldgG1', name: 'Garden Villa 1', housingComplexId: 'complexGamma', complexName: 'Gamma Gardens', type: 'Villa' },
@@ -51,7 +52,7 @@ const mockComplexes: HousingComplex[] = [ // Needed for filtering/adding
 ];
 
 export default function AdminBuildingsPage() {
-  const [buildings, setBuildings] = useState<(BuildingType & { complexName?: string })[]>(mockBuildings);
+  const [buildings, setBuildings] = useState<(Building & { complexName?: string })[]>(mockBuildings);
   const [searchTerm, setSearchTerm] = useState('');
 
   // TODO: Add filtering by complex
@@ -74,7 +75,7 @@ export default function AdminBuildingsPage() {
    return (
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-        <h1 className="text-3xl font-bold flex items-center gap-2"><Building /> Manage Buildings</h1>
+        <h1 className="text-3xl font-bold flex items-center gap-2"><BuildingIcon /> Manage Buildings</h1>
          <div className="flex gap-2">
            <Button>
              <PlusCircle className="mr-2 h-4 w-4" /> Add New Building
@@ -179,3 +180,4 @@ export default function AdminBuildingsPage() {
     </div>
   );
 }
+```

@@ -19,7 +19,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, PlusCircle, Trash2, Edit, User, Building as BuildingIcon, Maximize } from "lucide-react"; // Renamed Building, added Maximize for area
+import { MoreHorizontal, PlusCircle, Trash2, Edit, User, Building as BuildingIcon, Maximize } from "lucide-react"; // Added Maximize for area
  import {
    AlertDialog,
    AlertDialogAction,
@@ -32,26 +32,32 @@ import { MoreHorizontal, PlusCircle, Trash2, Edit, User, Building as BuildingIco
    AlertDialogTrigger,
  } from "@/components/ui/alert-dialog";
  import { toast } from '@/hooks/use-toast';
- import type { Unit, Building, User as UserType } from '@/types/meter'; // Renamed User import
+ import type { Unit, Building, User as UserType } from '@/types/meter'; // Use updated Unit type
 
 // Mock data (replace with API calls) - Ensure areaSqFt is present
 const mockUnits: (Unit & { buildingName?: string, ownerName?: string })[] = [
-  { id: 'unit101', number: '101', buildingId: 'bldgA', buildingName: 'Block A', ownerUserId: 'user3', ownerName: 'Charlie User', areaSqFt: 1250 },
-  { id: 'unit102', number: '102', buildingId: 'bldgA', buildingName: 'Block A', ownerUserId: 'user4', ownerName: 'David Resident', areaSqFt: 1200 },
-  { id: 'unit103', number: 'Wing C', buildingId: 'bldgA', buildingName: 'Block A', areaSqFt: 1150 }, // Vacant, different naming
-  { id: 'unitB205', number: '205', buildingId: 'bldgB', buildingName: 'Block B', ownerUserId: 'userFiona', ownerName: 'Fiona Tenant', areaSqFt: 1450 },
-  { id: 'unitG1A', number: 'A', buildingId: 'bldgG1', buildingName: 'Garden Villa 1', areaSqFt: 2100 }, // Vacant Villa
+  { id: 'unitA101', number: 'A-101', buildingId: 'bldgBX12', buildingName: 'BX/12 Daisy', ownerUserId: 'user3', ownerName: 'Shiree Zafar', areaSqFt: 1340.00 }, // Matched from invoice
+  { id: 'unit102', number: '102', buildingId: 'bldgA', buildingName: 'Block A', ownerUserId: 'user4', ownerName: 'David Resident', areaSqFt: 1200.00 },
+  { id: 'unit103', number: 'Wing C', buildingId: 'bldgA', buildingName: 'Block A', areaSqFt: 1150.00 }, // Vacant, different naming
+  { id: 'unitB205', number: 'B-205', buildingId: 'bldgB', buildingName: 'Block B', ownerUserId: 'userFiona', ownerName: 'Fiona Tenant', areaSqFt: 1450.00 },
+  { id: 'unitG1A', number: 'G1-A', buildingId: 'bldgG1', buildingName: 'Garden Villa 1', ownerUserId: 'userG', areaSqFt: 2100.00 }, // Vacant Villa, added owner
+  { id: 'unitDpxE1', number: 'East 1', buildingId: 'bldgDpx1', buildingName: 'Duplex East 1', areaSqFt: 1950.00 }, // Duplex Unit
+  { id: 'unitBungR', number: 'Rose', buildingId: 'bldgBung1', buildingName: 'Rose Bungalow', areaSqFt: 2500.00 }, // Bungalow Unit
 ];
 const mockBuildings: Building[] = [ // Needed for filtering/adding
   { id: 'bldgA', name: 'Block A', housingComplexId: 'complexAlpha', type: 'Flats' },
+  { id: 'bldgBX12', name: 'BX/12 Daisy', housingComplexId: 'complexAlpha', type: 'Flats' },
   { id: 'bldgB', name: 'Block B', housingComplexId: 'complexAlpha', type: 'Flats' },
   { id: 'bldgG1', name: 'Garden Villa 1', housingComplexId: 'complexGamma', type: 'Villa' },
+  { id: 'bldgDpx1', name: 'Duplex East 1', housingComplexId: 'complexAlpha', type: 'Duplex' },
+  { id: 'bldgBung1', name: 'Rose Bungalow', housingComplexId: 'complexBeta', type: 'Bungalow' },
 ];
 const mockUsers: UserType[] = [ // Needed for assigning owners
     // Reuse existing users from user management page for simplicity
-    { id: 'user3', name: 'Charlie User', email: 'charlie@example.com', role: 'user', status: 'active' },
+    { id: 'user3', name: 'Shiree Zafar', email: 'shiree@example.com', role: 'user', status: 'active' },
     { id: 'user4', name: 'David Resident', email: 'david@example.com', role: 'user', status: 'inactive' },
     { id: 'userFiona', name: 'Fiona Tenant', email: 'fiona@example.com', role: 'user', status: 'active' },
+    { id: 'userG', name: 'Gaurav Gupta', email: 'gaurav@example.com', role: 'user', status: 'active' }, // Added Gaurav
 ]
 
 export default function AdminUnitsPage() {
@@ -130,7 +136,8 @@ export default function AdminUnitsPage() {
                     <TableCell>
                        <div className="flex items-center gap-1 text-muted-foreground">
                          <Maximize className="h-3 w-3" />
-                         {unit.areaSqFt ? unit.areaSqFt.toLocaleString() : 'N/A'}
+                         {/* Display area, handle potential null/undefined */}
+                         {unit.areaSqFt ? unit.areaSqFt.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
                        </div>
                     </TableCell> {/* New cell */}
                   <TableCell className="text-right">
@@ -201,3 +208,4 @@ export default function AdminUnitsPage() {
     </div>
   );
 }
+```

@@ -82,9 +82,10 @@ export interface Bill {
   gstRate?: number; // GST rate used for calculation
 
   // Denormalized data for easy display in the preview
-  unitDetails?: Unit; // Unit now includes areaSqFt implicitly
+  unitDetails?: Unit; // Unit now includes areaSqFt implicitly via the updated Unit type definition
   buildingDetails?: Building;
   complexDetails?: HousingComplex & { state?: string, stateCode?: string };
   companyDetails?: RealEstateCompany & { logoUrl?: string, regnNo?: string, pan?: string, gstin?: string, sac?: string }; // Added more fields
   userDetails?: { id: string; name: string; }; // Simplified user details for display
 }
+```

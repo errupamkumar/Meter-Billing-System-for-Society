@@ -69,7 +69,7 @@ const fetchBillingConfig = async (): Promise<BillingConfig> => {
 
 // Mock Data
 const mockCompanies: RealEstateCompany[] = [
-  { id: 'comp1', name: 'Ashiana Maintenance Services LLP', regnNo: 'AAI-0801', address: 'Ashiana Trade Centre, Adityapur, Jamshedpur', pan: 'ABHFA2914P', logoUrl: '/placeholder-logo.svg', gstin: '20ABHFA2914P2ZI', sac: '995419' },
+  { id: 'comp1', name: 'Ashiana Maintenance Services LLP', regnNo: 'AAI-0801', address: 'Ashiana Trade Centre, Adityapur, Jamshedpur', pan: 'ABHFA2914P', gstin: '20ABHFA2914P2ZI', sac: '995419' },
   // Add more if needed
 ];
 
@@ -79,10 +79,10 @@ const mockComplexes: (HousingComplex & { state?: string, stateCode?: string })[]
   { id: 'complexGamma', name: 'Gamma Gardens', realEstateCompanyId: 'comp2', address: '789 Pine Rd, Ranchi, Jharkhand 834001', state: 'Jharkhand', stateCode: '20' },
 ];
 
-// Updated Mock Buildings with types
+// Updated Mock Buildings with types (matching Admin page)
 const mockBuildings: Building[] = [
   { id: 'bldgA', name: 'Block A', housingComplexId: 'complexAlpha', type: 'Flats' },
-  { id: 'bldgBX12', name: 'BX/12 Daisy', housingComplexId: 'complexAlpha', type: 'Flats' }, // Example matching invoice structure
+  { id: 'bldgBX12', name: 'BX/12 Daisy', housingComplexId: 'complexAlpha', type: 'Flats' },
   { id: 'bldgB', name: 'Block B', housingComplexId: 'complexAlpha', type: 'Flats' },
   { id: 'bldgC', name: 'Tower West', housingComplexId: 'complexBeta', type: 'Flats' },
   { id: 'bldgG1', name: 'Garden Villa 1', housingComplexId: 'complexGamma', type: 'Villa' },
@@ -99,7 +99,7 @@ const mockUsers: { id: string; name: string; }[] = [
     { id: 'userG', name: 'Gaurav Gupta'},
 ]
 
-// Mock Units with areaSqFt
+// Mock Units with areaSqFt (matching Admin page)
 const mockUnits: Unit[] = [
     { id: 'unitA101', number: 'A-101', buildingId: 'bldgBX12', ownerUserId: 'user3', areaSqFt: 1340.00 }, // Matched from invoice
     { id: 'unit102', number: '102', buildingId: 'bldgA', ownerUserId: 'user4', areaSqFt: 1200.00 },
@@ -187,7 +187,8 @@ const calculateBillForUnit = async (unitId: string, config: BillingConfig, billD
 
   const unit = mockUnits.find(u => u.id === unitId);
   if (!unit) return { error: `Unit ${unitId} not found.` };
-  if (!unit.areaSqFt) return { error: `Area (sq.ft.) not defined for Unit ${unit.number}.` };
+  // Ensure areaSqFt exists for calculation
+  if (!unit.areaSqFt || unit.areaSqFt <= 0) return { error: `Area (sq.ft.) is invalid or not defined for Unit ${unit.number}. Cannot calculate maintenance charges.` };
 
   // Meter readings might not be directly used for this bill format, but kept for context
   const meter = mockMeters.find(m => m.type === 'unit' && m.ownerId === unitId);
@@ -240,7 +241,7 @@ const calculateBillForUnit = async (unitId: string, config: BillingConfig, billD
 
 
   // Calculate Maintenance Charges based on sq. ft.
-  const area = unit.areaSqFt; // Use area from the unit object
+  const area = unit.areaSqFt; // Use area from the unit object (already validated)
   const capitalMaintenance = (config.capitalMaintenanceRatePerSqFt ?? 0) * area;
   const fixedMaintenance = (config.fixedMaintenanceRatePerSqFt ?? 0) * area;
   const liftMaintenance = (config.liftMaintenanceRatePerSqFt ?? 0) * area;
@@ -713,30 +714,45 @@ export default function StaffGenerateBillPage() {
         if (!generatedBill) return;
          // Use CSS print styles for better control
          const printWindow = window.open('', '_blank');
-         printWindow?.document.write(`
+         if (!printWindow) {
+            toast({ title: "Print Error", description: "Could not open print window. Please check your browser's popup settings.", variant: "destructive"});
+            return;
+         }
+         printWindow.document.write(`
              <html>
                  <head>
                     <title>Print Bill - ${generatedBill.billNumber}</title>
                      {/* Link to Tailwind Output (or specific print styles) */}
                      <link rel="stylesheet" href="/globals.css"> {/* May need adjustment */}
                      <link rel="stylesheet" href="/print-styles.css">
+                     <style>
+                         /* Ensure content is visible in print window */
+                         body { margin: 0; }
+                         #print-root { width: 100%; }
+                     </style>
                  </head>
                  <body>
                     <div id="print-root"></div>
                  </body>
              </html>
          `);
-         printWindow?.document.close(); // Important for some browsers
+         printWindow.document.close(); // Important for some browsers
 
          // Render the BillPreview component into the new window
-         // Temporarily mount BillPreview in the new window's body
          // This requires careful handling or a different approach for complex components
          const previewElement = document.getElementById('bill-preview-content');
          if (previewElement && printWindow) {
             // Clone the node to avoid removing it from the current page
-            const clonedNode = previewElement.cloneNode(true);
+            const clonedNode = previewElement.cloneNode(true) as HTMLElement;
+
+             // Remove the 'no-print' class from elements within the cloned node
+             const noPrintElements = clonedNode.querySelectorAll('.no-print');
+             noPrintElements.forEach(el => el.classList.remove('no-print'));
+
+
             const printRoot = printWindow.document.getElementById('print-root');
             if (printRoot) {
+                printRoot.innerHTML = ''; // Clear previous content if any
                 printRoot.appendChild(clonedNode);
 
                 // Delay print slightly to allow rendering in the new window
@@ -744,7 +760,8 @@ export default function StaffGenerateBillPage() {
                     try {
                         printWindow.focus(); // Focus the new window
                         printWindow.print();
-                        // printWindow.close(); // Optional: Close after printing
+                        // Consider closing the window after a delay or based on user action
+                        // setTimeout(() => printWindow.close(), 2000);
                     } catch (e) {
                         console.error("Print failed:", e);
                         toast({ title: "Print Error", description: "Could not initiate printing.", variant: "destructive"});

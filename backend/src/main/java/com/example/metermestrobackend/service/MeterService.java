@@ -102,8 +102,8 @@ public class MeterService {
         if (meter.getLastReadingDate() == null || readingDate.isAfter(meter.getLastReadingDate())) {
             meter.setLastReading(readingValue);
             meter.setLastReadingDate(readingDate);
-            meter.setLastReadingMonth(readingDate.getMonthValue());
-            meter.setLastReadingYear(readingDate.getYear());
+            meter.setLastReadingMonth(readingDate.getMonthValue()); // Update month
+            meter.setLastReadingYear(readingDate.getYear());     // Update year
             meterRepository.save(meter);
             log.info("Updated Meter {} last reading details.", meterId);
         } else {

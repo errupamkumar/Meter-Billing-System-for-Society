@@ -8,6 +8,8 @@ import com.example.metermestrobackend.repository.MeterRepository;
 import com.example.metermestrobackend.repository.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -20,6 +22,9 @@ import java.util.Optional;
 
 @Service
 public class MeterService {
+
+    private static final Logger log = LoggerFactory.getLogger(MeterService.class);
+
 
     @Autowired
     private MeterRepository meterRepository;
@@ -47,6 +52,7 @@ public class MeterService {
     }
 
     public List<Meter> getMetersForUnit(String unitId) {
+        // Ensure we only get UNIT type meters for a unit ID
         return meterRepository.findByUnitIdAndType(unitId, Meter.MeterType.UNIT).stream().toList();
     }
 
@@ -60,6 +66,7 @@ public class MeterService {
 
     @Transactional
     public MeterReading saveMeterReading(String meterId, BigDecimal readingValue, LocalDateTime readingDate, String notes, String enteredByEmail) {
+        log.info("Saving meter reading for meterId: {}, value: {}, date: {}", meterId, readingValue, readingDate);
         Meter meter = meterRepository.findById(meterId)
                 .orElseThrow(() -> new EntityNotFoundException("Meter not found with ID: " + meterId));
 
@@ -72,8 +79,7 @@ public class MeterService {
         if (lastReadingOpt.isPresent()) {
             if (readingValue.compareTo(lastReadingOpt.get().getReadingValue()) < 0) {
                 flagged = true;
-                // Log warning or handle specific logic for lower readings
-                 System.out.printf("Warning: New reading %s for meter %s is lower than previous reading %s%n",
+                 log.warn("Warning: New reading {} for meter {} is lower than previous reading {}. Flagging.",
                                   readingValue, meterId, lastReadingOpt.get().getReadingValue());
             }
         }
@@ -81,17 +87,32 @@ public class MeterService {
         MeterReading newReading = new MeterReading();
         newReading.setMeter(meter);
         newReading.setReadingValue(readingValue);
-        newReading.setReadingDate(readingDate);
+        newReading.setReadingDate(readingDate); // Set the date
+        // readingMonth and readingYear will be set by @PrePersist/@PreUpdate in MeterReading entity
         newReading.setNotes(notes);
         newReading.setEnteredByUser(enteredByUser);
         newReading.setFlagged(flagged);
 
-        // Update meter's last reading info
-        meter.setLastReading(readingValue);
-        meter.setLastReadingDate(readingDate);
-        meterRepository.save(meter);
+        MeterReading savedReading = meterReadingRepository.save(newReading);
+        log.info("Meter reading entity saved with ID: {}", savedReading.getId());
 
-        return meterReadingRepository.save(newReading);
+
+        // Update meter's last reading info only if this reading is the latest
+        // (or if no last reading exists)
+        if (meter.getLastReadingDate() == null || readingDate.isAfter(meter.getLastReadingDate())) {
+            meter.setLastReading(readingValue);
+            meter.setLastReadingDate(readingDate);
+            meter.setLastReadingMonth(readingDate.getMonthValue());
+            meter.setLastReadingYear(readingDate.getYear());
+            meterRepository.save(meter);
+            log.info("Updated Meter {} last reading details.", meterId);
+        } else {
+             log.warn("Meter {} last reading details not updated as the new reading date {} is not after the current last reading date {}.",
+                meterId, readingDate, meter.getLastReadingDate());
+        }
+
+
+        return savedReading; // Return the saved reading entity
     }
 
     public Page<MeterReading> getReadingHistory(String meterId, Pageable pageable) {
@@ -101,6 +122,16 @@ public class MeterService {
     public List<MeterReading> getReadingsByDateRange(LocalDateTime start, LocalDateTime end) {
         return meterReadingRepository.findByReadingDateBetween(start, end);
     }
+
+     // Find readings within a specific month and year
+    public List<MeterReading> getReadingsByMonthAndYear(int year, int month) {
+        return meterReadingRepository.findByReadingYearAndReadingMonthOrderByReadingDateDesc(year, month);
+    }
+
+    public List<MeterReading> getReadingsByMeterAndMonthYear(String meterId, int year, int month) {
+         return meterReadingRepository.findByMeterIdAndReadingYearAndReadingMonthOrderByReadingDateDesc(meterId, year, month);
+    }
+
 
     public Optional<MeterReading> getLatestReading(String meterId) {
         return meterReadingRepository.findFirstByMeterIdOrderByReadingDateDesc(meterId);

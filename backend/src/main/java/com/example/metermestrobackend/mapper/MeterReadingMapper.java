@@ -15,6 +15,8 @@ public interface MeterReadingMapper {
     @Mapping(target = "meterType", source = "meter.type")
     @Mapping(target = "enteredByUserId", source = "enteredByUser.id")
     @Mapping(target = "enteredByUserName", source = "enteredByUser.name")
+    @Mapping(target = "readingMonth", source = "readingMonth")
+    @Mapping(target = "readingYear", source = "readingYear")
     MeterReadingDto toDto(MeterReading meterReading);
 
     List<MeterReadingDto> toDto(List<MeterReading> meterReadings);
@@ -22,5 +24,7 @@ public interface MeterReadingMapper {
     // Map DTO back to Entity (careful with relationships)
     @Mapping(target = "meter", ignore = true) // Handle relationships separately in service layer
     @Mapping(target = "enteredByUser", ignore = true)
+    @Mapping(target = "readingMonth", ignore = true) // Should be updated internally
+    @Mapping(target = "readingYear", ignore = true) // Should be updated internally
     MeterReading toEntity(MeterReadingDto dto);
 }

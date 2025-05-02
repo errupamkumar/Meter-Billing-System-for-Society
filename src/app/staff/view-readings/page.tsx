@@ -38,9 +38,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 // --- React Query Functions ---
 
 const fetchAllMeters = async (): Promise<MeterDto[]> => {
-  log.info("Fetching all meters for filter...");
+  console.log("Fetching all meters for filter...");
   const { data } = await api.get<MeterDto[]>('/meters');
-  log.info(`Fetched ${data.length} meters.`);
+  console.log(`Fetched ${data.length} meters.`);
   // Add an "All Meters" option for the filter dropdown
   return [{ id: 'all', locationDescription: 'All Meters', type: 'UNIT' /* Placeholder */ }, ...data];
 };
@@ -53,7 +53,7 @@ const fetchReadings = async (params: {
     page?: number; // Add pagination params if backend supports it
     size?: number;
 }): Promise<MeterReadingDto[]> => { // Adjust return type if backend returns Page<MeterReadingDto>
-   log.info("Fetching readings with params:", params);
+   console.log("Fetching readings with params:", params);
    // Adapt this based on how your backend API handles filtering
    // Option 1: Single endpoint with query params
    const queryParams = new URLSearchParams();
@@ -65,20 +65,13 @@ const fetchReadings = async (params: {
    if (params.size !== undefined) queryParams.append('size', params.size.toString());
 
     // Assuming a generic '/readings' endpoint that supports filtering
-    const { data } = await api.get<MeterReadingDto[]>(`/meter-readings?${queryParams.toString()}`);
-    // If backend returns Page object: const { data } = await api.get<{ content: MeterReadingDto[] }>(`/meter-readings?${queryParams.toString()}`); return data.content;
+    // **Adjust endpoint if necessary - using a potential new endpoint**
+    const { data } = await api.get<MeterReadingDto[]>(`/meter-readings/search?${queryParams.toString()}`);
+    // If backend returns Page object: const { data } = await api.get<{ content: MeterReadingDto[] }>(`/meter-readings/search?${queryParams.toString()}`); return data.content;
 
-    log.info(`Fetched ${data.length} readings.`);
+    console.log(`Fetched ${data.length} readings.`);
     return data;
 
-    // Option 2: Use specific endpoints if available (less flexible)
-    // let url = '/meter-readings'; // Default endpoint
-    // if (params.meterId && params.meterId !== 'all') {
-    //     url = `/meters/${params.meterId}/readings`; // Endpoint specific to a meter
-    // }
-    // // Add other params as needed for the chosen endpoint
-    // const { data } = await api.get<MeterReadingDto[]>(url);
-    // return data;
 };
 
 export default function StaffViewReadingsPage() {
@@ -234,6 +227,7 @@ export default function StaffViewReadingsPage() {
                     <TableHead>Meter ID</TableHead>
                     <TableHead>Reading (kWh)</TableHead>
                     <TableHead>Reading Date</TableHead>
+                    <TableHead>Period</TableHead> {/* New Column */}
                     <TableHead>Entered By</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Notes</TableHead>
@@ -248,8 +242,11 @@ export default function StaffViewReadingsPage() {
                             {reading.meterLocationDescription}
                         </TableCell>
                         <TableCell className="text-muted-foreground font-mono">{reading.meterId}</TableCell>
-                         <TableCell>{reading.readingValue?.toLocaleString(undefined, {minimumFractionDigits: 0, maximumFractionDigits: 2})}</TableCell>
+                         <TableCell>{(typeof reading.readingValue === 'string' ? parseFloat(reading.readingValue) : reading.readingValue)?.toLocaleString(undefined, {minimumFractionDigits: 0, maximumFractionDigits: 2})}</TableCell>
                          <TableCell>{isValid(parseISO(reading.readingDate)) ? format(parseISO(reading.readingDate), 'PPp') : 'Invalid Date'}</TableCell>
+                         <TableCell className="text-xs text-muted-foreground">
+                           {reading.readingMonth && reading.readingYear ? `${reading.readingMonth}/${reading.readingYear}` : '-'}
+                         </TableCell> {/* New Cell */}
                          <TableCell>{reading.enteredByUserName || reading.enteredByUserId || 'N/A'}</TableCell>
                         <TableCell>
                             {reading.flagged && (
@@ -266,7 +263,7 @@ export default function StaffViewReadingsPage() {
                     ))
                     ) : (
                     <TableRow>
-                        <TableCell colSpan={7} className="h-24 text-center">
+                        <TableCell colSpan={8} className="h-24 text-center"> {/* Adjusted Colspan */}
                         No readings found matching your filters.
                         </TableCell>
                     </TableRow>

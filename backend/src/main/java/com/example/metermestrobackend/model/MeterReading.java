@@ -6,6 +6,8 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.Month;
+import java.time.Year;
 
 @Entity
 @Table(name = "MeterReading")
@@ -28,6 +30,12 @@ public class MeterReading {
     @Column(nullable = false)
     private LocalDateTime readingDate;
 
+    @Column(nullable = false)
+    private Integer readingYear; // Year the reading pertains to
+
+    @Column(nullable = false)
+    private Integer readingMonth; // Month number (1-12) the reading pertains to
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "enteredByUserId", nullable = false) // Changed from enteredBy
     private User enteredByUser;
@@ -39,4 +47,13 @@ public class MeterReading {
      * (e.g., value is lower than the previous reading).
      */
     private Boolean flagged;
+
+    @PrePersist
+    @PreUpdate
+    protected void onSave() {
+        if (readingDate != null) {
+            readingYear = readingDate.getYear();
+            readingMonth = readingDate.getMonthValue();
+        }
+    }
 }

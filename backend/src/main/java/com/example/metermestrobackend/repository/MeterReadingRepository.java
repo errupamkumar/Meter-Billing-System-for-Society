@@ -19,4 +19,10 @@ public interface MeterReadingRepository extends JpaRepository<MeterReading, Stri
     List<MeterReading> findByReadingDateBetween(LocalDateTime startDate, LocalDateTime endDate);
     List<MeterReading> findByMeterIdAndReadingDateBetweenOrderByReadingDateDesc(String meterId, LocalDateTime startDate, LocalDateTime endDate);
     List<MeterReading> findByFlagged(boolean flagged);
+
+    // Find readings by year and month across all meters
+    List<MeterReading> findByReadingYearAndReadingMonthOrderByReadingDateDesc(int year, int month);
+
+    // Find readings for a specific meter by year and month
+    List<MeterReading> findByMeterIdAndReadingYearAndReadingMonthOrderByReadingDateDesc(String meterId, int year, int month);
 }

@@ -22,6 +22,8 @@ export interface MeterDto {
     locationDescription: string;
     lastReading?: number | string | null; // Backend might send BigDecimal as string or null
     lastReadingDate?: string | null; // ISO string or null
+    lastReadingYear?: number | null;
+    lastReadingMonth?: number | null;
     buildingId?: string;
     complexId?: string;
     unitNumber?: string;
@@ -36,6 +38,8 @@ export interface MeterReadingDto {
     meterType?: 'UNIT' | 'BUILDING_COMMON' | 'COMPLEX_COMMON';
     readingValue: number | string; // Backend might send BigDecimal as string
     readingDate: string; // ISO string (LocalDateTime)
+    readingYear?: number | null;
+    readingMonth?: number | null;
     enteredByUserId?: string;
     enteredByUserName?: string;
     notes?: string | null;

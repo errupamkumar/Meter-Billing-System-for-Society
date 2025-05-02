@@ -66,33 +66,33 @@ type ReadingFormValues = z.infer<typeof readingSchema>;
 // --- React Query Functions ---
 
 const fetchMeters = async (): Promise<MeterDto[]> => {
-    log.info("Fetching meters from API...");
+    console.log("Fetching meters from API...");
     const { data } = await api.get<MeterDto[]>('/meters');
-    log.info(`Fetched ${data.length} meters.`);
+    console.log(`Fetched ${data.length} meters.`);
     return data;
 };
 
 const saveReadingMutation = async (readingData: { meterId: string; data: MeterReadingRequest }): Promise<MeterReadingDto> => {
     const { meterId, data } = readingData;
-    log.info(`Saving reading for meter ${meterId}...`);
+    console.log(`Saving reading for meter ${meterId}...`);
     const response = await api.post<MeterReadingDto>(`/meters/${meterId}/readings`, data);
-    log.info(`Reading saved successfully for meter ${meterId}. Response:`, response.data);
+    console.log(`Reading saved successfully for meter ${meterId}. Response:`, response.data);
     return response.data;
 };
 
 const fetchLatestReading = async (meterId: string | null): Promise<MeterReadingDto | null> => {
     if (!meterId) return null;
-     log.info(`Fetching latest reading for meter ${meterId}...`);
+     console.log(`Fetching latest reading for meter ${meterId}...`);
     try {
         const { data } = await api.get<MeterReadingDto>(`/meters/${meterId}/readings/latest`);
-        log.info(`Latest reading fetched for meter ${meterId}:`, data);
+        console.log(`Latest reading fetched for meter ${meterId}:`, data);
         return data;
     } catch (error: any) {
         if (error.response && error.response.status === 404) {
-             log.info(`No latest reading found for meter ${meterId}.`);
+             console.log(`No latest reading found for meter ${meterId}.`);
             return null; // No reading found is not necessarily an error
         }
-        log.error(`Error fetching latest reading for meter ${meterId}:`, error);
+        console.error(`Error fetching latest reading for meter ${meterId}:`, error);
         throw error; // Re-throw other errors
     }
 }
@@ -165,16 +165,21 @@ export default function StaffEnterReadingPage() {
         return;
      }
      // Check reading value against last known reading before submission
-     if (latestReading?.readingValue !== undefined && values.readingValue < latestReading.readingValue) {
+     const currentReadingValue = typeof values.readingValue === 'string' ? parseFloat(values.readingValue) : values.readingValue;
+     const lastReadingValue = latestReading?.readingValue !== undefined && latestReading?.readingValue !== null
+                               ? (typeof latestReading.readingValue === 'string' ? parseFloat(latestReading.readingValue) : latestReading.readingValue)
+                               : undefined;
+
+     if (lastReadingValue !== undefined && currentReadingValue < lastReadingValue) {
        // Could show a confirmation dialog here instead of just a warning toast
-       if (!confirm(`Warning: Current reading (${values.readingValue}) is lower than the last recorded reading (${latestReading.readingValue}). Submit anyway?`)) {
+       if (!confirm(`Warning: Current reading (${currentReadingValue}) is lower than the last recorded reading (${lastReadingValue}). Submit anyway?`)) {
            return; // Stop submission if user cancels
        }
-       log.warn(`Submitting reading ${values.readingValue} which is lower than last ${latestReading.readingValue} for meter ${selectedMeter.id}`);
+       console.warn(`Submitting reading ${currentReadingValue} which is lower than last ${lastReadingValue} for meter ${selectedMeter.id}`);
      }
 
      const readingRequestData: MeterReadingRequest = {
-        readingValue: values.readingValue,
+        readingValue: currentReadingValue,
         // Format date to ISO string suitable for backend (LocalDateTime expects this)
         readingDate: format(values.readingDate, "yyyy-MM-dd'T'HH:mm:ss"),
         notes: values.notes,
@@ -255,7 +260,9 @@ export default function StaffEnterReadingPage() {
                            <span className="text-muted-foreground">Loading last reading...</span>
                        ) : latestReading ? (
                            <>
-                                Last recorded: <span className="font-medium">{latestReading.readingValue?.toLocaleString(undefined, {minimumFractionDigits: 0, maximumFractionDigits: 2})} kWh</span> on <span className="font-medium">{format(parseISO(latestReading.readingDate), 'P')}</span>
+                                Last recorded: <span className="font-medium">{(typeof latestReading.readingValue === 'string' ? parseFloat(latestReading.readingValue) : latestReading.readingValue)?.toLocaleString(undefined, {minimumFractionDigits: 0, maximumFractionDigits: 2})} kWh</span>
+                                {' '}on <span className="font-medium">{isValid(parseISO(latestReading.readingDate)) ? format(parseISO(latestReading.readingDate), 'P') : 'N/A'}</span>
+                                {latestReading.readingMonth && latestReading.readingYear && ` (Month: ${latestReading.readingMonth}/${latestReading.readingYear})`}
                            </>
                        ) : selectedMeterId ? (
                            <span className="text-muted-foreground">No previous reading recorded for this meter.</span>
@@ -279,8 +286,12 @@ export default function StaffEnterReadingPage() {
                          type="number" // Use type="number" for better mobile input
                          step="0.01" // Allow decimals if needed by meter type
                          placeholder="e.g., 12345.67"
-                         value={value ?? ''} // Bind to potentially undefined value, show empty string
-                         onChange={onChange} // RHF handles the event
+                         value={value === undefined ? '' : String(value)} // Bind to potentially undefined value, show empty string
+                         onChange={(e) => {
+                           // Allow empty string or valid number input
+                           const newValue = e.target.value;
+                           onChange(newValue); // RHF handles the event and conversion based on schema
+                         }}
                          disabled={!selectedMeterId}
                          {...restField}
                        />
@@ -332,7 +343,7 @@ export default function StaffEnterReadingPage() {
                       </PopoverContent>
                     </Popover>
                     <FormDescription>
-                      The date when the meter reading was taken. Defaults to today.
+                      The date when the meter reading was taken. Backend will determine month/year.
                     </FormDescription>
                     <FormMessage />
                   </FormItem>

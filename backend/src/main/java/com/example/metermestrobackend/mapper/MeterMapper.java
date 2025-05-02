@@ -20,6 +20,8 @@ public interface MeterMapper {
     @Mapping(target = "unitNumber", source = "unit.number")
     @Mapping(target = "buildingName", source = "building.name")
     @Mapping(target = "complexName", source = "complex.name")
+    @Mapping(target = "lastReadingMonth", source = "lastReadingMonth")
+    @Mapping(target = "lastReadingYear", source = "lastReadingYear")
     MeterDto toDto(Meter meter);
 
     List<MeterDto> toDto(List<Meter> meters);
@@ -45,5 +47,7 @@ public interface MeterMapper {
     @Mapping(target = "building", ignore = true)
     @Mapping(target = "complex", ignore = true)
     @Mapping(target = "meterReadings", ignore = true)
+    @Mapping(target = "lastReadingMonth", ignore = true) // Should be updated internally
+    @Mapping(target = "lastReadingYear", ignore = true) // Should be updated internally
     Meter toEntity(MeterDto dto);
 }

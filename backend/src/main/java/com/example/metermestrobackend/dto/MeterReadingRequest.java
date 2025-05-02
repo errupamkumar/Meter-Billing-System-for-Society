@@ -14,7 +14,7 @@ public class MeterReadingRequest {
 
     @NotNull(message = "Reading date is required.")
     @PastOrPresent(message = "Reading date cannot be in the future.")
-    private LocalDateTime readingDate;
+    private LocalDateTime readingDate; // Backend will derive month/year from this
 
     private String notes;
 

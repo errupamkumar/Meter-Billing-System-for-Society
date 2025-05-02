@@ -13,6 +13,8 @@ public class MeterDto {
     private String locationDescription;
     private BigDecimal lastReading;
     private LocalDateTime lastReadingDate;
+    private Integer lastReadingYear;
+    private Integer lastReadingMonth;
     private String buildingId; // Denormalized
     private String complexId; // Denormalized
     private String unitNumber; // Denormalized if applicable

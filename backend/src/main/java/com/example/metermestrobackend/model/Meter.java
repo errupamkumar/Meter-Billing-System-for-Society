@@ -35,6 +35,10 @@ public class Meter {
 
     private LocalDateTime lastReadingDate;
 
+    private Integer lastReadingYear; // Year the last reading pertains to
+
+    private Integer lastReadingMonth; // Month number (1-12) the last reading pertains to
+
     // Relationships based on type
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "unitId") // Nullable because meter might belong to building or complex

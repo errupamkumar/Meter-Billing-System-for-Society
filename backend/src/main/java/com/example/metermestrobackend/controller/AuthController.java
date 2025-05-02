@@ -1,13 +1,16 @@
 package com.example.metermestrobackend.controller;
 
 import com.example.metermestrobackend.model.User;
+import com.example.metermestrobackend.security.JwtUtil;
 import lombok.Data;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -27,6 +30,9 @@ public class AuthController {
     @Autowired
     private AuthenticationManager authenticationManager;
 
+    @Autowired
+    private JwtUtil jwtUtil;
+
     @PostMapping("/login")
     public ResponseEntity<?> authenticateUser(@Valid @RequestBody LoginRequest loginRequest) {
 
@@ -39,22 +45,22 @@ public class AuthController {
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
 
-        // Authentication successful
-        // In a real application, you would typically generate a JWT token here and return it.
-        // For now, just return success and user details (excluding password).
+        // Authentication successful, generate JWT
+        final UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+        final String jwt = jwtUtil.generateToken(userDetails);
 
-        User userDetails = (User) authentication.getPrincipal();
+        User user = (User) userDetails; // Cast to get full user details
         Map<String, Object> response = new HashMap<>();
-        response.put("message", "Login successful");
-        response.put("userId", userDetails.getId());
-        response.put("email", userDetails.getEmail());
-        response.put("name", userDetails.getName());
+        response.put("token", jwt); // Return the JWT token
+        response.put("userId", user.getId());
+        response.put("email", user.getEmail());
+        response.put("name", user.getName());
         // Extract role name without "ROLE_" prefix
-        response.put("role", userDetails.getAuthorities().stream()
+        response.put("role", user.getAuthorities().stream()
                          .map(GrantedAuthority::getAuthority)
                          .map(role -> role.replace("ROLE_", "").toLowerCase())
                          .collect(Collectors.joining()));
-        response.put("status", userDetails.getStatus());
+        response.put("status", user.getStatus());
 
         return ResponseEntity.ok(response);
     }
@@ -67,10 +73,16 @@ public class AuthController {
 
         @NotEmpty(message = "Password is required.")
         private String password;
-
-        // Role validation might not be strictly needed here if backend handles it,
-        // but including for completeness if frontend sends it.
-        // @NotEmpty(message = "Role is required.")
-        // private String role; // This might not be needed if we trust the email/password combo
     }
+
+    // Define AuthResponse if needed, or use Map as above
+    // @Data
+    // static class AuthResponse {
+    //     private String token;
+    //     private String userId;
+    //     private String email;
+    //     private String name;
+    //     private String role;
+    //     private User.Status status;
+    // }
 }

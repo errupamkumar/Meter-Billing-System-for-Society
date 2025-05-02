@@ -12,13 +12,13 @@ import java.util.Collection;
 import java.util.Collections;
 
 @Entity
-@Table(name = "\"User\"") // Use quotes for reserved keyword
+@Table(name = "\"User\"") // Use quotes for reserved keyword "User" in SQL Server
 @Data
 @NoArgsConstructor
 public class User implements UserDetails {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID) // Assuming UUID for IDs
+    @GeneratedValue(strategy = GenerationType.UUID) // Assuming UUID for IDs, matches schema
     private String id;
 
     @Column(nullable = false)
@@ -38,8 +38,9 @@ public class User implements UserDetails {
     @Column(nullable = false)
     private Status status;
 
+    // Define enums based on the schema and frontend expectations
     public enum Role {
-        ADMIN, STAFF, RESIDENT // Match frontend roles
+        ADMIN, STAFF, RESIDENT // Ensure these match exactly (case-sensitive)
     }
 
     public enum Status {
@@ -50,6 +51,7 @@ public class User implements UserDetails {
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         // Prefix role with "ROLE_" for Spring Security convention
+        // Ensure role.name() returns ADMIN, STAFF, RESIDENT
         return Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + role.name()));
     }
 
@@ -58,10 +60,7 @@ public class User implements UserDetails {
         return email; // Use email for login username
     }
 
-    @Override
-    public String getPassword() {
-        return password;
-    }
+    // Password getter is already provided by Lombok's @Data
 
     @Override
     public boolean isAccountNonExpired() {
@@ -70,7 +69,7 @@ public class User implements UserDetails {
 
     @Override
     public boolean isAccountNonLocked() {
-        return true; // Or add logic for account locking
+        return true; // Or add logic for account locking (e.g., based on failed attempts)
     }
 
     @Override

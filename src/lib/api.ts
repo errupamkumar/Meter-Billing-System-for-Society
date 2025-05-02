@@ -12,18 +12,20 @@ export const api = axios.create({
   },
   // Include credentials (like cookies or authorization headers) in requests
   // This is important if using session-based auth or tokens stored in cookies
-  withCredentials: true,
+  // For JWT in header, we'll use an interceptor instead.
+  // withCredentials: true, // Keep false if using Authorization header for JWT
 });
 
-// Optional: Add interceptors for handling auth tokens, errors, etc.
-/*
+// Add a request interceptor to include the JWT token
 api.interceptors.request.use(
   (config) => {
-    // Add authorization token if available
-    // const token = localStorage.getItem('authToken');
-    // if (token) {
-    //   config.headers.Authorization = `Bearer ${token}`;
-    // }
+    // Check if running on the client side before accessing localStorage
+    if (typeof window !== 'undefined') {
+      const token = localStorage.getItem('authToken');
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+      }
+    }
     return config;
   },
   (error) => {
@@ -31,19 +33,27 @@ api.interceptors.request.use(
   }
 );
 
+
+// Optional: Add interceptors for handling errors, etc.
 api.interceptors.response.use(
   (response) => {
     return response;
   },
   (error) => {
-    if (error.response && error.response.status === 401) {
+    if (typeof window !== 'undefined' && error.response && error.response.status === 401) {
       // Handle unauthorized errors (e.g., redirect to login)
-      console.log('Unauthorized, redirecting to login...');
-      // window.location.href = '/'; // Or use Next.js router if possible
+      console.log('Unauthorized or Token Expired, redirecting to login...');
+      // Clear potentially invalid token
+      localStorage.removeItem('authToken');
+      // Redirect to login page
+      // Use window.location for simplicity outside of component context
+      if (window.location.pathname !== '/') {
+          window.location.href = '/';
+      }
     }
     return Promise.reject(error);
   }
 );
-*/
+
 
 export default api;

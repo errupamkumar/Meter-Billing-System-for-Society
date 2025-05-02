@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
 import { useRouter } from 'next/navigation';
-import { Gauge, User, Settings, LogIn, Loader2 } from 'lucide-react'; // Added Loader2
+import { Gauge, User, Settings, LogIn, Loader2 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -33,17 +33,14 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { api } from '@/lib/api'; // Import the api instance
+import { api } from '@/lib/api';
 
 const loginSchema = z.object({
   email: z.string().email({ message: 'Invalid email address.' }),
   password: z.string().min(1, { message: 'Password is required.' }),
-  // Role selection is now primarily for UI feedback, actual role comes from backend
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
-
-// Mock authentication function is replaced by API call
 
 export function LoginPage() {
   const router = useRouter();
@@ -62,24 +59,24 @@ export function LoginPage() {
   const onSubmit = async (values: LoginFormValues) => {
     setIsLoading(true);
     try {
-      // Call the backend API for authentication
       const response = await api.post('/auth/login', {
         email: values.email,
         password: values.password,
-        // We don't necessarily need to send the role anymore,
-        // the backend determines it based on credentials.
       });
 
-      if (response.status === 200) {
+      if (response.status === 200 && response.data.token) {
         const userData = response.data;
-        const userRole = userData.role; // Role confirmed by backend
+        const userRole = userData.role;
+        const token = userData.token;
+
+        // --- Store the token ---
+        localStorage.setItem('authToken', token);
+        // --- --- --- --- --- ---
 
         toast({
           title: 'Login Successful',
-          description: `Welcome, ${userData.name}! Redirecting to ${userRole} dashboard...`,
+          description: `Welcome, ${userData.name}! Redirecting...`,
         });
-
-        // TODO: Store authentication token/session info securely (e.g., in context, localStorage)
 
         // Redirect based on the role confirmed by the backend
         switch (userRole) {
@@ -89,18 +86,17 @@ export function LoginPage() {
           case 'staff':
             router.push('/staff/dashboard');
             break;
-          case 'resident': // Match backend role name
+          case 'resident':
             router.push('/user/dashboard');
             break;
           default:
             console.warn("Unknown role received from backend:", userRole);
-            router.push('/'); // Fallback
+            router.push('/');
         }
       } else {
-        // Handle non-200 responses that aren't errors (less likely with Axios)
          toast({
           title: 'Login Failed',
-          description: 'Invalid email or password.', // Generic message for security
+          description: response.data.message || 'Invalid email or password.',
           variant: 'destructive',
         });
       }
@@ -108,20 +104,18 @@ export function LoginPage() {
       console.error('Login error:', error);
       let errorMessage = 'An unexpected error occurred. Please try again.';
       if (error.response) {
-        // The request was made and the server responded with a status code
-        // that falls out of the range of 2xx
         console.error("Error response data:", error.response.data);
         console.error("Error response status:", error.response.status);
         if (error.response.status === 401) {
-          errorMessage = 'Invalid email or password.'; // Unauthorized
+          errorMessage = 'Invalid email or password.';
         } else if (error.response.data?.message) {
             errorMessage = error.response.data.message;
+        } else if (typeof error.response.data === 'string' && error.response.data.includes("Bad credentials")) {
+             errorMessage = 'Invalid email or password.'; // Handle Spring Security's default message
         }
       } else if (error.request) {
-        // The request was made but no response was received
         errorMessage = 'Could not connect to the server. Please check your network.';
       } else {
-        // Something happened in setting up the request that triggered an Error
         errorMessage = error.message || errorMessage;
       }
       toast({
@@ -144,8 +138,6 @@ export function LoginPage() {
           <CardTitle className="text-3xl font-bold">MeterMaestro</CardTitle>
           <CardDescription>
              Access your electric meter readings and billing information.
-             {/* Example credentials can be removed or updated */}
-             {/* Use 'password' for all roles. */}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -158,7 +150,7 @@ export function LoginPage() {
                   <FormItem>
                     <FormLabel>Email</FormLabel>
                     <FormControl>
-                      <Input placeholder="your.email@example.com" {...field} type="email" />
+                      <Input placeholder="admin@example.com" {...field} type="email" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -171,18 +163,17 @@ export function LoginPage() {
                   <FormItem>
                     <FormLabel>Password</FormLabel>
                     <FormControl>
-                      <Input type="password" placeholder="••••••••" {...field} />
+                      <Input type="password" placeholder="password" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              {/* Role selector can be kept for user convenience or removed */}
               <FormItem>
                  <FormLabel>Role (Informational)</FormLabel>
                  <Select
                    value={selectedRole}
-                   onValueChange={setSelectedRole} // Update local state
+                   onValueChange={setSelectedRole}
                    disabled={isLoading}
                  >
                    <FormControl>
@@ -203,7 +194,7 @@ export function LoginPage() {
                          Staff
                        </div>
                      </SelectItem>
-                     <SelectItem value="resident"> {/* Changed value to match backend */}
+                     <SelectItem value="resident">
                        <div className="flex items-center gap-2">
                          <Gauge className="h-4 w-4 text-muted-foreground" />
                          Resident
@@ -211,17 +202,16 @@ export function LoginPage() {
                      </SelectItem>
                    </SelectContent>
                  </Select>
-                 {/* <FormMessage /> No direct validation needed */}
                </FormItem>
 
               <Button type="submit" className="w-full" disabled={isLoading}>
                 {isLoading ? (
                   <div className="flex items-center justify-center gap-2">
-                    <Loader2 className="h-4 w-4 animate-spin" /> {/* Use Loader2 */}
+                    <Loader2 className="h-4 w-4 animate-spin" />
                     <span>Logging in...</span>
                   </div>
                 ) : (
-                   <div className="flex items-center justify-center gap-2"> {/* Center content */}
+                   <div className="flex items-center justify-center gap-2">
                      <LogIn />
                      <span>Login</span>
                    </div>
@@ -232,7 +222,7 @@ export function LoginPage() {
         </CardContent>
         <CardFooter className="text-center text-sm text-muted-foreground">
           <p>
-            Need help? Contact support.
+             Example logins: admin@example.com, staff@example.com, user@example.com (password: password)
           </p>
         </CardFooter>
       </Card>

@@ -14,7 +14,7 @@ import java.util.List;
 public interface HousingComplexMapper {
 
     // Map to a simple Lookup DTO
-    @Mapping(target="realEstateCompanyId", source="realEstateCompany.id") // Example if ComplexLookupDto needs company ID
+    // Removed erroneous mapping: @Mapping(target="realEstateCompanyId", source="realEstateCompany.id")
     ComplexLookupDto toLookupDto(HousingComplex complex);
 
     List<ComplexLookupDto> toLookupDto(List<HousingComplex> complexes);

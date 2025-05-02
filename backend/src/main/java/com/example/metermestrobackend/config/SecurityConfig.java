@@ -58,7 +58,11 @@ public class SecurityConfig {
                 .requestMatchers(EndpointRequest.toAnyEndpoint()).hasRole("ADMIN") // Secure other actuator endpoints
 
                 // API Security: Secure all other API endpoints under /api/
-                // Specific role checks can be done using @PreAuthorize in controllers/services
+                 // Allow GET requests to meter reading search for authenticated users
+                 .requestMatchers(HttpMethod.GET, "/api/meter-readings/search").authenticated()
+                 .requestMatchers(HttpMethod.GET, "/api/billing/my-bills").authenticated() // Example: Added explicitly if not covered by /api/**
+                 .requestMatchers(HttpMethod.GET, "/api/user/dashboard").authenticated() // Example: Added explicitly if not covered by /api/**
+                 .requestMatchers(HttpMethod.GET, "/api/meter-readings/my-history").authenticated() // Example: Added explicitly if not covered by /api/**
                 .requestMatchers("/api/**").authenticated()
 
                 // Allow other requests (like frontend static files if served by backend - adjust if needed)

@@ -4,6 +4,7 @@ import com.example.metermestrobackend.model.MeterReading;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor; // Import JpaSpecificationExecutor
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
@@ -11,7 +12,8 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface MeterReadingRepository extends JpaRepository<MeterReading, String> {
+// Extend JpaSpecificationExecutor for dynamic queries
+public interface MeterReadingRepository extends JpaRepository<MeterReading, String>, JpaSpecificationExecutor<MeterReading> {
     List<MeterReading> findByMeterIdOrderByReadingDateDesc(String meterId);
     Page<MeterReading> findByMeterIdOrderByReadingDateDesc(String meterId, Pageable pageable);
     Optional<MeterReading> findFirstByMeterIdOrderByReadingDateDesc(String meterId);
@@ -25,4 +27,6 @@ public interface MeterReadingRepository extends JpaRepository<MeterReading, Stri
 
     // Find readings for a specific meter by year and month
     List<MeterReading> findByMeterIdAndReadingYearAndReadingMonthOrderByReadingDateDesc(String meterId, int year, int month);
+
+    // JpaSpecificationExecutor provides findAll(Specification, Pageable) which will be used for search
 }

@@ -1,5 +1,7 @@
 package com.example.metermestrobackend.service;
 
+import com.example.metermestrobackend.dto.MeterReadingDto;
+import com.example.metermestrobackend.mapper.MeterReadingMapper;
 import com.example.metermestrobackend.model.Meter;
 import com.example.metermestrobackend.model.MeterReading;
 import com.example.metermestrobackend.model.User;
@@ -7,16 +9,20 @@ import com.example.metermestrobackend.repository.MeterReadingRepository;
 import com.example.metermestrobackend.repository.MeterRepository;
 import com.example.metermestrobackend.repository.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.persistence.criteria.Predicate;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification; // Import Specification
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils; // Import StringUtils
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -34,6 +40,9 @@ public class MeterService {
 
     @Autowired
     private UserRepository userRepository; // To fetch the user entering the reading
+
+    @Autowired
+    private MeterReadingMapper meterReadingMapper; // Inject Mapper
 
     public List<Meter> getAllMeters() {
         return meterRepository.findAll();
@@ -140,6 +149,52 @@ public class MeterService {
      public Optional<MeterReading> getReadingBeforeOrOnDate(String meterId, LocalDateTime date) {
         return meterReadingRepository.findFirstByMeterIdAndReadingDateLessThanEqualOrderByReadingDateDesc(meterId, date);
     }
+
+
+    // --- Search Method using Specifications ---
+    public Page<MeterReadingDto> searchReadings(String meterId, LocalDateTime startDate, LocalDateTime endDate, Boolean flagged, Pageable pageable) {
+        log.debug("Building specification for search - meterId: {}, startDate: {}, endDate: {}, flagged: {}",
+                 meterId, startDate, endDate, flagged);
+
+        Specification<MeterReading> spec = (root, query, criteriaBuilder) -> {
+            List<Predicate> predicates = new ArrayList<>();
+
+            // Filter by Meter ID
+            if (StringUtils.hasText(meterId)) {
+                log.trace("Adding meterId predicate: {}", meterId);
+                predicates.add(criteriaBuilder.equal(root.get("meter").get("id"), meterId));
+            }
+
+            // Filter by Start Date
+            if (startDate != null) {
+                 log.trace("Adding startDate predicate: {}", startDate);
+                 predicates.add(criteriaBuilder.greaterThanOrEqualTo(root.get("readingDate"), startDate));
+            }
+
+            // Filter by End Date
+            if (endDate != null) {
+                 log.trace("Adding endDate predicate: {}", endDate);
+                 predicates.add(criteriaBuilder.lessThanOrEqualTo(root.get("readingDate"), endDate));
+            }
+
+            // Filter by Flagged status
+            if (flagged != null) {
+                log.trace("Adding flagged predicate: {}", flagged);
+                predicates.add(criteriaBuilder.equal(root.get("flagged"), flagged));
+            }
+
+            return criteriaBuilder.and(predicates.toArray(new Predicate[0]));
+        };
+
+        log.debug("Executing specification query with pageable: {}", pageable);
+        Page<MeterReading> readingPage = meterReadingRepository.findAll(spec, pageable);
+        log.debug("Specification query returned {} readings.", readingPage.getNumberOfElements());
+
+        // Map the Page<MeterReading> to Page<MeterReadingDto>
+        return readingPage.map(meterReadingMapper::toDto);
+    }
+
+
 
     // Add methods for creating, updating, deleting meters if needed (Admin functionality)
      public Meter createMeter(Meter meter) {

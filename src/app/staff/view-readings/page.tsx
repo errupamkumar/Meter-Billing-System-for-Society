@@ -1,4 +1,4 @@
-// @ts-nocheck
+{// @ts-nocheck
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
@@ -45,42 +45,47 @@ const fetchAllMeters = async (): Promise<MeterDto[]> => {
   return [{ id: 'all', locationDescription: 'All Meters', type: 'UNIT' /* Placeholder */ }, ...data];
 };
 
+// Define the expected structure of the Page object from the backend
+interface Page<T> {
+    content: T[];
+    totalPages: number;
+    totalElements: number;
+    size: number;
+    number: number; // Current page number (0-based)
+    // Add other Page fields if needed (first, last, etc.)
+}
+
 const fetchReadings = async (params: {
     meterId?: string | null;
     startDate?: string | null;
     endDate?: string | null;
     flagged?: boolean | null;
-    page?: number; // Add pagination params if backend supports it
+    page?: number;
     size?: number;
-}): Promise<MeterReadingDto[]> => { // Adjust return type if backend returns Page<MeterReadingDto>
+}): Promise<Page<MeterReadingDto>> => { // Return the Page object
    console.log("Fetching readings with params:", params);
-   // Adapt this based on how your backend API handles filtering
-   // Option 1: Single endpoint with query params
    const queryParams = new URLSearchParams();
    if (params.meterId && params.meterId !== 'all') queryParams.append('meterId', params.meterId);
    if (params.startDate) queryParams.append('startDate', params.startDate);
    if (params.endDate) queryParams.append('endDate', params.endDate);
-   if (params.flagged) queryParams.append('flagged', 'true');
+   if (params.flagged !== null && params.flagged !== undefined) queryParams.append('flagged', String(params.flagged)); // Send boolean as string
    if (params.page !== undefined) queryParams.append('page', params.page.toString());
    if (params.size !== undefined) queryParams.append('size', params.size.toString());
 
-    // Assuming a generic '/readings' endpoint that supports filtering
-    // **Adjust endpoint if necessary - using a potential new endpoint**
-    const { data } = await api.get<MeterReadingDto[]>(`/meter-readings/search?${queryParams.toString()}`);
-    // If backend returns Page object: const { data } = await api.get<{ content: MeterReadingDto[] }>(`/meter-readings/search?${queryParams.toString()}`); return data.content;
+    // Call the new search endpoint
+    const { data } = await api.get<Page<MeterReadingDto>>(`/meter-readings/search?${queryParams.toString()}`);
 
-    console.log(`Fetched ${data.length} readings.`);
+    console.log(`Fetched ${data.content.length} readings (Page ${data.number + 1}/${data.totalPages}, Total: ${data.totalElements}).`);
     return data;
-
 };
+
 
 export default function StaffViewReadingsPage() {
   const [filterMeterId, setFilterMeterId] = useState<string>('all');
   const [filterDateRange, setFilterDateRange] = useState<DateRange | undefined>(undefined);
   const [filterFlagged, setFilterFlagged] = useState<boolean>(false);
-  // Add state for pagination if implementing
-  // const [currentPage, setCurrentPage] = useState(0);
-  // const [pageSize, setPageSize] = useState(10);
+  const [currentPage, setCurrentPage] = useState(0);
+  const [pageSize, setPageSize] = useState(10);
 
   // Fetch meters for the filter dropdown
   const { data: metersFilter = [], isLoading: isLoadingMeters, error: metersError } = useQuery<MeterDto[]>({
@@ -95,29 +100,47 @@ export default function StaffViewReadingsPage() {
         startDate: filterDateRange?.from ? format(startOfDay(filterDateRange.from), "yyyy-MM-dd'T'HH:mm:ss") : null,
         endDate: filterDateRange?.to ? format(endOfDay(filterDateRange.to), "yyyy-MM-dd'T'HH:mm:ss") : null,
         flagged: filterFlagged ? true : null,
-        // page: currentPage, // Add pagination
-        // size: pageSize,
-    }), [filterMeterId, filterDateRange, filterFlagged/*, currentPage, pageSize*/]);
+        page: currentPage,
+        size: pageSize,
+    }), [filterMeterId, filterDateRange, filterFlagged, currentPage, pageSize]);
 
 
-   const { data: readings = [], isLoading: isLoadingReadings, error: readingsError, refetch } = useQuery<MeterReadingDto[]>({
+   const { data: pageData, isLoading: isLoadingReadings, error: readingsError, refetch } = useQuery<Page<MeterReadingDto>>({
         queryKey: ['readings', queryParams], // Query key includes filters
         queryFn: () => fetchReadings(queryParams),
-        // Keep data while refetching if filters change: keepPreviousData: true, // Consider enabling this
+        keepPreviousData: true, // Keep previous data while loading new page/filters
     });
 
-   // Refetch readings when filters change
-   useEffect(() => {
-       refetch();
-   }, [queryParams, refetch]);
+   // Extract readings and pagination info from pageData
+   const readings = pageData?.content ?? [];
+   const totalPages = pageData?.totalPages ?? 0;
+   const totalElements = pageData?.totalElements ?? 0;
+
+
+   // Refetch readings when filters change (handled by React Query based on queryKey)
+   // useEffect(() => {
+   //     refetch(); // Not strictly needed if keepPreviousData is false, but good for clarity
+   // }, [queryParams, refetch]);
+
+   // Reset page number when filters (other than page) change
+    useEffect(() => {
+        setCurrentPage(0); // Reset to first page when filters change
+    }, [filterMeterId, filterDateRange, filterFlagged, pageSize]);
 
 
   const clearFilters = () => {
     setFilterMeterId('all');
     setFilterDateRange(undefined);
     setFilterFlagged(false);
-    // setCurrentPage(0); // Reset page if using pagination
+    setCurrentPage(0); // Also reset page when clearing filters
   };
+
+  const handlePageChange = (newPage: number) => {
+        if (newPage >= 0 && newPage < totalPages) {
+            setCurrentPage(newPage);
+        }
+    };
+
 
   const getIconForMeterType = (type: MeterDto['type'] | undefined) => {
     if (!type) return <Zap className="h-4 w-4 text-muted-foreground mr-2" />;
@@ -129,7 +152,7 @@ export default function StaffViewReadingsPage() {
     }
   }
 
-  const displayReadings = readings.sort((a, b) => parseISO(b.readingDate).getTime() - parseISO(a.readingDate).getTime());
+  const displayReadings = readings; // Already paginated by backend
 
   return (
     <div className="space-y-6">
@@ -215,7 +238,7 @@ export default function StaffViewReadingsPage() {
 
       {/* Readings Table */}
       <div className="rounded-md border">
-         {isLoadingReadings ? (
+         {isLoadingReadings && !pageData ? ( // Show loader only on initial load
              <div className="p-4 text-center text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin inline mr-2" /> Loading readings...</div>
          ) : readingsError ? (
              <div className="p-4 text-center text-destructive">Error loading readings. Please try adjusting filters or try again later.</div>
@@ -272,7 +295,30 @@ export default function StaffViewReadingsPage() {
             </Table>
          )}
       </div>
-      {/* Add Pagination component here if needed */}
+      {/* Pagination Controls */}
+       {totalPages > 1 && (
+           <div className="flex items-center justify-end space-x-2 py-4">
+              <span className="text-sm text-muted-foreground">
+                 Page {currentPage + 1} of {totalPages} ({totalElements} items)
+              </span>
+               <Button
+                   variant="outline"
+                   size="sm"
+                   onClick={() => handlePageChange(currentPage - 1)}
+                   disabled={currentPage === 0 || isLoadingReadings}
+               >
+                   Previous
+               </Button>
+               <Button
+                   variant="outline"
+                   size="sm"
+                   onClick={() => handlePageChange(currentPage + 1)}
+                   disabled={currentPage >= totalPages - 1 || isLoadingReadings}
+               >
+                   Next
+               </Button>
+           </div>
+       )}
     </div>
   );
 }

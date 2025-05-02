@@ -68,6 +68,7 @@ public class SecurityConfig {
     // Bean to configure CORS settings
     @Bean
     CorsConfigurationSource corsConfigurationSource() {
+        log.info("Creating CORS Configuration Source Bean...");
         CorsConfiguration configuration = new CorsConfiguration();
         // Define allowed origins
         List<String> allowedOrigins = Arrays.asList(
@@ -76,20 +77,30 @@ public class SecurityConfig {
             // Add your production frontend URL here when deploying
             // "https://your-production-domain.com"
         );
-        log.info("Configuring CORS with allowed origins: {}", allowedOrigins);
+        log.info("CORS Allowed Origins: {}", allowedOrigins);
         configuration.setAllowedOrigins(allowedOrigins);
+
         // Explicitly list allowed methods, including OPTIONS
-        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        List<String> allowedMethods = Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS");
+        log.info("CORS Allowed Methods: {}", allowedMethods);
+        configuration.setAllowedMethods(allowedMethods);
+
         // Explicitly list allowed headers
-        configuration.setAllowedHeaders(Arrays.asList("Authorization", "Cache-Control", "Content-Type", "Accept", "Origin", "X-Requested-With"));
+        List<String> allowedHeaders = Arrays.asList("Authorization", "Cache-Control", "Content-Type", "Accept", "Origin", "X-Requested-With");
+        log.info("CORS Allowed Headers: {}", allowedHeaders);
+        configuration.setAllowedHeaders(allowedHeaders);
+
         // Allow credentials (important for Authorization header with JWT)
         configuration.setAllowCredentials(true);
+        log.info("CORS Allow Credentials: {}", configuration.getAllowCredentials());
+
         // You might want to set maxAge for preflight requests caching
         // configuration.setMaxAge(3600L); // e.g., 1 hour
+        // log.info("CORS Max Age: {}", configuration.getMaxAge());
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration); // Apply CORS to all paths
-        log.info("CORS configuration registered for /**");
+        log.info("CORS configuration registered for '/**'");
         return source;
     }
 }

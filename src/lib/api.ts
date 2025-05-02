@@ -24,21 +24,24 @@ export const api = axios.create({
 // Add a request interceptor to include the JWT token
 api.interceptors.request.use(
   (config) => {
+    const fullUrl = `${config.baseURL}${config.url}`;
+    console.log(`[API Client] Making ${config.method?.toUpperCase()} request to: ${fullUrl}`);
     // Check if running on the client side before accessing localStorage
     if (typeof window !== 'undefined') {
       const token = localStorage.getItem('authToken');
       if (token) {
         config.headers.Authorization = `Bearer ${token}`;
-        console.log("[API Client] Auth token added to request header.");
+        console.log("[API Client] Auth token found and added to request header.");
       } else {
-        console.log("[API Client] No auth token found in localStorage.");
+        console.warn("[API Client] No auth token found in localStorage.");
       }
+    } else {
+       console.log("[API Client] Running on server side, localStorage not accessed for token.");
     }
-    console.log(`[API Client] Making request to: ${config.url}`);
     return config;
   },
   (error) => {
-     console.error('[API Client] Request error:', error);
+     console.error('[API Client] Request setup error:', error.message, error.config);
     return Promise.reject(error);
   }
 );
@@ -51,17 +54,18 @@ api.interceptors.response.use(
     return response;
   },
   (error) => {
-     console.error(`[API Client] Response error for URL: ${error.config?.url}`);
+     const requestUrl = error.config?.url;
+     console.error(`[API Client] Response error for URL: ${requestUrl}`);
      if (error.response) {
        // The request was made and the server responded with a status code
        // that falls out of the range of 2xx
        console.error('[API Client] Error Response Status:', error.response.status);
-       console.error('[API Client] Error Response Data:', error.response.data);
-       console.error('[API Client] Error Response Headers:', error.response.headers);
+       console.error('[API Client] Error Response Data:', JSON.stringify(error.response.data, null, 2));
+       // console.error('[API Client] Error Response Headers:', error.response.headers); // Can be verbose
 
        if (typeof window !== 'undefined' && error.response.status === 401) {
          // Handle unauthorized errors (e.g., redirect to login)
-         console.warn('[API Client] Unauthorized or Token Expired, redirecting to login...');
+         console.warn('[API Client] Unauthorized (401) or Token Expired, redirecting to login...');
          // Clear potentially invalid token
          localStorage.removeItem('authToken');
          // Redirect to login page
@@ -69,20 +73,22 @@ api.interceptors.response.use(
          if (window.location.pathname !== '/') {
              window.location.href = '/';
          }
+       } else if (error.response.status === 403) {
+          console.warn('[API Client] Forbidden (403). Check user roles/permissions.');
+       } else if (error.response.status === 404) {
+            console.error('[API Client] Not Found (404). Check the API endpoint URL.');
        }
 
      } else if (error.request) {
-       // The request was made but no response was received
-       // `error.request` is an instance of XMLHttpRequest in the browser and an instance of
-       // http.ClientRequest in node.js
-       console.error('[API Client] No response received:', error.request);
+       // The request was made but no response was received (e.g., network error, backend down)
+       console.error('[API Client] No response received (Network error or server down):', error.message);
        // This is likely the "Could not connect" error scenario.
        // The toast message in the component already handles this.
      } else {
        // Something happened in setting up the request that triggered an Error
        console.error('[API Client] Error setting up request:', error.message);
      }
-     console.error('[API Client] Full error config:', error.config);
+     // console.error('[API Client] Full error config:', error.config); // Can be verbose
     return Promise.reject(error);
   }
 );

@@ -1,94 +1,101 @@
--- Sample User Data (Passwords are 'password' hashed with BCrypt)
+-- Sample Data for MeterMaestro Application (SQL Server Syntax)
 
--- Delete existing data to avoid conflicts on re-run (optional, use with caution)
--- DELETE FROM MeterReading;
+-- Clear existing data (Optional - Use with caution!)
+-- DELETE FROM Payment;
 -- DELETE FROM BillDetailsLineItem;
 -- DELETE FROM Bill;
+-- DELETE FROM MeterReading;
 -- DELETE FROM Meter;
--- DELETE FROM UnitResident; -- Clear associations first
+-- DELETE FROM UnitResident;
 -- DELETE FROM Unit;
 -- DELETE FROM Building;
 -- DELETE FROM HousingComplex;
+-- DELETE FROM BillItemConfig;
 -- DELETE FROM RealEstateCompany;
 -- DELETE FROM "User";
 
+-- Sample Users (Password is 'password' hashed with BCrypt)
+-- Use a known BCrypt hash for 'password'. $2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG
+-- Ensure your PasswordEncoder bean uses BCryptPasswordEncoder
 
--- Insert Users with hashed passwords (replace hashes if you change 'password')
--- BCrypt hash for 'password' (use a generator or your PasswordEncoderConfig bean to generate)
--- Example hash generated with online tool or Spring Security: $2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00DMxs.AQubh4a
-DECLARE @PasswordHash VARCHAR(255) = '$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00DMxs.AQubh4a';
-
--- Ensure User table exists before inserting. The schema might use "User"
--- If your table is named differently, adjust below. Use quotes if reserved keyword.
-IF NOT EXISTS (SELECT 1 FROM sys.tables WHERE name = 'User')
-BEGIN
-    PRINT 'User table does not exist. Skipping data insertion.'
-END
-ELSE
-BEGIN
-    -- Check if users already exist before inserting
-    IF NOT EXISTS (SELECT 1 FROM "User" WHERE email = 'admin@example.com')
-        INSERT INTO "User" (id, name, email, password, role, status)
-        VALUES ('userAdmin1', 'Alice Admin', 'admin@example.com', @PasswordHash, 'ADMIN', 'ACTIVE');
-
-    IF NOT EXISTS (SELECT 1 FROM "User" WHERE email = 'staff@example.com')
-        INSERT INTO "User" (id, name, email, password, role, status)
-        VALUES ('userStaff1', 'Bob Staff', 'staff@example.com', @PasswordHash, 'STAFF', 'ACTIVE');
-
-     IF NOT EXISTS (SELECT 1 FROM "User" WHERE email = 'shiree@example.com')
-        INSERT INTO "User" (id, name, email, password, role, status)
-        VALUES ('userResident1', 'Shiree Zafar', 'shiree@example.com', @PasswordHash, 'RESIDENT', 'ACTIVE');
-
-     IF NOT EXISTS (SELECT 1 FROM "User" WHERE email = 'david@example.com')
-        INSERT INTO "User" (id, name, email, password, role, status)
-        VALUES ('userResident2', 'David Resident', 'david@example.com', @PasswordHash, 'RESIDENT', 'INACTIVE');
-
-      IF NOT EXISTS (SELECT 1 FROM "User" WHERE email = 'user@example.com')
-         INSERT INTO "User" (id, name, email, password, role, status)
-         VALUES ('userGen1', 'Generic User', 'user@example.com', @PasswordHash, 'RESIDENT', 'ACTIVE');
-
-    PRINT 'User data insertion/check complete.';
-END
+INSERT INTO "User" (id, name, email, password, role, status) VALUES
+('admin-001', 'Admin User One', 'admin@example.com', '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG', 'ADMIN', 'ACTIVE'),
+('staff-001', 'Staff User One', 'staff@example.com', '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG', 'STAFF', 'ACTIVE'),
+('resident-001', 'Resident User One', 'user@example.com', '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG', 'RESIDENT', 'ACTIVE'),
+('admin-002', 'Admin User Two', 'admin2@example.com', '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG', 'ADMIN', 'ACTIVE'),
+('staff-002', 'Staff User Two', 'staff2@example.com', '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG', 'STAFF', 'ACTIVE'),
+('resident-002', 'Resident User Two', 'user2@example.com', '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG', 'RESIDENT', 'ACTIVE'),
+('admin-003', 'Admin User Three', 'admin3@example.com', '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG', 'ADMIN', 'INACTIVE'), -- Inactive Admin
+('staff-003', 'Staff User Three', 'staff3@example.com', '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG', 'STAFF', 'ACTIVE'),
+('resident-003', 'Resident User Three', 'user3@example.com', '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG', 'RESIDENT', 'ACTIVE');
 
 
--- Insert other sample data if needed (Companies, Complexes, Buildings, Units, Meters, etc.)
--- Make sure the referenced IDs (like ownerUserId in Unit) match the inserted User IDs.
+-- Sample Master Data
+INSERT INTO RealEstateCompany (id, name, regnNo, address, pan, gstin, sac, logoUrl) VALUES
+('comp-001', 'Ashiana Maintenance', 'REG123', '123 Main St, Jamshedpur', 'ABCDE1234F', '20ABCDE1234F1Z5', '9954', NULL);
 
--- Example: Insert a Company
-IF NOT EXISTS (SELECT 1 FROM RealEstateCompany WHERE id = 'comp1')
-    INSERT INTO RealEstateCompany (id, name, regnNo, address, pan, gstin, sac)
-    VALUES ('comp1', 'Ashiana Maintenance Services LLP', 'AAI-0801', 'Ashiana Trade Centre, Adityapur, Jamshedpur', 'ABHFA2914P', '20ABHFA2914P2ZI', '995419');
+INSERT INTO HousingComplex (id, name, realEstateCompanyId, address, state, stateCode) VALUES
+('complex-001', 'Ashiana Greens', 'comp-001', 'NH 33, Dimna Road, Jamshedpur', 'Jharkhand', '20');
 
--- Example: Insert a Complex
-IF NOT EXISTS (SELECT 1 FROM HousingComplex WHERE id = 'complexAlpha')
-    INSERT INTO HousingComplex (id, name, realEstateCompanyId, address, state, stateCode)
-    VALUES ('complexAlpha', 'ASHIANA RESIDENCY, GREENS', 'comp1', 'Ashiana Residency Greens, Jamshedpur,, Chepapul, Mango, Jamshedpur, Jharkhand 832110', 'Jharkhand', '20');
+INSERT INTO Building (id, name, housingComplexId, type) VALUES
+('bldg-001', 'Block A', 'complex-001', 'Flats'),
+('bldg-002', 'Block B', 'complex-001', 'Flats'),
+('bldg-003', 'Rose Villa', 'complex-001', 'Villa');
 
--- Example: Insert a Building
-IF NOT EXISTS (SELECT 1 FROM Building WHERE id = 'bldgBX12')
-    INSERT INTO Building (id, name, housingComplexId, type)
-    VALUES ('bldgBX12', 'BX/12 Daisy', 'complexAlpha', 'Flats');
+INSERT INTO Unit (id, number, buildingId, areaSqFt) VALUES
+('unit-a101', 'A-101', 'bldg-001', 1250.00),
+('unit-a102', 'A-102', 'bldg-001', 1300.00),
+('unit-b201', 'B-201', 'bldg-002', 1400.00),
+('unit-v01', 'Villa-01', 'bldg-003', 2500.00);
 
--- Example: Insert a Unit (Link to a resident user if needed)
-IF NOT EXISTS (SELECT 1 FROM Unit WHERE id = 'unitA101')
-    INSERT INTO Unit (id, number, buildingId, areaSqFt) -- ownerUserId removed from direct insert
-    VALUES ('unitA101', 'A-101', 'bldgBX12', 1340.00);
+-- Link Residents to Units
+INSERT INTO UnitResident (id, unitId, userId, relationshipType) VALUES
+(NEWID(), 'unit-a101', 'resident-001', 'OWNER'),
+(NEWID(), 'unit-a102', 'resident-002', 'TENANT'),
+(NEWID(), 'unit-b201', 'resident-003', 'OWNER');
+-- Villa is currently vacant or owned by someone not in the system
 
--- Example: Associate Resident with Unit
-IF NOT EXISTS (SELECT 1 FROM UnitResident WHERE unitId = 'unitA101' AND userId = 'userResident1')
-    INSERT INTO UnitResident (unitId, userId, relationshipType)
-    VALUES ('unitA101', 'userResident1', 'owner');
-
-
--- Insert Meters (Ensure ownerId matches existing Unit/Building/Complex IDs)
-IF NOT EXISTS (SELECT 1 FROM Meter WHERE id = 'SN_A101')
-    INSERT INTO Meter (id, type, ownerId, locationDescription, lastReading, lastReadingDate, buildingId, complexId)
-    VALUES ('SN_A101', 'unit', 'unitA101', 'Apt A-101', 12050, '2024-07-15 10:00:00', 'bldgBX12', 'complexAlpha');
-
--- Insert Readings
-IF NOT EXISTS (SELECT 1 FROM MeterReading WHERE id = 'r_A101_aug')
-    INSERT INTO MeterReading (id, meterId, readingValue, readingDate, enteredByUserId, flagged)
-    VALUES ('r_A101_aug', 'SN_A101', 12200, '2024-08-15 10:10:00', 'userStaff1', 0); -- Assuming enteredBy is now userId
+-- Sample Meters
+-- Unit Meters
+INSERT INTO Meter (id, type, unitId, buildingId, complexId, locationDescription, lastReading, lastReadingDate, lastReadingYear, lastReadingMonth) VALUES
+('METER-A101', 'UNIT', 'unit-a101', 'bldg-001', 'complex-001', 'Unit A-101 Meter', 1500.00, '2024-07-15 10:00:00', 2024, 7),
+('METER-A102', 'UNIT', 'unit-a102', 'bldg-001', 'complex-001', 'Unit A-102 Meter', 2300.50, '2024-07-14 11:00:00', 2024, 7),
+('METER-B201', 'UNIT', 'unit-b201', 'bldg-002', 'complex-001', 'Unit B-201 Meter', 500.00, '2024-07-16 09:00:00', 2024, 7);
+-- Building Common Meter
+INSERT INTO Meter (id, type, unitId, buildingId, complexId, locationDescription, lastReading, lastReadingDate, lastReadingYear, lastReadingMonth) VALUES
+('METER-BLDG-A-LIFT', 'BUILDING_COMMON', NULL, 'bldg-001', 'complex-001', 'Block A Lift Meter', 10500.00, '2024-07-20 08:00:00', 2024, 7);
+-- Complex Common Meter
+INSERT INTO Meter (id, type, unitId, buildingId, complexId, locationDescription, lastReading, lastReadingDate, lastReadingYear, lastReadingMonth) VALUES
+('METER-COMPLEX-STREET', 'COMPLEX_COMMON', NULL, NULL, 'complex-001', 'Complex Street Lights', 55000.00, '2024-07-25 07:00:00', 2024, 7);
 
 
-PRINT 'Sample data insertion complete.';
+-- Sample Meter Readings
+INSERT INTO MeterReading (id, meterId, readingValue, readingDate, readingYear, readingMonth, enteredByUserId, notes, flagged) VALUES
+(NEWID(), 'METER-A101', 1500.00, '2024-07-15 10:00:00', 2024, 7, 'staff-001', 'July reading', 0),
+(NEWID(), 'METER-A101', 1650.00, '2024-08-15 10:05:00', 2024, 8, 'staff-001', 'August reading', 0),
+(NEWID(), 'METER-A102', 2300.50, '2024-07-14 11:00:00', 2024, 7, 'staff-002', NULL, 0),
+(NEWID(), 'METER-A102', 2400.00, '2024-08-14 11:15:00', 2024, 8, 'staff-002', NULL, 0),
+(NEWID(), 'METER-B201', 500.00, '2024-07-16 09:00:00', 2024, 7, 'staff-001', 'Initial reading?', 0),
+(NEWID(), 'METER-B201', 600.00, '2024-08-16 09:05:00', 2024, 8, 'staff-001', NULL, 0);
+
+
+-- Sample BillItemConfig
+INSERT INTO BillItemConfig (id, description, housingComplexId, buildingType, rate, rateUnit, calculationBasis, isTaxable, validFrom, validUntil, displayOrder, sacCode) VALUES
+(NEWID(), 'Fixed Maintenance (Flats)', 'complex-001', 'Flats', 500.0000, 'fixed', 'FIXED_AMOUNT', 1, '2024-01-01', NULL, 10, '995419'),
+(NEWID(), 'Area Based Maintenance (Flats)', 'complex-001', 'Flats', 1.5000, 'sq.ft.', 'AREA', 1, '2024-01-01', NULL, 20, '995419'),
+(NEWID(), 'Electricity Usage (All)', 'complex-001', NULL, 6.5000, 'kWh', 'USAGE', 1, '2024-01-01', NULL, 30, '9986'),
+(NEWID(), 'Villa Fixed Maintenance', 'complex-001', 'Villa', 1500.0000, 'fixed', 'FIXED_AMOUNT', 1, '2024-01-01', NULL, 15, '995419'),
+(NEWID(), 'Capital Repair Fund (All)', 'complex-001', NULL, 0.5000, 'sq.ft.', 'AREA', 0, '2024-01-01', NULL, 40, NULL), -- Non-Taxable Example
+(NEWID(), 'Old Fixed Maintenance', 'complex-001', 'Flats', 400.0000, 'fixed', 'FIXED_AMOUNT', 1, '2023-01-01', '2023-12-31', 10, '995419'); -- Expired Config Example
+
+-- Note: Sample Bills, BillDetailsLineItems, and Payments are usually generated by the application logic,
+-- but you could add some historical examples here if needed for testing display.
+
+-- Example of a historical bill (simplified - assumes bill generation logic handles details)
+-- INSERT INTO Bill (id, unitId, userId, billNumber, billDate, billMonth, billYear, dueDate, billPeriodStart, billPeriodEnd, amountDue, status) VALUES
+-- (NEWID(), 'unit-a101', 'resident-001', 'ARG/23-24/1001', '2024-01-01', 12, 2023, '2024-01-25', '2023-12-01', '2023-12-31', 1234.56, 'PAID');
+-- Example Payment for historical bill
+-- INSERT INTO Payment (id, billId, userId, amountPaid, paymentDate, paymentMode, receivedByUserId) VALUES
+-- (NEWID(), <id_of_historical_bill>, 'resident-001', 1234.56, '2024-01-10 14:00:00', 'Online Gateway', NULL);
+
+-- End of Sample Data

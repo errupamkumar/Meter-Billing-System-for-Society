@@ -3,93 +3,130 @@
  */
 import type { Unit, Building, HousingComplex, RealEstateCompany, MeterReading, User } from './meter'; // Import related types
 
+/**
+ * Represents the configuration for a single billable item.
+ * This defines HOW an item *should* be calculated (rate, basis, taxability).
+ */
+export interface BillItemConfig {
+  id: string;
+  description: string;
+  housingComplexId?: string | null; // Optional: Specific complex
+  buildingType?: string | null;     // Optional: Specific building type
+  // other criteria...
+  rate: number;                     // The rate itself
+  rateUnit: string;                 // 'sq.ft.', 'fixed', 'kWh', etc.
+  calculationBasis: 'area' | 'fixed_amount' | 'usage' | 'other'; // How to use the rate
+  isTaxable: boolean;
+  validFrom: string; // ISO Date string
+  validUntil?: string | null; // ISO Date string
+  displayOrder?: number;
+  sacCode?: string | null;
+}
+
 
 /**
- * Represents a line item in the detailed section of the bill.
+ * Represents a line item as it appears on a *specific, generated* bill.
+ * This stores the *result* of applying a BillItemConfig at the time of generation.
  */
 export interface BillDetailsLineItem {
-  description: string;
-  rate: number | null; // Rate per unit (e.g., per sq.ft.) - null if not applicable
-  unit: string; // e.g., sq.ft., kWh, fixed
-  quantity?: number; // e.g., area, usage, 1
-  taxableAmount: number;
-  nonTaxableAmount: number;
-  total: number;
+  id: string; // Unique within the bill details context
+  billId: string;
+  billItemConfigId?: string | null; // Reference to the config used
+  description: string;             // Description shown on the bill (copied/generated)
+  rate?: number | null;              // Rate applied (copied)
+  rateUnit?: string | null;          // Rate unit (copied)
+  quantity?: number | null;          // Quantity used in calculation (area, usage, 1)
+  calculationBasis: string;        // Basis used (copied)
+  isTaxable: boolean;              // Taxability applied (copied)
+  taxableAmount: number;           // Calculated taxable amount for this line
+  nonTaxableAmount: number;        // Calculated non-taxable amount for this line
+  total: number;                   // Total for this line (taxable + non-taxable)
+  displayOrder?: number;
+  sacCode?: string | null;         // SAC code applied (copied)
 }
 
 /**
- * Represents the summary of account activity for previous months.
+ * Represents the summary of account activity for previous months (often shown on bill).
  */
 export interface AccountSummaryItem {
-    month: string; // e.g., "Jan", "Dec"
+    month: string; // e.g., "Jan 24"
     amountDue: number;
     amountPaid: number;
 }
 
 
 /**
- * Represents a generated Bill for a specific Unit, mimicking the detailed invoice format.
+ * Represents a generated Bill for a specific Unit.
  */
 export interface Bill {
   id: string; // Unique bill identifier
   unitId: string; // ID of the Unit being billed
-  // userId removed - Bill is associated with the Unit, residents linked via UnitResident
-
-  // Header Information
-  billNumber: string; // e.g., ARG/24-25/1634
-  billDate: string; // ISO date string (when the bill was generated)
-  billMonth: string; // e.g., Feb 2025
+  billNumber: string; // Unique bill number
+  billDate: string; // ISO date string (when generated)
+  billMonth: number; // Month number (1-12)
+  billYear: number; // Year (e.g., 2024)
   dueDate: string; // ISO date string
+  billPeriodStart: string; // ISO date string
+  billPeriodEnd: string; // ISO date string
 
-  // Period Information (derived from readings)
-  billPeriodStart: string; // ISO date string (start of billing month)
-  billPeriodEnd: string; // ISO date string (end of billing month)
-
-  // Amount Summary Block
+  // Financial Summary
   previousDues: number;
   credits: number;
-  balanceCarriedForward: number; // Calculated: previousDues - credits
+  balanceCarriedForward: number;
   delayedPaymentCharges: number;
-  currentCharges: number; // Calculated: taxableAmountTotal + totalGstAmount
-  amountDue: number; // Calculated: balanceCarriedForward + delayedPaymentCharges + currentCharges
-  amountDueInWords: string;
+  currentCharges: number; // Sum of details.total + totalGstAmount
+  amountDue: number; // balanceCarriedForward + delayedPaymentCharges + currentCharges
+  amountDueInWords?: string | null;
 
-  // Details of Bill (Line Items)
-  details: BillDetailsLineItem[];
-
-  // Totals from Details
+  // Details & Tax
+  details: BillDetailsLineItem[]; // The calculated line items for THIS bill
   taxableAmountTotal: number;
   nonTaxableAmountTotal: number;
+  cgstRate?: number | null;
+  sgstRate?: number | null;
+  igstRate?: number | null;
+  cgstAmount: number;
+  sgstAmount: number;
+  igstAmount: number;
+  totalGstAmount: number;
 
-  // Tax Breakdown
-  cgstAmount: number; // Calculated based on taxableAmountTotal and GST rate
-  sgstAmount: number; // Calculated based on taxableAmountTotal and GST rate
-  totalGstAmount: number; // Calculated: cgstAmount + sgstAmount
+  // Status & Payment
+  status: 'Draft' | 'Generated' | 'Sent' | 'Paid' | 'PartiallyPaid' | 'Overdue' | 'Cancelled';
+  paymentDate?: string | null; // ISO date string
 
-  // Account Summary (Past Months)
-  accountSummary: AccountSummaryItem[];
+  // Account History (Optional - often generated for display)
+  accountSummary?: AccountSummaryItem[] | null;
 
-  // Status and Payment
-  status: 'Paid' | 'Due' | 'Overdue' | 'Draft' | 'Cancelled'; // Added Cancelled status
-  paymentDate?: string; // ISO date string if paid
+  // Generation & Calculation Context (Optional but useful)
+  generatedAt?: string | null; // ISO timestamp
+  startReadingId?: string | null;
+  endReadingId?: string | null;
+  startReadingValue?: number | null;
+  endReadingValue?: number | null;
+  usageKwh?: number | null;
+  billingRatePerKwh?: number | null; // Rate used for electricity calculation in *this* bill
+  // BillItemConfigIdsUsed?: string[]; // Maybe store IDs of configs used
 
-  // Fields for Calculation Traceability (Optional but helpful)
-  startReadingId?: string; // ID of the MeterReading used as the start value
-  endReadingId?: string; // ID of the MeterReading used as the end value
-  startReadingValue?: number; // Meter value at the start of the period
-  endReadingValue?: number; // Meter value at the end of the period
-  usageKwh?: number; // kWh consumed during the period (informational)
-  billingRatePerKwh?: number; // Electricity rate applied (informational)
-  gstRate?: number; // GST rate used for calculation
-  readingStartDateUsed?: string; // Actual date of the start reading used
-  readingEndDateUsed?: string; // Actual date of the end reading used
+  // Denormalized data for easy display
+  unitDetails?: Unit | null;
+  buildingDetails?: Building | null;
+  complexDetails?: (HousingComplex & { state?: string, stateCode?: string }) | null;
+  companyDetails?: (RealEstateCompany & { logoUrl?: string, regnNo?: string, pan?: string, gstin?: string, sac?: string }) | null;
+  userDetails?: { id: string; name: string; }[] | null; // Array of residents linked to the unit
+}
 
-  // Denormalized data for easy display in the preview
-  unitDetails?: Unit;
-  buildingDetails?: Building;
-  complexDetails?: HousingComplex & { state?: string, stateCode?: string };
-  companyDetails?: RealEstateCompany & { logoUrl?: string, regnNo?: string, pan?: string, gstin?: string, sac?: string };
-  // userDetails: Represents the resident(s) associated with the unit.
-  // Might show primary contact or list multiple names depending on implementation.
-  userDetails?: { id: string; name: string; } | { id: string; name: string; }[];
+/**
+ * Represents a payment made towards a bill.
+ */
+export interface Payment {
+  id: string;
+  billId: string;
+  userId: string; // Resident user who made the payment
+  amountPaid: number;
+  paymentDate: string; // ISO Date string
+  paymentMode?: string | null;
+  transactionId?: string | null;
+  notes?: string | null;
+  receivedByUserId?: string | null; // Staff user who recorded offline payment
+  createdAt?: string | null; // ISO timestamp
 }

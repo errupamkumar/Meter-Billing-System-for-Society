@@ -24,48 +24,52 @@ import {
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { toast } from '@/hooks/use-toast';
-import { useState } from 'react';
-import { Save, ArrowLeft, Loader2 } from 'lucide-react';
+import { useState, useEffect } from 'react'; // Import useEffect
+import { Save, ArrowLeft, Loader2, Settings, Percent, Ban } from 'lucide-react';
 import Link from 'next/link';
 
-const settingsSchema = z.object({
-  billingRatePerKwh: z.coerce
+// Schema for Global Billing Settings
+const globalSettingsSchema = z.object({
+  gstRate: z.coerce
     .number()
-    .positive({ message: 'Billing rate must be positive.' })
-    .min(0.01, { message: 'Billing rate must be at least $0.01.' }),
+    .min(0, { message: 'GST rate cannot be negative.' })
+    .max(100, { message: 'GST rate cannot exceed 100%.' }),
   lateFeePercentage: z.coerce
     .number()
     .min(0, { message: 'Late fee cannot be negative.' })
     .max(100, { message: 'Late fee cannot exceed 100%.' }),
-  billingCycleDay: z.coerce
-    .number()
-    .int()
-    .min(1, { message: 'Day must be between 1 and 28.' })
-    .max(28, { message: 'Day must be between 1 and 28.' }), // Simplification, avoid end-of-month issues
-  autoBillGeneration: z.boolean().default(false),
-  paymentGatewayEnabled: z.boolean().default(false),
+  // Add other global settings if needed, e.g., default payment terms, currency
+  paymentGatewayEnabled: z.boolean().default(false), // Kept from previous version
+   // Removed unit-specific items like billingRatePerKwh, billingCycleDay, autoBillGeneration
 });
 
-type SettingsFormValues = z.infer<typeof settingsSchema>;
+type GlobalSettingsFormValues = z.infer<typeof globalSettingsSchema>;
 
-// Mock function to save settings (replace with actual API call)
-const saveSettings = async (values: SettingsFormValues): Promise<boolean> => {
-  console.log('Saving settings:', values);
-  await new Promise(resolve => setTimeout(resolve, 1500)); // Simulate API delay
-  // Assume success for now
-  return true;
+// --- Mock API Calls (Replace with actual API) ---
+
+// Interface for the shape of fetched global settings
+interface GlobalBillingSettings {
+  gstRate: number;
+  lateFeePercentage: number;
+  paymentGatewayEnabled: boolean;
+  // other settings...
 }
 
-// Mock function to fetch current settings (replace with actual API call)
-const fetchCurrentSettings = async (): Promise<SettingsFormValues> => {
-   console.log('Fetching settings...');
+// Mock function to save global settings
+const saveGlobalSettings = async (values: GlobalSettingsFormValues): Promise<boolean> => {
+  console.log('Saving global settings:', values);
+  await new Promise(resolve => setTimeout(resolve, 1500)); // Simulate API delay
+  return true; // Assume success
+}
+
+// Mock function to fetch current global settings
+const fetchCurrentGlobalSettings = async (): Promise<GlobalBillingSettings> => {
+   console.log('Fetching global settings...');
    await new Promise(resolve => setTimeout(resolve, 1000));
-   // Return mock data
+   // Return mock data consistent with the interface
    return {
-     billingRatePerKwh: 0.15,
+     gstRate: 18, // Example GST Rate
      lateFeePercentage: 5,
-     billingCycleDay: 25,
-     autoBillGeneration: true,
      paymentGatewayEnabled: true,
    };
 }
@@ -73,24 +77,23 @@ const fetchCurrentSettings = async (): Promise<SettingsFormValues> => {
 
 export default function AdminSettingsPage() {
   const [isLoading, setIsLoading] = useState(false);
-  const [isFetching, setIsFetching] = useState(true); // State for initial fetch
+  const [isFetching, setIsFetching] = useState(true);
 
-  const form = useForm<SettingsFormValues>({
-    resolver: zodResolver(settingsSchema),
-    defaultValues: { // Set initial defaults or fetch them
-        billingRatePerKwh: 0,
+  const form = useForm<GlobalSettingsFormValues>({
+    resolver: zodResolver(globalSettingsSchema),
+    defaultValues: {
+        gstRate: 0,
         lateFeePercentage: 0,
-        billingCycleDay: 1,
-        autoBillGeneration: false,
         paymentGatewayEnabled: false,
     }
   });
 
    // Fetch settings on component mount
-  useState(() => {
+  useEffect(() => {
     async function loadSettings() {
+      setIsFetching(true);
       try {
-        const currentSettings = await fetchCurrentSettings();
+        const currentSettings = await fetchCurrentGlobalSettings();
         form.reset(currentSettings); // Populate form with fetched data
       } catch (error) {
         console.error("Failed to fetch settings:", error);
@@ -108,14 +111,14 @@ export default function AdminSettingsPage() {
   }, []); // Empty dependency array ensures this runs only once
 
 
-  const onSubmit = async (values: SettingsFormValues) => {
+  const onSubmit = async (values: GlobalSettingsFormValues) => {
     setIsLoading(true);
     try {
-      const success = await saveSettings(values);
+      const success = await saveGlobalSettings(values);
       if (success) {
         toast({
-          title: 'Settings Saved',
-          description: 'Application settings have been updated successfully.',
+          title: 'Global Settings Saved',
+          description: 'Application-wide settings have been updated.',
         });
       } else {
          throw new Error("Failed to save settings");
@@ -135,16 +138,14 @@ export default function AdminSettingsPage() {
   if (isFetching) {
      return (
        <div className="space-y-6">
-         <h1 className="text-3xl font-bold">Application Settings</h1>
+         <h1 className="text-3xl font-bold">Global Application Settings</h1>
          <Card>
            <CardHeader>
              <CardTitle>Loading Settings...</CardTitle>
              <CardDescription>Please wait while we fetch the current configuration.</CardDescription>
            </CardHeader>
            <CardContent>
-             {/* Add Skeleton loaders here if desired */}
              <div className="h-10 w-full animate-pulse rounded bg-muted"></div>
-             <div className="mt-4 h-10 w-full animate-pulse rounded bg-muted"></div>
              <div className="mt-4 h-10 w-full animate-pulse rounded bg-muted"></div>
            </CardContent>
          </Card>
@@ -154,83 +155,59 @@ export default function AdminSettingsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-bold">Application Settings</h1>
+        <div className="flex justify-between items-center">
+            <h1 className="text-3xl font-bold flex items-center gap-2">
+                <Settings /> Global Application Settings
+            </h1>
+             <Button variant="outline" asChild>
+                <Link href="/admin/dashboard">
+                    <ArrowLeft className="mr-2 h-4 w-4" /> Back to Dashboard
+                </Link>
+             </Button>
+        </div>
 
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
           <Card>
             <CardHeader>
-              <CardTitle>Billing Configuration</CardTitle>
+              <CardTitle>Tax & Fees</CardTitle>
               <CardDescription>
-                Set up how billing is calculated and processed.
+                Set default Goods and Services Tax (GST) rate and late payment penalties.
+                Specific item taxability is managed under Billing Configuration.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
+              {/* GST Rate */}
               <FormField
                 control={form.control}
-                name="billingRatePerKwh"
+                name="gstRate"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Billing Rate (per kWh)</FormLabel>
+                    <FormLabel className="flex items-center gap-1"><Percent className="h-4 w-4 text-muted-foreground"/> Default GST Rate (%)</FormLabel>
                     <FormControl>
-                      <Input type="number" step="0.01" placeholder="e.g., 0.15" {...field} />
+                      <Input type="number" step="0.01" placeholder="e.g., 18" {...field} />
                     </FormControl>
                     <FormDescription>
-                      The cost charged for each kilowatt-hour consumed.
+                      The default GST percentage applied to taxable items. Typically split into CGST & SGST.
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
               />
+              {/* Late Fee Percentage */}
               <FormField
                 control={form.control}
                 name="lateFeePercentage"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Late Fee (%)</FormLabel>
+                    <FormLabel className="flex items-center gap-1"><Ban className="h-4 w-4 text-muted-foreground"/> Late Fee Penalty (%)</FormLabel>
                     <FormControl>
                       <Input type="number" step="0.1" placeholder="e.g., 5" {...field} />
                     </FormControl>
                     <FormDescription>
-                      Percentage added to the bill if paid after the due date. Set to 0 for no late fee.
+                      Percentage added to the outstanding amount if paid after the due date. Set to 0 for no late fee.
                     </FormDescription>
                     <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="billingCycleDay"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Billing Cycle Day</FormLabel>
-                    <FormControl>
-                      <Input type="number" min="1" max="28" placeholder="e.g., 25" {...field} />
-                    </FormControl>
-                    <FormDescription>
-                      The day of the month when bills are generated (1-28).
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-               <FormField
-                control={form.control}
-                name="autoBillGeneration"
-                render={({ field }) => (
-                  <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-                    <div className="space-y-0.5">
-                      <FormLabel className="text-base">Automatic Bill Generation</FormLabel>
-                      <FormDescription>
-                        Enable to automatically generate bills on the cycle day.
-                      </FormDescription>
-                    </div>
-                    <FormControl>
-                      <Switch
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                      />
-                    </FormControl>
                   </FormItem>
                 )}
               />
@@ -241,7 +218,7 @@ export default function AdminSettingsPage() {
             <CardHeader>
               <CardTitle>Payment Gateway</CardTitle>
               <CardDescription>
-                Configure online payment options for residents.
+                Enable or disable online payment options for residents via the portal.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -253,24 +230,22 @@ export default function AdminSettingsPage() {
                     <div className="space-y-0.5">
                       <FormLabel className="text-base">Enable Online Payments</FormLabel>
                       <FormDescription>
-                        Allow residents to pay their bills through the portal.
-                        (Requires separate gateway integration)
+                        Allow residents to pay bills through the portal. (Requires separate gateway integration setup)
                       </FormDescription>
                     </div>
                     <FormControl>
                       <Switch
                         checked={field.value}
                         onCheckedChange={field.onChange}
-                        // Add aria-describedby for accessibility if needed
+                        aria-label="Enable Online Payments"
                       />
                     </FormControl>
                   </FormItem>
                 )}
               />
-              {/* Placeholder for actual payment gateway settings */}
               {form.watch("paymentGatewayEnabled") && (
                  <div className="mt-4 rounded-md border border-dashed p-4 text-center text-muted-foreground">
-                   Payment Gateway Integration Settings (Coming Soon)
+                   Online Payment Gateway Configuration (Coming Soon)
                  </div>
               )}
             </CardContent>
@@ -281,20 +256,15 @@ export default function AdminSettingsPage() {
                 {isLoading ? (
                 <div className="flex items-center gap-2">
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    <span>Saving...</span>
+                    <span>Saving Settings...</span>
                 </div>
                 ) : (
                 <div className="flex items-center gap-2">
                     <Save />
-                    <span>Save Settings</span>
+                    <span>Save Global Settings</span>
                 </div>
                 )}
             </Button>
-             <Button variant="outline" asChild>
-                <Link href="/admin/dashboard">
-                    <ArrowLeft className="mr-2 h-4 w-4" /> Back to Dashboard
-                </Link>
-             </Button>
           </div>
         </form>
       </Form>

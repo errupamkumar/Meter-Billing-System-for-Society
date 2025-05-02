@@ -23,9 +23,9 @@ import { toast } from '@/hooks/use-toast';
 import { FileText, Loader2, AlertCircle, Settings, ArrowLeft, Download, Printer, Building as BuildingIcon, User, Home, Maximize } from 'lucide-react';
 // Update imports: User is now the main user type, UnitResident links users to units
 import type { Meter, MeterReading, Unit, Building, HousingComplex, RealEstateCompany, User as UserType, UnitResident } from '@/types/meter';
-import type { Bill, BillDetailsLineItem } from '@/types/billing'; // Updated import
+import type { Bill, BillDetailsLineItem, BillItemConfig, AccountSummaryItem } from '@/types/billing'; // Updated import
 import Link from 'next/link';
-import { format, parseISO, isValid, differenceInDays, endOfMonth, startOfMonth, subMonths, getYear, getMonth } from 'date-fns';
+import { format, parseISO, isValid, differenceInDays, endOfMonth, startOfMonth, subMonths, getYear, getMonth, startOfDay } from 'date-fns';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
@@ -33,38 +33,67 @@ import { cn } from '@/lib/utils';
 
 // --- Mock Data & Functions (Replace with API calls/React Query) ---
 
-// Mock Billing Configuration (Keep as is)
-interface BillingConfig {
-  billingRatePerKwh: number;
+// Mock Global/Default Billing Settings (GST, Late Fee etc.)
+interface GlobalBillingSettings {
+  gstRate: number; // Default GST Rate (%)
   lateFeePercentage: number;
-  billingCycleDay: number;
-  gstRate: number;
-  capitalMaintenanceRatePerSqFt?: number;
-  fixedMaintenanceRatePerSqFt?: number;
-  liftMaintenanceRatePerSqFt?: number;
-  repairPaintingRatePerSqFt?: number;
-  reimbursementElectRatePerSqFt?: number;
-  reimbursementFuelRatePerSqFt?: number;
+  // Add other global settings like default payment terms etc.
 }
-
-const fetchBillingConfig = async (): Promise<BillingConfig> => {
-  console.log('Fetching billing config...');
-  await new Promise(resolve => setTimeout(resolve, 300));
+const fetchGlobalBillingSettings = async (): Promise<GlobalBillingSettings> => {
+  console.log('Fetching global billing settings...');
+  await new Promise(resolve => setTimeout(resolve, 200));
   return {
-    billingRatePerKwh: 0,
+    gstRate: 18, // Example GST
     lateFeePercentage: 5,
-    billingCycleDay: 25,
-    gstRate: 18,
-    capitalMaintenanceRatePerSqFt: 0.16,
-    fixedMaintenanceRatePerSqFt: 2.11,
-    liftMaintenanceRatePerSqFt: 0.05,
-    repairPaintingRatePerSqFt: 2.39,
-    reimbursementElectRatePerSqFt: 0.36,
-    reimbursementFuelRatePerSqFt: 0.09,
   };
 };
 
-// Mock Data (Use updated structures)
+// Mock function to fetch applicable BillItemConfig for a given context (Replace with API call)
+const fetchApplicableBillItemConfigs = async (complexId: string | null, buildingType: string | null, billingDate: Date): Promise<BillItemConfig[]> => {
+    console.log(`Fetching applicable configs for Complex: ${complexId}, Type: ${buildingType}, Date: ${format(billingDate, 'yyyy-MM-dd')}`);
+    await new Promise(resolve => setTimeout(resolve, 400));
+
+    // In a real API, filter based on complexId, buildingType, and validity period
+    // This mock returns configs similar to the previous hardcoded structure for demonstration
+    const allConfigs: BillItemConfig[] = [
+     { id: 'cfg_fm_flats', description: 'Fixed Maintenance', housingComplexId: 'complexAlpha', buildingType: 'Flats', rate: 2.11, rateUnit: 'sq.ft.', calculationBasis: 'area', isTaxable: true, validFrom: '2024-01-01', validUntil: null, displayOrder: 10, sacCode: '995419' },
+     { id: 'cfg_cf_flats', description: 'Capital Fund', housingComplexId: 'complexAlpha', buildingType: 'Flats', rate: 0.16, rateUnit: 'sq.ft.', calculationBasis: 'area', isTaxable: true, validFrom: '2024-01-01', validUntil: null, displayOrder: 20, sacCode: '995419' },
+     { id: 'cfg_lift_flats', description: 'Lift Maintenance', housingComplexId: 'complexAlpha', buildingType: 'Flats', rate: 0.05, rateUnit: 'sq.ft.', calculationBasis: 'area', isTaxable: true, validFrom: '2024-01-01', validUntil: null, displayOrder: 30, sacCode: '995419' },
+     { id: 'cfg_paint_flats', description: 'Repair & Painting', housingComplexId: 'complexAlpha', buildingType: 'Flats', rate: 2.39, rateUnit: 'sq.ft.', calculationBasis: 'area', isTaxable: true, validFrom: '2024-01-01', validUntil: null, displayOrder: 40, sacCode: '995419' },
+     { id: 'cfg_reim_elec', description: 'REIMBURSEMENT OF ELECT.', housingComplexId: 'complexAlpha', buildingType: null, rate: 0.36, rateUnit: 'sq.ft.', calculationBasis: 'area', isTaxable: true, validFrom: '2024-01-01', validUntil: null, displayOrder: 50, sacCode: '995419' }, // Applied to all types in complexAlpha
+     { id: 'cfg_reim_fuel', description: 'REIMBURSEMENT OF FUEL AND MOBIL', housingComplexId: 'complexAlpha', buildingType: null, rate: 0.09, rateUnit: 'sq.ft.', calculationBasis: 'area', isTaxable: true, validFrom: '2024-01-01', validUntil: null, displayOrder: 60, sacCode: '995419' }, // Applied to all types in complexAlpha
+     { id: 'cfg_water_alpha', description: 'Water Charges', housingComplexId: 'complexAlpha', buildingType: null, rate: 500.00, rateUnit: 'fixed', calculationBasis: 'fixed_amount', isTaxable: false, validFrom: '2024-01-01', validUntil: null, displayOrder: 70, sacCode: null }, // Non-taxable fixed for complexAlpha
+     // Villa specific
+     { id: 'cfg_fm_villa', description: 'Fixed Maintenance - Villa', housingComplexId: 'complexAlpha', buildingType: 'Villa', rate: 3.50, rateUnit: 'sq.ft.', calculationBasis: 'area', isTaxable: true, validFrom: '2024-01-01', validUntil: null, displayOrder: 10, sacCode: '995419' },
+     { id: 'cfg_cf_villa', description: 'Capital Fund - Villa', housingComplexId: 'complexAlpha', buildingType: 'Villa', rate: 0.25, rateUnit: 'sq.ft.', calculationBasis: 'area', isTaxable: true, validFrom: '2024-01-01', validUntil: null, displayOrder: 20, sacCode: '995419' },
+     // Example of an expired config
+     { id: 'cfg_old_rate', description: 'Old Fixed Rate', housingComplexId: 'complexAlpha', buildingType: 'Flats', rate: 1.80, rateUnit: 'sq.ft.', calculationBasis: 'area', isTaxable: true, validFrom: '2023-01-01', validUntil: '2023-12-31', displayOrder: 5, sacCode: '995419' },
+    ];
+
+    const billingDateOnly = startOfDay(billingDate);
+
+    // Filter logic:
+    const applicableConfigs = allConfigs.filter(cfg => {
+        const validFromDate = startOfDay(parseISO(cfg.validFrom));
+        const validUntilDate = cfg.validUntil ? startOfDay(parseISO(cfg.validUntil)) : null;
+
+        const isDateValid = billingDateOnly >= validFromDate && (!validUntilDate || billingDateOnly <= validUntilDate);
+        if (!isDateValid) return false;
+
+        const complexMatch = !cfg.housingComplexId || cfg.housingComplexId === complexId;
+        if (!complexMatch) return false;
+
+        const typeMatch = !cfg.buildingType || cfg.buildingType === buildingType;
+        if (!typeMatch) return false;
+
+        return true;
+    });
+
+    return applicableConfigs.sort((a, b) => (a.displayOrder ?? 999) - (b.displayOrder ?? 999));
+};
+
+
+// Mock Data (Use updated structures) - RETAIN from previous steps
 const mockCompanies: RealEstateCompany[] = [
   { id: 'comp1', name: 'Ashiana Maintenance Services LLP', regnNo: 'AAI-0801', address: 'Ashiana Trade Centre, Adityapur, Jamshedpur', pan: 'ABHFA2914P', gstin: '20ABHFA2914P2ZI', sac: '995419' },
 ];
@@ -78,150 +107,151 @@ const mockBuildings: Building[] = [
   { id: 'bldgBX12', name: 'BX/12 Daisy', housingComplexId: 'complexAlpha', type: 'Flats' },
 ];
 
-// Units without ownerUserId
 const mockUnits: Unit[] = [
     { id: 'unitA101', number: 'A-101', buildingId: 'bldgBX12', areaSqFt: 1340.00 },
     { id: 'unit102', number: '102', buildingId: 'bldgA', areaSqFt: 1200.00 },
     { id: 'unit103', number: 'Wing C', buildingId: 'bldgA', areaSqFt: 1150.00 },
 ];
 
-// Users (Residents)
 const mockUsers: UserType[] = [
-    { id: 'userResident1', name: 'Shiree Zafar', email: 'shiree@example.com', role: 'resident', status: 'active' },
-    { id: 'userResident2', name: 'David Resident', email: 'david@example.com', role: 'resident', status: 'inactive' },
-    { id: 'userResident3', name: 'Fiona Tenant', email: 'fiona@example.com', role: 'resident', status: 'active' },
-    // Add other users as needed
+    { id: 'userResident1', name: 'Shiree Zafar', email: 'shiree@example.com', role: 'resident', status: 'active', passwordHash:"..." },
+    { id: 'userResident2', name: 'David Resident', email: 'david@example.com', role: 'resident', status: 'inactive', passwordHash:"..." },
+    { id: 'userStaff1', name: 'Bob Staff', email: 'staff@example.com', role: 'staff', status: 'active', passwordHash:"..." },
 ];
 
-// UnitResidents Mapping
 const mockUnitResidents: UnitResident[] = [
     { unitId: 'unitA101', userId: 'userResident1', relationshipType: 'owner' },
     { unitId: 'unit102', userId: 'userResident2', relationshipType: 'owner' },
-    // unit103 is vacant
 ];
 
-// Helper to get the primary resident/owner for display (or first resident)
 const getPrimaryResidentForUnit = (unitId: string): UserType | undefined => {
     const residents = mockUnitResidents.filter(ur => ur.unitId === unitId);
     if (residents.length === 0) return undefined;
-    // Prioritize 'owner', then first resident found
     const owner = residents.find(r => r.relationshipType === 'owner');
     const residentUserId = owner ? owner.userId : residents[0].userId;
     return mockUsers.find(u => u.id === residentUserId);
 };
 
-
 const mockMeters: Meter[] = [
   { id: 'SN_A101', type: 'unit', ownerId: 'unitA101', locationDescription: 'Apt A-101', lastReading: 12050, buildingId: 'bldgBX12', complexId: 'complexAlpha', lastReadingDate: '2024-07-15T10:00:00Z' },
   { id: 'SN1002B', type: 'unit', ownerId: 'unit102', locationDescription: 'Apt 102 (Block A)', lastReading: 8765, buildingId: 'bldgA', complexId: 'complexAlpha', lastReadingDate: '2024-07-14T11:30:00Z' },
   { id: 'SN1003D', type: 'unit', ownerId: 'unit103', locationDescription: 'Wing C (Block A)', lastReading: 5500, buildingId: 'bldgA', complexId: 'complexAlpha', lastReadingDate: '2024-07-15T11:00:00Z' },
-  // Add other meters...
 ];
 
 const mockReadings: MeterReading[] = [
-   // Simulate readings across different months
-   { id: 'r_A101_aug', meterId: 'SN_A101', readingValue: 12200, readingDate: '2024-08-15T10:10:00Z', enteredByUserId: 'userStaff1' }, // Aug reading
-   { id: 'r_A101_jul', meterId: 'SN_A101', readingValue: 12050, readingDate: '2024-07-15T10:00:00Z', enteredByUserId: 'userStaff1' }, // Jul reading (Current)
-   { id: 'r_A101_jun', meterId: 'SN_A101', readingValue: 11900, readingDate: '2024-06-15T10:05:00Z', enteredByUserId: 'userStaff1' }, // Jun reading (Previous)
-   { id: 'r_A101_may', meterId: 'SN_A101', readingValue: 11750, readingDate: '2024-05-15T10:00:00Z', enteredByUserId: 'userStaff1' }, // May reading
-   // Other meters
-   { id: 'r2_jul', meterId: 'SN1002B', readingValue: 8765, readingDate: '2024-07-14T11:30:00Z', enteredByUserId: 'userStaff2' },
-   { id: 'r5_jun', meterId: 'SN1002B', readingValue: 8600, readingDate: '2024-06-14T11:35:00Z', enteredByUserId: 'userStaff2' },
-   { id: 'r11_jul', meterId: 'SN1003D', readingValue: 5500, readingDate: '2024-07-15T11:00:00Z', enteredByUserId: 'userStaff1' },
-   { id: 'r12_jun', meterId: 'SN1003D', readingValue: 5350, readingDate: '2024-06-15T11:05:00Z', enteredByUserId: 'userStaff1' },
+   { id: 'r_A101_aug', meterId: 'SN_A101', readingValue: 12200, readingDate: '2024-08-15T10:10:00Z', enteredByUserId: 'userStaff1' },
+   { id: 'r_A101_jul', meterId: 'SN_A101', readingValue: 12050, readingDate: '2024-07-15T10:00:00Z', enteredByUserId: 'userStaff1' },
+   { id: 'r_A101_jun', meterId: 'SN_A101', readingValue: 11900, readingDate: '2024-06-15T10:05:00Z', enteredByUserId: 'userStaff1' },
+   { id: 'r2_jul', meterId: 'SN1002B', readingValue: 8765, readingDate: '2024-07-14T11:30:00Z', enteredByUserId: 'userStaff1' },
+   { id: 'r5_jun', meterId: 'SN1002B', readingValue: 8600, readingDate: '2024-06-14T11:35:00Z', enteredByUserId: 'userStaff1' },
 ];
 
-// Mock Previous Dues / Balance (Keep as is for example)
 const mockPreviousBalance: Record<string, { previousDues: number, credits: number, delayedPaymentCharges: number }> = {
     'unitA101': { previousDues: 8098.00, credits: 7884.00, delayedPaymentCharges: 5.00 },
     'unit102': { previousDues: 0, credits: 0, delayedPaymentCharges: 0 },
 };
 
-// Mock Account Summary (Keep as is for example)
-const mockAccountSummary: Record<string, { month: string, amountDue: number, amountPaid: number }[]> = {
+const mockAccountSummary: Record<string, AccountSummaryItem[]> = {
     'unitA101': [
-        { month: 'Jan', amountDue: 8098, amountPaid: 7884 },
-        { month: 'Dec', amountDue: 8749, amountPaid: 8540 },
-        { month: 'Nov', amountDue: 8863, amountPaid: 4414 },
-        { month: 'Oct', amountDue: 4414, amountPaid: 0 },
+        { month: 'May 24', amountDue: 8098, amountPaid: 7884 }, // Assuming these correspond to previous bills
+        { month: 'Apr 24', amountDue: 8749, amountPaid: 8540 },
+        { month: 'Mar 24', amountDue: 8863, amountPaid: 4414 },
+        { month: 'Feb 24', amountDue: 4414, amountPaid: 0 },
     ],
 };
 
 // --- Helper Functions ---
 
 function numberToWords(num: number): string {
-   // Basic placeholder - consider using a library for full conversion
    if (num === 0) return 'Zero Only';
-   // Example for a specific value matching the sample invoice
    if (Math.abs(num - 8379.00) < 0.01) {
         return 'Eight Thousand Three Hundred Seventy Nine Only';
    }
-   return `${num.toFixed(2)} Only`; // Basic placeholder
+   // Basic placeholder - use a library in production
+   const fixedNum = num.toFixed(2);
+   const [integerPart, decimalPart] = fixedNum.split('.');
+   // Very simplified conversion
+   const integerWords = integerPart !== '0' ? `Number ${integerPart}` : '';
+   const decimalWords = decimalPart !== '00' ? ` and Cents ${decimalPart}` : '';
+   return `${integerWords}${decimalWords} Only`.trim();
 }
 
 // --- Bill Calculation Logic ---
 
-const calculateBillForUnit = async (unitId: string, config: BillingConfig, year: number, month: number): Promise<Bill | { error: string }> => {
-  console.log(`Calculating bill for Unit ID: ${unitId}, Billing Period: ${month + 1}/${year}`); // month is 0-indexed
-  await new Promise(resolve => setTimeout(resolve, 200));
+const calculateBillForUnit = async (
+    unitId: string,
+    globalSettings: GlobalBillingSettings,
+    applicableConfigs: BillItemConfig[],
+    year: number,
+    month: number // 0-indexed month
+): Promise<Bill | { error: string }> => {
+  console.log(`Calculating bill for Unit ID: ${unitId}, Period: ${month + 1}/${year}`);
+  await new Promise(resolve => setTimeout(resolve, 200)); // Simulate calculation delay
 
   const unit = mockUnits.find(u => u.id === unitId);
   if (!unit) return { error: `Unit ${unitId} not found.` };
-  if (!unit.areaSqFt || unit.areaSqFt <= 0) return { error: `Area (sq.ft.) is invalid or not defined for Unit ${unit.number}. Cannot calculate maintenance charges.` };
+  if (!unit.areaSqFt || unit.areaSqFt <= 0) {
+      console.warn(`Area (sq.ft.) is invalid or not defined for Unit ${unit.number}. Area-based charges may be incorrect.`);
+      // Allow calculation but area-based items will be 0
+  }
+  const unitArea = unit.areaSqFt ?? 0; // Use 0 if undefined/invalid
 
-  const meter = mockMeters.find(m => m.type === 'unit' && m.ownerId === unitId);
-  const primaryResident = getPrimaryResidentForUnit(unitId); // Get resident info
+  const building = mockBuildings.find(b => b.id === unit.buildingId);
+  const complex = building ? mockComplexes.find(c => c.id === building.housingComplexId) : undefined;
+  const company = complex ? mockCompanies.find(co => co.id === complex.realEstateCompanyId) : undefined;
+  const primaryResident = getPrimaryResidentForUnit(unitId);
 
   // Define the billing period based on selected month and year
   const billingPeriodStart = startOfMonth(new Date(year, month));
   const billingPeriodEnd = endOfMonth(new Date(year, month));
   const previousPeriodEnd = endOfMonth(subMonths(billingPeriodStart, 1)); // End of the previous month
 
-  // Determine the "Bill Date" (e.g., 1st of the next month)
-  const billGenerationDate = new Date(year, month + 1, 1); // Generate on 1st of next month
+  // Bill Generation Date (e.g., 1st of the next month)
+  const billGenerationDate = new Date(year, month + 1, 1);
   const billMonthString = format(billingPeriodStart, 'MMM yyyy'); // e.g., Aug 2024
-  const billNumber = `ARG/${format(billingPeriodStart, 'yy')}-${format(subMonths(billingPeriodStart, -1), 'yy', { useAdditionalYearDigits: true })}/${Math.floor(1000 + Math.random() * 9000)}`; // Example format
+  const billNumber = `ARG/${format(billingPeriodStart, 'yy')}-${format(subMonths(billingPeriodStart, -1), 'yy')}/${Math.floor(1000 + Math.random() * 9000)}`;
 
-  // Find readings relevant to the billing period
+  // --- Electricity Usage Calculation (if applicable) ---
   let usageKwh = 0;
-  let readingStart: string | undefined = undefined;
-  let readingEnd: string | undefined = undefined;
+  let electricityCharge = 0;
+  let electricityConfig: BillItemConfig | undefined = undefined;
+  let readingStart: string | undefined = undefined, readingEnd: string | undefined = undefined;
   let startReadingId: string | undefined, endReadingId: string | undefined;
   let startReadingValue: number | undefined, endReadingValue: number | undefined;
 
+  const meter = mockMeters.find(m => m.type === 'unit' && m.ownerId === unitId);
+  electricityConfig = applicableConfigs.find(cfg => cfg.calculationBasis === 'usage' && cfg.rateUnit === 'kWh');
+
   if (meter) {
-      // Find reading closest to the END of the billing month
       const endReading = mockReadings
         .filter(r => r.meterId === meter.id && isValid(parseISO(r.readingDate)) && parseISO(r.readingDate) <= billingPeriodEnd)
-        .sort((a, b) => Math.abs(parseISO(a.readingDate).getTime() - billingPeriodEnd.getTime()) - Math.abs(parseISO(b.readingDate).getTime() - billingPeriodEnd.getTime()))[0];
+        .sort((a, b) => Math.abs(parseISO(b.readingDate).getTime() - billingPeriodEnd.getTime()) - Math.abs(parseISO(a.readingDate).getTime() - billingPeriodEnd.getTime()))[0];
 
-      // Find reading closest to the END of the PREVIOUS month
       const startReading = mockReadings
         .filter(r => r.meterId === meter.id && isValid(parseISO(r.readingDate)) && parseISO(r.readingDate) <= previousPeriodEnd)
-        .sort((a, b) => Math.abs(parseISO(a.readingDate).getTime() - previousPeriodEnd.getTime()) - Math.abs(parseISO(b.readingDate).getTime() - previousPeriodEnd.getTime()))[0];
+        .sort((a, b) => Math.abs(parseISO(b.readingDate).getTime() - previousPeriodEnd.getTime()) - Math.abs(parseISO(a.readingDate).getTime() - previousPeriodEnd.getTime()))[0];
 
-      if (startReading && endReading) {
-        if (isValid(parseISO(endReading.readingDate)) && isValid(parseISO(startReading.readingDate))) {
-            if (endReading.readingValue >= startReading.readingValue) {
-                usageKwh = endReading.readingValue - startReading.readingValue;
-                readingStart = startReading.readingDate; // Date of the previous reading
-                readingEnd = endReading.readingDate; // Date of the current reading
-                startReadingId = startReading.id;
-                endReadingId = endReading.id;
-                startReadingValue = startReading.readingValue;
-                endReadingValue = endReading.readingValue;
+      if (startReading && endReading && isValid(parseISO(endReading.readingDate)) && isValid(parseISO(startReading.readingDate))) {
+        if (endReading.readingValue >= startReading.readingValue) {
+            usageKwh = endReading.readingValue - startReading.readingValue;
+            readingStart = startReading.readingDate;
+            readingEnd = endReading.readingDate;
+            startReadingId = startReading.id;
+            endReadingId = endReading.id;
+            startReadingValue = startReading.readingValue;
+            endReadingValue = endReading.readingValue;
+
+            if (electricityConfig) {
+                electricityCharge = usageKwh * electricityConfig.rate;
             } else {
-                console.warn(`Warning for meter ${meter.id}: Reading for ${billMonthString} (${endReading.readingValue}) is less than previous (${startReading.readingValue}). Usage set to 0.`);
-                // Store reading details even if usage is 0 for traceability
-                readingStart = startReading.readingDate;
-                readingEnd = endReading.readingDate;
-                startReadingId = startReading.id;
-                endReadingId = endReading.id;
-                startReadingValue = startReading.readingValue;
-                endReadingValue = endReading.readingValue;
+                 console.warn(`No applicable 'kWh' rate config found for period ${billMonthString}. Electricity charge not calculated.`);
             }
         } else {
-             console.warn(`Invalid date format found in readings for meter ${meter.id}.`);
+            console.warn(`Warning for meter ${meter.id}: Reading for ${billMonthString} (${endReading.readingValue}) is less than previous (${startReading.readingValue}). Usage set to 0.`);
+            // Store reading details even if usage is 0
+            readingStart = startReading.readingDate; readingEnd = endReading.readingDate;
+            startReadingId = startReading.id; endReadingId = endReading.id;
+            startReadingValue = startReading.readingValue; endReadingValue = endReading.readingValue;
         }
       } else {
           console.warn(`Insufficient reading history for meter ${meter.id} for period ${billMonthString}. Usage cannot be calculated.`);
@@ -230,53 +260,90 @@ const calculateBillForUnit = async (unitId: string, config: BillingConfig, year:
       console.warn(`No unit meter found for Unit ID ${unitId}. Electricity usage not included.`);
   }
 
-  // Calculate Maintenance Charges
-  const area = unit.areaSqFt;
-  const capitalMaintenance = (config.capitalMaintenanceRatePerSqFt ?? 0) * area;
-  const fixedMaintenance = (config.fixedMaintenanceRatePerSqFt ?? 0) * area;
-  const liftMaintenance = (config.liftMaintenanceRatePerSqFt ?? 0) * area;
-  const repairPainting = (config.repairPaintingRatePerSqFt ?? 0) * area;
-  const reimbursementElect = (config.reimbursementElectRatePerSqFt ?? 0) * area;
-  const reimbursementFuel = (config.reimbursementFuelRatePerSqFt ?? 0) * area;
+  // --- Calculate Line Items based on Applicable Configs ---
+  const lineItems: BillDetailsLineItem[] = [];
+  let taxableAmountTotal = 0;
+  let nonTaxableAmountTotal = 0;
 
-  const taxableAmount = capitalMaintenance + reimbursementElect + fixedMaintenance + reimbursementFuel + liftMaintenance + repairPainting;
-  const totalGst = (taxableAmount * config.gstRate) / 100;
-  const cgst = totalGst / 2;
+  applicableConfigs.forEach(config => {
+    let quantity: number | null = null;
+    let itemTotal = 0;
+
+    switch (config.calculationBasis) {
+        case 'area':
+            quantity = unitArea;
+            itemTotal = config.rate * quantity;
+            break;
+        case 'fixed_amount':
+            quantity = 1;
+            itemTotal = config.rate;
+            break;
+        case 'usage':
+            // Only add if electricity calculation was successful
+            if (config.rateUnit === 'kWh' && usageKwh > 0 && electricityCharge > 0) {
+                quantity = usageKwh;
+                itemTotal = electricityCharge; // Already calculated
+            } else {
+                // Skip adding this line item if usage is 0 or rate not found
+                return;
+            }
+            break;
+        default:
+            console.warn(`Unknown calculation basis: ${config.calculationBasis}`);
+            return; // Skip this config item
+    }
+
+    const taxablePart = config.isTaxable ? itemTotal : 0;
+    const nonTaxablePart = !config.isTaxable ? itemTotal : 0;
+
+    lineItems.push({
+        id: `bli_${billNumber}_${config.id}`, // Generate a unique ID for the line item instance
+        billId: '', // Will be set when bill is saved
+        billItemConfigId: config.id,
+        description: config.description,
+        rate: config.rate,
+        rateUnit: config.rateUnit,
+        quantity: quantity,
+        calculationBasis: config.calculationBasis,
+        isTaxable: config.isTaxable,
+        taxableAmount: parseFloat(taxablePart.toFixed(2)),
+        nonTaxableAmount: parseFloat(nonTaxablePart.toFixed(2)),
+        total: parseFloat(itemTotal.toFixed(2)),
+        displayOrder: config.displayOrder,
+        sacCode: config.sacCode,
+    });
+
+    taxableAmountTotal += taxablePart;
+    nonTaxableAmountTotal += nonTaxablePart;
+  });
+
+
+  // --- Calculate Taxes and Totals ---
+  const gstRate = globalSettings.gstRate / 100;
+  const totalGst = taxableAmountTotal * gstRate;
+  const cgst = totalGst / 2; // Assuming CGST/SGST split
   const sgst = totalGst / 2;
-  const currentCharges = taxableAmount + totalGst;
+  const currentCharges = taxableAmountTotal + nonTaxableAmountTotal + totalGst;
 
-  // Previous Balance Calculation
+  // Previous Balance
   const prevBalanceData = mockPreviousBalance[unitId] ?? { previousDues: 0, credits: 0, delayedPaymentCharges: 0 };
   const balanceCf = prevBalanceData.previousDues - prevBalanceData.credits;
   const totalAmountDue = balanceCf + prevBalanceData.delayedPaymentCharges + currentCharges;
 
   // Due Date (e.g., 25th of the next month relative to billing period)
-  let dueDate = new Date(year, month + 1, 25); // Due 25th of the month *after* the billing month
-
-  // Build line items
-  const lineItems: BillDetailsLineItem[] = [
-      { description: 'CAPITAL MAINTENANCE CHARGES', rate: config.capitalMaintenanceRatePerSqFt, unit: 'sq.ft.', quantity: area, taxableAmount: capitalMaintenance, nonTaxableAmount: 0, total: capitalMaintenance },
-      { description: 'REIMBURSEMENT OF ELECT.', rate: config.reimbursementElectRatePerSqFt, unit: 'sq.ft.', quantity: area, taxableAmount: reimbursementElect, nonTaxableAmount: 0, total: reimbursementElect },
-      { description: 'FIXED MAINTENANCE', rate: config.fixedMaintenanceRatePerSqFt, unit: 'sq.ft.', quantity: area, taxableAmount: fixedMaintenance, nonTaxableAmount: 0, total: fixedMaintenance },
-      { description: 'REIMBURSEMENT OF FUEL AND MOBIL', rate: config.reimbursementFuelRatePerSqFt, unit: 'sq.ft.', quantity: area, taxableAmount: reimbursementFuel, nonTaxableAmount: 0, total: reimbursementFuel },
-      { description: 'LIFT FIXED MAINTENANCE', rate: config.liftMaintenanceRatePerSqFt, unit: 'sq.ft.', quantity: area, taxableAmount: liftMaintenance, nonTaxableAmount: 0, total: liftMaintenance },
-      { description: 'REPAIR & PAINTING EXP.', rate: config.repairPaintingRatePerSqFt, unit: 'sq.ft.', quantity: area, taxableAmount: repairPainting, nonTaxableAmount: 0, total: repairPainting },
-  ];
-
-  const buildingDetails = mockBuildings.find(b => b.id === unit.buildingId);
-  const complexDetails = mockComplexes.find(c => c.id === buildingDetails?.housingComplexId);
-  const companyDetails = mockCompanies.find(co => co.id === complexDetails?.realEstateCompanyId);
+  let dueDate = new Date(year, month + 1, 25);
 
   const generatedBill: Bill = {
-    id: `bill_${unitId}_${year}-${month + 1}`,
+    id: `bill_${unitId}_${year}-${String(month + 1).padStart(2, '0')}`,
     unitId: unitId,
-    // userId removed
     billNumber: billNumber,
     billDate: billGenerationDate.toISOString(),
-    billMonth: billMonthString,
+    billMonth: month + 1,
+    billYear: year,
     dueDate: dueDate.toISOString(),
     billPeriodStart: billingPeriodStart.toISOString(),
     billPeriodEnd: billingPeriodEnd.toISOString(),
+
     previousDues: prevBalanceData.previousDues,
     credits: prevBalanceData.credits,
     balanceCarriedForward: parseFloat(balanceCf.toFixed(2)),
@@ -284,40 +351,42 @@ const calculateBillForUnit = async (unitId: string, config: BillingConfig, year:
     currentCharges: parseFloat(currentCharges.toFixed(2)),
     amountDue: parseFloat(totalAmountDue.toFixed(2)),
     amountDueInWords: numberToWords(totalAmountDue),
-    details: lineItems.map(item => ({
-        ...item,
-        taxableAmount: parseFloat(item.taxableAmount.toFixed(2)),
-        total: parseFloat(item.total.toFixed(2)),
-    })),
-    taxableAmountTotal: parseFloat(taxableAmount.toFixed(2)),
-    nonTaxableAmountTotal: 0,
+
+    details: lineItems, // Calculated line items
+    taxableAmountTotal: parseFloat(taxableAmountTotal.toFixed(2)),
+    nonTaxableAmountTotal: parseFloat(nonTaxableAmountTotal.toFixed(2)),
+    cgstRate: globalSettings.gstRate / 2,
+    sgstRate: globalSettings.gstRate / 2,
     cgstAmount: parseFloat(cgst.toFixed(2)),
     sgstAmount: parseFloat(sgst.toFixed(2)),
     totalGstAmount: parseFloat(totalGst.toFixed(2)),
+
     accountSummary: mockAccountSummary[unitId] ?? [],
-    status: 'Draft',
-    usageKwh: usageKwh,
-    billingRatePerKwh: config.billingRatePerKwh,
-    gstRate: config.gstRate,
-    unitDetails: unit,
-    buildingDetails: buildingDetails,
-    complexDetails: complexDetails,
-    companyDetails: companyDetails,
-    // Attach primary resident details for display
-    userDetails: primaryResident ? { id: primaryResident.id, name: primaryResident.name } : undefined,
-    readingStartDateUsed: readingStart,
-    readingEndDateUsed: readingEnd,
+    status: 'Draft', // Initial status
+
+    // Electricity Calculation Details (if applicable)
+    usageKwh: usageKwh > 0 ? usageKwh : undefined,
+    billingRatePerKwh: electricityConfig?.rate,
     startReadingId: startReadingId,
     endReadingId: endReadingId,
     startReadingValue: startReadingValue,
     endReadingValue: endReadingValue,
+    readingStartDateUsed: readingStart,
+    readingEndDateUsed: readingEnd,
+
+    // Denormalized Data
+    unitDetails: unit,
+    buildingDetails: building,
+    complexDetails: complex,
+    companyDetails: company,
+    userDetails: primaryResident ? [{ id: primaryResident.id, name: primaryResident.name }] : [],
   };
 
   console.log("Generated Bill Preview:", generatedBill);
   return generatedBill;
 };
 
-// --- Bill Preview Component ---
+// --- Bill Preview Component (Largely unchanged, uses Bill data structure) ---
 
 interface BillPreviewProps {
     bill: Bill | null;
@@ -327,17 +396,18 @@ const BillPreview: React.FC<BillPreviewProps> = ({ bill }) => {
     if (!bill) return null;
 
     const {
-        companyDetails, complexDetails, unitDetails, userDetails, buildingDetails, // userDetails might be undefined or single user object
-        billNumber, billDate, billMonth, dueDate,
+        companyDetails, complexDetails, unitDetails, userDetails, buildingDetails, // userDetails now an array or empty
+        billNumber, billDate, billMonth, billYear, dueDate,
         previousDues, credits, balanceCarriedForward, delayedPaymentCharges, currentCharges, amountDue,
         amountDueInWords, details, taxableAmountTotal, nonTaxableAmountTotal, cgstAmount, sgstAmount, totalGstAmount,
-        accountSummary, gstRate
+        accountSummary, cgstRate, sgstRate // Use rates from bill object
     } = bill;
 
-    // Extract resident name safely
-    const residentName = userDetails && !Array.isArray(userDetails) ? userDetails.name : 'N/A';
+    // Display primary resident name if available
+    const residentName = userDetails && userDetails.length > 0 ? userDetails[0].name : 'N/A';
+    const displayBillMonth = format(new Date(billYear, billMonth - 1), 'MMM yyyy');
 
-    const formatDateSafe = (dateString: string | undefined, formatString: string = 'dd-MMM-yy') => {
+    const formatDateSafe = (dateString: string | undefined | null, formatString: string = 'dd-MMM-yy') => {
        if (!dateString) return 'N/A';
        try {
            const date = parseISO(dateString);
@@ -348,13 +418,12 @@ const BillPreview: React.FC<BillPreviewProps> = ({ bill }) => {
        }
    };
 
-    // Construct address lines
     const nameAddressLine1 = residentName;
     const nameAddressLine2 = unitDetails?.number ? `${unitDetails.number}, ${buildingDetails?.name ?? ''}` : buildingDetails?.name ?? '';
-    const nameAddressLine3 = complexDetails?.address ? complexDetails.address.split(',').slice(1).join(',').trim() : ''; // Attempt to get address excluding complex name
+    const nameAddressLine3 = complexDetails?.address ? complexDetails.address.split(',').slice(1).join(',').trim() : '';
 
     return (
-        <Card className="bill-preview border-2 border-black p-4 md:p-6 font-serif text-xs relative">
+        <Card className="bill-preview border-2 border-black p-4 md:p-6 font-serif text-xs relative" id="bill-preview-content">
             {/* Header */}
             <div className="flex justify-between items-start mb-2">
                 <div>
@@ -405,8 +474,7 @@ const BillPreview: React.FC<BillPreviewProps> = ({ bill }) => {
                         <Separator className="col-span-2 my-0.5 border-black/50" />
                         <div className="font-bold">Bill No:</div> <div>{billNumber ?? 'N/A'}</div>
                         <div className="font-bold">Bill Date:</div> <div>{formatDateSafe(billDate, 'dd-MMM-yy')}</div>
-                        {/* Use billMonth directly */}
-                        <div className="font-bold">Bill Month:</div> <div>{billMonth ?? 'N/A'}</div>
+                        <div className="font-bold">Bill Month:</div> <div>{displayBillMonth}</div>
                          <Separator className="col-span-2 my-0.5 border-black/50" />
                         <div className="font-bold">Due Date:</div> <div>{formatDateSafe(dueDate, 'dd-MMM-yy')}</div>
                     </div>
@@ -439,37 +507,49 @@ const BillPreview: React.FC<BillPreviewProps> = ({ bill }) => {
                             <TableHead className="h-auto p-0.5 border-r border-black font-bold w-2/5">Description</TableHead>
                             <TableHead className="h-auto p-0.5 border-r border-black font-bold text-center w-[60px]">Rate</TableHead>
                             <TableHead className="h-auto p-0.5 border-r border-black font-bold text-center w-[50px]">Unit</TableHead>
+                             {/* Removed Quantity Column for simplicity in this view */}
                             <TableHead className="h-auto p-0.5 border-r border-black font-bold text-right w-[80px]">Taxable Amt</TableHead>
                             <TableHead className="h-auto p-0.5 border-r border-black font-bold text-right w-[80px]">Non Taxable Amt</TableHead>
                             <TableHead className="h-auto p-0.5 font-bold text-right w-[80px]">Total</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {details?.map((item, index) => (
-                            <TableRow key={index} className="border-b border-black">
+                        {details?.map((item) => ( // Use item.id if unique within details, else index
+                            <TableRow key={item.id || item.description} className="border-b border-black">
                                 <TableCell className="p-0.5 border-r border-black">{item.description}</TableCell>
-                                <TableCell className="p-0.5 border-r border-black text-center">{item.rate?.toFixed(2) ?? '-'}</TableCell>
-                                <TableCell className="p-0.5 border-r border-black text-center">{item.unit ?? '-'}</TableCell>
+                                <TableCell className="p-0.5 border-r border-black text-center">{item.rate?.toFixed(4) ?? '-'}</TableCell>
+                                <TableCell className="p-0.5 border-r border-black text-center">{item.rateUnit ?? '-'}</TableCell>
+                                {/* Removed Quantity Cell */}
                                 <TableCell className="p-0.5 border-r border-black text-right">{item.taxableAmount?.toFixed(2) ?? '0.00'}</TableCell>
                                 <TableCell className="p-0.5 border-r border-black text-right">{item.nonTaxableAmount?.toFixed(2) ?? '0.00'}</TableCell>
                                 <TableCell className="p-0.5 text-right">{item.total?.toFixed(2) ?? '0.00'}</TableCell>
                             </TableRow>
                         ))}
                         <TableRow className="border-b border-black font-bold">
+                             {/* Adjusted colspan */}
                             <TableCell colSpan={3} className="p-0.5 border-r border-black"></TableCell>
                              <TableCell className="p-0.5 border-r border-black text-right">{taxableAmountTotal?.toFixed(2) ?? '0.00'}</TableCell>
                              <TableCell className="p-0.5 border-r border-black text-right">{nonTaxableAmountTotal?.toFixed(2) ?? '0.00'}</TableCell>
-                            <TableCell className="p-0.5 text-right">{taxableAmountTotal?.toFixed(2) ?? '0.00'}</TableCell>
+                             {/* This total might be confusing, maybe remove or clarify */}
+                             <TableCell className="p-0.5 text-right">{(taxableAmountTotal + nonTaxableAmountTotal).toFixed(2)}</TableCell>
                         </TableRow>
-                        <TableRow className="border-b border-black">
-                             <TableCell colSpan={5} className="p-0.5 border-r border-black text-right font-bold">CGST @ {(gstRate ?? 18) / 2}%</TableCell>
-                             <TableCell className="p-0.5 text-right">{cgstAmount?.toFixed(2) ?? '0.00'}</TableCell>
-                         </TableRow>
-                        <TableRow className="border-b border-black">
-                             <TableCell colSpan={5} className="p-0.5 border-r border-black text-right font-bold">SGST @ {(gstRate ?? 18) / 2}%</TableCell>
-                             <TableCell className="p-0.5 text-right">{sgstAmount?.toFixed(2) ?? '0.00'}</TableCell>
-                         </TableRow>
+                         {/* Only show GST rows if there's a taxable amount */}
+                         {taxableAmountTotal > 0 && (
+                             <>
+                                <TableRow className="border-b border-black">
+                                     {/* Adjusted colspan */}
+                                     <TableCell colSpan={5} className="p-0.5 border-r border-black text-right font-bold">CGST @ {cgstRate?.toFixed(2) ?? 0}%</TableCell>
+                                     <TableCell className="p-0.5 text-right">{cgstAmount?.toFixed(2) ?? '0.00'}</TableCell>
+                                 </TableRow>
+                                <TableRow className="border-b border-black">
+                                     {/* Adjusted colspan */}
+                                     <TableCell colSpan={5} className="p-0.5 border-r border-black text-right font-bold">SGST @ {sgstRate?.toFixed(2) ?? 0}%</TableCell>
+                                     <TableCell className="p-0.5 text-right">{sgstAmount?.toFixed(2) ?? '0.00'}</TableCell>
+                                 </TableRow>
+                             </>
+                         )}
                         <TableRow className="font-bold">
+                             {/* Adjusted colspan */}
                              <TableCell colSpan={5} className="p-0.5 border-r border-black text-right">Total</TableCell>
                              <TableCell className="p-0.5 text-right">{currentCharges?.toFixed(2) ?? '0.00'}</TableCell>
                          </TableRow>
@@ -491,13 +571,12 @@ const BillPreview: React.FC<BillPreviewProps> = ({ bill }) => {
                         </TableHeader>
                          <TableBody>
                              {accountSummary?.slice(0, 4).map((summary, index) => (
-                                <TableRow key={index} className={cn(index < 3 && "border-b border-black")}>
+                                <TableRow key={summary.month || index} className={cn(index < 3 && "border-b border-black")}>
                                     <TableCell className="p-0.5 border-r border-black">{summary.month}</TableCell>
                                     <TableCell className="p-0.5 border-r border-black text-right">{summary.amountDue.toLocaleString()}</TableCell>
                                     <TableCell className="p-0.5 text-right">{summary.amountPaid.toLocaleString()}</TableCell>
                                 </TableRow>
                              ))}
-                             {/* Add empty rows if less than 4 months summary */}
                              {Array.from({ length: Math.max(0, 4 - (accountSummary?.length ?? 0)) }).map((_, index) => (
                                  <TableRow key={`empty-${index}`} className={cn(index + (accountSummary?.length ?? 0) < 3 && "border-b border-black")}>
                                      <TableCell className="p-0.5 border-r border-black">&nbsp;</TableCell>
@@ -526,7 +605,7 @@ const BillPreview: React.FC<BillPreviewProps> = ({ bill }) => {
                 <p className="font-bold mb-0.5">Please Note:</p>
                  <ol className="list-decimal list-inside space-y-0">
                      <li>Always make a payment by a Local A/c Payee Cheque or Draft made in the name of "{companyDetails?.name ?? 'Maintenance Company'}"</li>
-                     <li>Please note that GST on the delay payment charges is being computed for communication purposes. The liability to pay GST 18% on such delay charges will arise at the time of receipt of such charges.</li>
+                     <li>Please note that GST on the delay payment charges is being computed for communication purposes. The liability to pay GST {globalSettings.gstRate ?? 18}% on such delay charges will arise at the time of receipt of such charges.</li>
                      <li>Payments are accepted at the Cheque Drop Boxes / Maintenance Office in your Complex.</li>
                      <li>Always clear your dues before the due date to avoid incurring a penalty charge.</li>
                      <li>Whether tax is payable on reverse charge basis or not : No.</li>
@@ -538,14 +617,12 @@ const BillPreview: React.FC<BillPreviewProps> = ({ bill }) => {
                 <div>
                     <p className="font-bold text-center text-[10px]">SCAN & PAY</p>
                      <div data-placeholder="true" className="w-16 h-16 border border-black flex items-center justify-center mx-auto qr-code-placeholder">
-                         {/* Placeholder SVG */}
                          <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/><path d="M14 14h1v1M17 17h2v2h-2zM14 17h1v1M17 14h2v2h-2z"/></svg>
                      </div>
                  </div>
                 <div className="text-center">
                     <p className="font-bold text-[10px] mb-4">{companyDetails?.name ?? 'Maintenance Company'}</p>
-                     {/* Placeholder for signature image */}
-                     <div className='h-8 mb-1' data-placeholder="true">[Signature Placeholder]</div>
+                     <div className='h-8 mb-1 text-gray-400 text-xs' data-placeholder="true">[ Signature Placeholder ]</div>
                     <p className="text-[10px] border-t border-black pt-1">Authorised Signatory</p>
                 </div>
              </div>
@@ -562,9 +639,8 @@ const BillPreview: React.FC<BillPreviewProps> = ({ bill }) => {
 
 // --- Component ---
 
-// Month and Year options
 const currentYear = new Date().getFullYear();
-const years = Array.from({ length: 5 }, (_, i) => currentYear - i); // Last 5 years
+const years = Array.from({ length: 5 }, (_, i) => currentYear - i);
 const months = [
     { value: 0, label: 'January' }, { value: 1, label: 'February' }, { value: 2, label: 'March' },
     { value: 3, label: 'April' }, { value: 4, label: 'May' }, { value: 5, label: 'June' },
@@ -574,37 +650,33 @@ const months = [
 
 export default function StaffGenerateBillPage() {
   const [isLoading, setIsLoading] = useState(false);
-  const [isFetchingConfig, setIsFetchingConfig] = useState(true);
-  const [billingConfig, setBillingConfig] = useState<BillingConfig | null>(null);
+  const [isFetchingSettings, setIsFetchingSettings] = useState(true);
+  const [globalSettings, setGlobalSettings] = useState<GlobalBillingSettings | null>(null);
+  // const [billingConfig, setBillingConfig] = useState<BillingConfig | null>(null); // Replaced by fetching applicable configs
   const [selectedComplexId, setSelectedComplexId] = useState<string | undefined>(undefined);
   const [selectedBuildingId, setSelectedBuildingId] = useState<string | undefined>(undefined);
   const [selectedUnitId, setSelectedUnitId] = useState<string | undefined>(undefined);
   const [generatedBill, setGeneratedBill] = useState<Bill | null>(null);
   const [generationError, setGenerationError] = useState<string | null>(null);
 
-  // State for selected month and year
   const [selectedYear, setSelectedYear] = useState<number>(currentYear);
-  const [selectedMonth, setSelectedMonth] = useState<number>(() => {
-      const prevMonth = subMonths(new Date(), 1);
-      return getMonth(prevMonth);
-  });
+  const [selectedMonth, setSelectedMonth] = useState<number>(() => getMonth(subMonths(new Date(), 1)));
 
-
-  // Load billing config on mount
+  // Load global settings on mount
   useEffect(() => {
-    async function loadConfig() {
-      setIsFetchingConfig(true);
+    async function loadSettings() {
+      setIsFetchingSettings(true);
       try {
-        const config = await fetchBillingConfig();
-        setBillingConfig(config);
+        const settings = await fetchGlobalBillingSettings();
+        setGlobalSettings(settings);
       } catch (error) {
-        console.error("Failed to load billing config:", error);
-        toast({ title: "Error Loading Configuration", variant: "destructive" });
+        console.error("Failed to load global settings:", error);
+        toast({ title: "Error Loading Settings", variant: "destructive" });
       } finally {
-        setIsFetchingConfig(false);
+        setIsFetchingSettings(false);
       }
     }
-    loadConfig();
+    loadSettings();
   }, []);
 
   // Derived data for selectors
@@ -615,7 +687,6 @@ export default function StaffGenerateBillPage() {
 
   const unitsInBuilding = useMemo(() => {
     if (!selectedBuildingId) return [];
-    // Filter units and check if they have at least one resident associated
     return mockUnits.filter(u => u.buildingId === selectedBuildingId);
   }, [selectedBuildingId]);
 
@@ -633,7 +704,6 @@ export default function StaffGenerateBillPage() {
        setGenerationError(null);
    }, [selectedBuildingId]);
 
-   // Reset bill preview when unit, month, or year changes
    useEffect(() => {
        setGeneratedBill(null);
        setGenerationError(null);
@@ -641,37 +711,61 @@ export default function StaffGenerateBillPage() {
 
 
   const handleGenerateBillPreview = async () => {
-    // Validate selections including month and year
-    if (!billingConfig || !selectedUnitId || selectedMonth === undefined || !selectedYear) {
+    if (!globalSettings || !selectedUnitId || selectedMonth === undefined || !selectedYear) {
       toast({ title: "Selection Required", description: "Please select a complex, building, unit, month, and year.", variant: "destructive" });
       return;
     }
 
-    // Check if unit is vacant
+    const unit = mockUnits.find(u => u.id === selectedUnitId);
+    if (!unit) {
+      setGenerationError("Selected unit not found.");
+      toast({ title: "Error", description: "Selected unit data could not be loaded.", variant: "destructive" });
+      return;
+    }
+    const building = mockBuildings.find(b => b.id === unit.buildingId);
+
     const residents = mockUnitResidents.filter(ur => ur.unitId === selectedUnitId);
     if (residents.length === 0) {
-       toast({ title: "Cannot Generate Bill", description: "Selected unit is vacant.", variant: "default" });
        setGenerationError("Selected unit is vacant. Cannot generate bill.");
+       toast({ title: "Cannot Generate Bill", description: "Selected unit is vacant.", variant: "default" });
        setGeneratedBill(null);
        return;
      }
-
 
     setIsLoading(true);
     setGeneratedBill(null);
     setGenerationError(null);
     try {
-       // Pass selected year and month to the calculation function
-      const result = await calculateBillForUnit(selectedUnitId, billingConfig, selectedYear, selectedMonth);
+       // Fetch applicable BillItemConfigs for the context
+       const billingDateForConfig = new Date(selectedYear, selectedMonth, 15); // Use a date within the billing month
+       const applicableConfigs = await fetchApplicableBillItemConfigs(
+           building?.housingComplexId || null,
+           building?.type || null,
+           billingDateForConfig
+       );
+
+       if (applicableConfigs.length === 0) {
+           throw new Error("No applicable billing configurations found for the selected criteria and period.");
+       }
+
+       // Calculate the bill using fetched configs
+       const result = await calculateBillForUnit(
+           selectedUnitId,
+           globalSettings,
+           applicableConfigs,
+           selectedYear,
+           selectedMonth
+        );
+
       if ('error' in result) {
          setGenerationError(result.error);
-          toast({ title: "Bill Generation Error", description: result.error, variant: "destructive", duration: 7000 });
+         toast({ title: "Bill Generation Error", description: result.error, variant: "destructive", duration: 7000 });
       } else {
           setGeneratedBill(result);
-          toast({ title: "Bill Preview Generated", description: `Preview for Unit ${mockUnits.find(u => u.id === selectedUnitId)?.number} for ${months[selectedMonth].label} ${selectedYear} is ready.` });
+          toast({ title: "Bill Preview Generated", description: `Preview for Unit ${unit.number} for ${months[selectedMonth].label} ${selectedYear} is ready.` });
       }
     } catch (error) {
-      const errorMsg = "An unexpected error occurred during bill calculation.";
+      const errorMsg = error instanceof Error ? error.message : "An unexpected error occurred during bill calculation.";
       console.error("Bill calculation failed:", error);
       setGenerationError(errorMsg);
       toast({ title: "Calculation Failed", description: errorMsg, variant: "destructive" });
@@ -688,34 +782,21 @@ export default function StaffGenerateBillPage() {
 
     const handlePrintBill = () => {
         if (!generatedBill) return;
-
-        // Add print styles link dynamically
         let printStylesLink = document.getElementById('print-styles') as HTMLLinkElement;
         if (!printStylesLink) {
             printStylesLink = document.createElement('link');
             printStylesLink.id = 'print-styles';
             printStylesLink.rel = 'stylesheet';
-            printStylesLink.href = '/print-styles.css'; // Ensure this path is correct
+            printStylesLink.href = '/print-styles.css';
             printStylesLink.media = 'print';
             document.head.appendChild(printStylesLink);
         }
-
-        // Get the preview content
         const previewElement = document.getElementById('bill-preview-content');
         if (!previewElement) {
             toast({ title: "Print Error", description: "Could not find bill content to print.", variant: "destructive"});
             return;
         }
-
-        // Use window.print() which should respect @media print styles
         window.print();
-
-        // Optional: Remove the dynamically added stylesheet after printing (might cause FOUC if removed too early)
-        // setTimeout(() => {
-        //     if (printStylesLink && printStylesLink.parentNode) {
-        //         printStylesLink.parentNode.removeChild(printStylesLink);
-        //     }
-        // }, 1000);
     };
 
 
@@ -732,7 +813,7 @@ export default function StaffGenerateBillPage() {
          </Button>
       </div>
       <p className="text-muted-foreground no-print">
-        Select a unit and billing period (month/year) to calculate and preview its maintenance bill.
+        Select a unit and billing period (month/year) to calculate and preview its maintenance bill based on current configurations.
       </p>
 
       <Card className="no-print">
@@ -741,34 +822,27 @@ export default function StaffGenerateBillPage() {
           <CardDescription>Choose the complex, building, unit, and billing period.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          {isFetchingConfig ? (
+          {isFetchingSettings ? (
               <div className="flex items-center gap-2 text-muted-foreground">
-                <Loader2 className="h-4 w-4 animate-spin" /> Loading Configuration...
+                <Loader2 className="h-4 w-4 animate-spin" /> Loading Global Settings...
               </div>
-          ) : !billingConfig ? (
+          ) : !globalSettings ? (
               <div className="flex items-center gap-2 text-destructive">
-                  <AlertCircle className="h-4 w-4"/> Billing configuration not loaded.
-                   <Button variant="link" size="sm" asChild className="p-0 h-auto">
-                        <Link href="/admin/billing">
-                           <Settings className="mr-1 h-3 w-3"/> Go to Config
-                        </Link>
-                    </Button>
+                  <AlertCircle className="h-4 w-4"/> Global billing settings not loaded. Cannot proceed.
               </div>
           ) : (
                <p className="text-sm text-muted-foreground">
-                  Config Loaded (GST: {billingConfig.gstRate}%)
+                  Global Settings Loaded (GST: {globalSettings.gstRate}%, Late Fee: {globalSettings.lateFeePercentage}%)
               </p>
           )}
 
-          {/* Updated Selection Area */}
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-end"> {/* Added column for Year */}
-            {/* Complex Selector */}
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
              <div className="space-y-1">
                  <Label htmlFor="complex-select">Complex</Label>
                  <Select
                      value={selectedComplexId}
                      onValueChange={setSelectedComplexId}
-                     disabled={isFetchingConfig || !billingConfig}
+                     disabled={isFetchingSettings || !globalSettings}
                  >
                      <SelectTrigger id="complex-select">
                          <SelectValue placeholder="Select Complex..." />
@@ -783,13 +857,12 @@ export default function StaffGenerateBillPage() {
                  </Select>
              </div>
 
-             {/* Building Selector */}
              <div className="space-y-1">
                  <Label htmlFor="building-select">Building</Label>
                  <Select
                     value={selectedBuildingId}
                     onValueChange={setSelectedBuildingId}
-                    disabled={!selectedComplexId}
+                    disabled={!selectedComplexId || !globalSettings}
                  >
                      <SelectTrigger id="building-select">
                          <SelectValue placeholder="Select Building..." />
@@ -804,13 +877,12 @@ export default function StaffGenerateBillPage() {
                  </Select>
              </div>
 
-             {/* Unit Selector */}
               <div className="space-y-1">
                  <Label htmlFor="unit-select">Unit / Wing</Label>
                  <Select
                     value={selectedUnitId}
                     onValueChange={setSelectedUnitId}
-                    disabled={!selectedBuildingId}
+                    disabled={!selectedBuildingId || !globalSettings}
                  >
                      <SelectTrigger id="unit-select">
                          <SelectValue placeholder="Select Unit/Wing..." />
@@ -829,13 +901,12 @@ export default function StaffGenerateBillPage() {
                  </Select>
              </div>
 
-             {/* Month Selector */}
              <div className="space-y-1">
                 <Label htmlFor="month-select">Billing Month</Label>
                 <Select
                     value={selectedMonth.toString()}
                     onValueChange={(value) => setSelectedMonth(parseInt(value))}
-                    disabled={isFetchingConfig || !billingConfig}
+                    disabled={isFetchingSettings || !globalSettings}
                 >
                     <SelectTrigger id="month-select">
                         <SelectValue placeholder="Select Month..." />
@@ -850,13 +921,12 @@ export default function StaffGenerateBillPage() {
                 </Select>
              </div>
 
-             {/* Year Selector */}
              <div className="space-y-1">
                 <Label htmlFor="year-select">Billing Year</Label>
                 <Select
                     value={selectedYear.toString()}
                     onValueChange={(value) => setSelectedYear(parseInt(value))}
-                    disabled={isFetchingConfig || !billingConfig}
+                    disabled={isFetchingSettings || !globalSettings}
                 >
                     <SelectTrigger id="year-select">
                         <SelectValue placeholder="Select Year..." />
@@ -874,8 +944,7 @@ export default function StaffGenerateBillPage() {
 
         </CardContent>
          <CardFooter>
-            {/* Updated disabled condition */}
-            <Button onClick={handleGenerateBillPreview} disabled={isLoading || !selectedUnitId || !billingConfig || selectedMonth === undefined || !selectedYear}>
+            <Button onClick={handleGenerateBillPreview} disabled={isLoading || !selectedUnitId || !globalSettings || isFetchingSettings}>
               {isLoading ? (
                 <div className="flex items-center gap-2">
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -889,20 +958,20 @@ export default function StaffGenerateBillPage() {
       </Card>
 
       {/* Bill Preview Section */}
-       {generationError && !generatedBill && ( // Show error only if there's no bill generated
+       {generationError && !generatedBill && (
             <Card className="border-destructive bg-destructive/10 no-print">
                 <CardHeader>
-                     <CardTitle className="text-destructive flex items-center gap-2"><AlertCircle/> Error</CardTitle>
+                     <CardTitle className="text-destructive flex items-center gap-2"><AlertCircle/> Error Generating Bill</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <p className="text-destructive">{generationError}</p>
                 </CardContent>
             </Card>
         )}
-      {generatedBill && ( // Show bill preview if generated, even if there were warnings
+      {generatedBill && (
         <Card>
           <CardHeader className="flex flex-row justify-between items-center no-print">
-            <CardTitle>Bill Preview for Unit {generatedBill.unitDetails?.number} ({generatedBill.billMonth})</CardTitle>
+            <CardTitle>Bill Preview for Unit {generatedBill.unitDetails?.number} ({format(new Date(generatedBill.billYear, generatedBill.billMonth - 1), 'MMM yyyy')})</CardTitle>
              <div className="flex gap-2">
                 <Button variant="outline" onClick={handlePrintBill}>
                     <Printer className="mr-2 h-4 w-4" /> Print Bill
@@ -910,11 +979,11 @@ export default function StaffGenerateBillPage() {
                 <Button onClick={handleExportPdf} disabled>
                     <Download className="mr-2 h-4 w-4" /> Export as PDF
                 </Button>
+                {/* Add Save/Send Bill button here if needed */}
              </div>
           </CardHeader>
-          {/* This div will be targeted for printing */}
-          <CardContent id="bill-preview-content">
-              <BillPreview bill={generatedBill} />
+          <CardContent>
+              <BillPreview bill={generatedBill} globalSettings={globalSettings} />
           </CardContent>
         </Card>
       )}

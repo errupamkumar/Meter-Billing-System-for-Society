@@ -10,7 +10,8 @@ import type { Unit, Building, HousingComplex, RealEstateCompany, MeterReading, U
 export interface BillDetailsLineItem {
   description: string;
   rate: number | null; // Rate per unit (e.g., per sq.ft.) - null if not applicable
-  unit: string; // e.g., sq.ft.
+  unit: string; // e.g., sq.ft., kWh, fixed
+  quantity?: number; // e.g., area, usage, 1
   taxableAmount: number;
   nonTaxableAmount: number;
   total: number;
@@ -32,7 +33,7 @@ export interface AccountSummaryItem {
 export interface Bill {
   id: string; // Unique bill identifier
   unitId: string; // ID of the Unit being billed
-  userId?: string; // ID of the resident User (if known/assigned)
+  // userId removed - Bill is associated with the Unit, residents linked via UnitResident
 
   // Header Information
   billNumber: string; // e.g., ARG/24-25/1634
@@ -69,7 +70,7 @@ export interface Bill {
   accountSummary: AccountSummaryItem[];
 
   // Status and Payment
-  status: 'Paid' | 'Due' | 'Overdue' | 'Draft'; // Status of the bill
+  status: 'Paid' | 'Due' | 'Overdue' | 'Draft' | 'Cancelled'; // Added Cancelled status
   paymentDate?: string; // ISO date string if paid
 
   // Fields for Calculation Traceability (Optional but helpful)
@@ -84,9 +85,11 @@ export interface Bill {
   readingEndDateUsed?: string; // Actual date of the end reading used
 
   // Denormalized data for easy display in the preview
-  unitDetails?: Unit; // Unit now includes areaSqFt implicitly via the updated Unit type definition
+  unitDetails?: Unit;
   buildingDetails?: Building;
   complexDetails?: HousingComplex & { state?: string, stateCode?: string };
-  companyDetails?: RealEstateCompany & { logoUrl?: string, regnNo?: string, pan?: string, gstin?: string, sac?: string }; // Added more fields
-  userDetails?: { id: string; name: string; }; // Simplified user details for display
+  companyDetails?: RealEstateCompany & { logoUrl?: string, regnNo?: string, pan?: string, gstin?: string, sac?: string };
+  // userDetails: Represents the resident(s) associated with the unit.
+  // Might show primary contact or list multiple names depending on implementation.
+  userDetails?: { id: string; name: string; } | { id: string; name: string; }[];
 }

@@ -38,7 +38,7 @@ export interface Building {
   /**
    * Type of building structure, e.g., 'Flats', 'Bungalow', 'Duplex', 'Villa'.
    */
-  type?: string; // Changed from specific enum to string for flexibility
+  type?: string;
 }
 
 /**
@@ -51,24 +51,34 @@ export interface Unit {
    */
   number: string;
   buildingId: string; // Belongs to a Building
-  ownerUserId?: string; // ID of the User who owns/resides here (resident)
   /**
    * Area of the unit in square feet, used for maintenance and other area-based charges.
    * Example: 1340.00
    */
   areaSqFt?: number;
+  // ownerUserId removed - A unit can have multiple residents now via UnitResident table.
 }
 
 /**
- * Represents a Common Area within a Building or Housing Complex.
- * (Potentially useful for allocating common area charges later)
+ * Represents a User Account in the system (resident, staff, admin).
  */
-// export interface CommonArea {
-//   id: string;
-//   name: string; // e.g., "Staircase", "Lift", "Park Lighting", "Street Lights"
-//   locationType: 'building' | 'complex';
-//   locationId: string; // ID of the Building or HousingComplex it belongs to
-// }
+export interface User {
+  id: string;
+  name: string;
+  email: string; // Typically used for login
+  role: 'admin' | 'staff' | 'resident';
+  status: 'active' | 'inactive';
+  // Password hash should NOT be included in frontend types
+}
+
+/**
+ * Represents the association between a User and a Unit.
+ */
+export interface UnitResident {
+    unitId: string;
+    userId: string;
+    relationshipType?: 'owner' | 'tenant' | 'family_member' | 'resident'; // Optional clarification
+}
 
 
 /**
@@ -105,7 +115,7 @@ export interface Meter {
   /**
    * ID of the staff user who entered the reading.
    */
-  enteredBy: string;
+  enteredByUserId: string; // Changed from enteredBy to link to User table
   notes?: string;
   /**
    * Indicates a potential issue with the reading that requires review
@@ -113,18 +123,3 @@ export interface Meter {
    */
   flagged?: boolean;
 }
-
-/**
- * Represents a User Account in the system, focusing on login and role.
- * Re-declared here from auth.ts for simplicity in meter.ts context if needed,
- * but ideally imported from a central auth types file.
- */
- export interface User {
-  id: string;
-  name: string;
-  email?: string; // Email might not be needed everywhere
-  role?: 'admin' | 'staff' | 'user'; // Add role if needed in this context
-  status?: 'active' | 'inactive'; // Add status if needed
-}
-
-```

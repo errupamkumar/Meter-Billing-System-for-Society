@@ -19,7 +19,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, PlusCircle, Trash2, Edit, UserPlus, Filter, KeyRound } from "lucide-react"; // Added KeyRound
+import { MoreHorizontal, PlusCircle, Trash2, Edit, UserPlus, Filter, KeyRound } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
    AlertDialog,
@@ -33,37 +33,29 @@ import {
    AlertDialogTrigger,
  } from "@/components/ui/alert-dialog";
 import { toast } from '@/hooks/use-toast';
-import type { User as UserAccount } from '@/types/auth'; // Assuming a dedicated type for auth/user accounts
+import type { User } from '@/types/meter'; // Use the User type from meter types
 
-// Keep using existing mock users for consistency, assuming UserAccount structure is similar
 // Mock data structure for user accounts (replace with API call and state management)
-interface User { // Using existing User interface for now
-  id: string;
-  name: string;
-  email: string;
-  role: 'admin' | 'staff' | 'user';
-  // apartment?: string; // Removed direct apartment link - this is now managed in Units page
-  status: 'active' | 'inactive';
-}
-
 const mockUsers: User[] = [
-  { id: 'user1', name: 'Alice Admin', email: 'alice@example.com', role: 'admin', status: 'active' },
-  { id: 'user2', name: 'Bob Staff', email: 'bob@example.com', role: 'staff', status: 'active' },
-  { id: 'user3', name: 'Charlie User', email: 'charlie@example.com', role: 'user', status: 'active' }, // No apartment listed here directly
-  { id: 'user4', name: 'David Resident', email: 'david@example.com', role: 'user', status: 'inactive' },
-  { id: 'user5', name: 'Eve Staff', email: 'eve@example.com', role: 'staff', status: 'active' },
-  { id: 'userFiona', name: 'Fiona Tenant', email: 'fiona@example.com', role: 'user', status: 'active' }, // Added Fiona
+  { id: 'userAdmin1', name: 'Alice Admin', email: 'alice@example.com', role: 'admin', status: 'active' },
+  { id: 'userStaff1', name: 'Bob Staff', email: 'bob@example.com', role: 'staff', status: 'active' },
+  { id: 'userStaff2', name: 'Eve Staff', email: 'eve@example.com', role: 'staff', status: 'active' },
+  { id: 'userResident1', name: 'Shiree Zafar', email: 'shiree@example.com', role: 'resident', status: 'active' },
+  { id: 'userResident2', name: 'David Resident', email: 'david@example.com', role: 'resident', status: 'inactive' },
+  { id: 'userResident3', name: 'Fiona Tenant', email: 'fiona@example.com', role: 'resident', status: 'active' },
+  { id: 'userResident4', name: 'Gaurav Gupta', email: 'gaurav@example.com', role: 'resident', status: 'active' },
 ];
 
 
 export default function AdminUsersPage() {
   const [users, setUsers] = useState<User[]>(mockUsers); // Replace with actual state management
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterRole, setFilterRole] = useState<'all' | 'admin' | 'staff' | 'user'>('all');
+  const [filterRole, setFilterRole] = useState<'all' | 'admin' | 'staff' | 'resident'>('all');
 
   // Mock delete function (replace with API call)
   const handleDeleteUser = async (userId: string) => {
     console.log(`Deleting user account ${userId}`);
+     // TODO: API call to delete user. Also consider implications on UnitResident table (CASCADE DELETE?)
      await new Promise(resolve => setTimeout(resolve, 500)); // Simulate API delay
      setUsers(prevUsers => prevUsers.filter(user => user.id !== userId));
      toast({ title: "User Account Deleted", description: "The user account has been removed successfully." });
@@ -81,7 +73,7 @@ export default function AdminUsersPage() {
      switch (role) {
        case 'admin': return 'default';
        case 'staff': return 'secondary';
-       case 'user': return 'outline';
+       case 'resident': return 'outline';
        default: return 'outline';
      }
    };
@@ -97,7 +89,7 @@ export default function AdminUsersPage() {
            {/* Add User Modal/Form would be triggered here */}
          </div>
       </div>
-       <p className="text-muted-foreground">Manage login credentials, roles, and account status. Unit assignments are managed on the 'Units' page.</p>
+       <p className="text-muted-foreground">Manage login credentials, roles, and account status. Unit assignments are managed separately (e.g., on the 'Units' page or a dedicated resident management page).</p>
 
       <div className="flex flex-col md:flex-row items-center gap-4">
          <Input
@@ -119,7 +111,7 @@ export default function AdminUsersPage() {
               <DropdownMenuItem onSelect={() => setFilterRole('all')}>All Roles</DropdownMenuItem>
               <DropdownMenuItem onSelect={() => setFilterRole('admin')}>Admin</DropdownMenuItem>
               <DropdownMenuItem onSelect={() => setFilterRole('staff')}>Staff</DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => setFilterRole('user')}>User (Resident)</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setFilterRole('resident')}>Resident</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
       </div>
@@ -131,7 +123,6 @@ export default function AdminUsersPage() {
               <TableHead>Name</TableHead>
               <TableHead>Email</TableHead>
               <TableHead>Role</TableHead>
-              {/* <TableHead>Apartment</TableHead> // Removed column */}
               <TableHead>Status</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
@@ -147,7 +138,6 @@ export default function AdminUsersPage() {
                       {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
                     </Badge>
                   </TableCell>
-                  {/* <TableCell>{user.apartment || 'N/A'}</TableCell> // Removed cell */}
                   <TableCell>
                     <Badge variant={user.status === 'active' ? 'secondary' : 'destructive'}>
                         {user.status.charAt(0).toUpperCase() + user.status.slice(1)}
@@ -189,7 +179,7 @@ export default function AdminUsersPage() {
                           <AlertDialogDescription>
                             This action cannot be undone. This will permanently delete the user account
                              for <span className="font-semibold">{user.name} ({user.email})</span> and remove their login access.
-                             Their association with any units must be managed separately.
+                             This may also remove their association with any units (check database constraints).
                           </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
@@ -220,13 +210,3 @@ export default function AdminUsersPage() {
     </div>
   );
 }
-
-// Define UserAccount if needed, or use a generic type
-// export interface UserAccount {
-//   id: string;
-//   name: string;
-//   email: string;
-//   role: 'admin' | 'staff' | 'user';
-//   status: 'active' | 'inactive';
-//   // maybe lastLogin, etc.
-// }

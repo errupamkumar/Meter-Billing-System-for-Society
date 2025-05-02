@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
 import { useRouter } from 'next/navigation';
-import { Gauge, User, Settings, LogIn, Loader2 } from 'lucide-react';
+import { Gauge, LogIn, Loader2, KeyRound, Mail } from 'lucide-react'; // Added KeyRound, Mail
 
 import { Button } from '@/components/ui/button';
 import {
@@ -25,19 +25,16 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { Checkbox } from '@/components/ui/checkbox'; // Added Checkbox
+import { Label } from '@/components/ui/label'; // Added Label
+import Link from 'next/link'; // Added Link
 import { useToast } from '@/hooks/use-toast';
 import { api } from '@/lib/api';
 
 const loginSchema = z.object({
   email: z.string().email({ message: 'Invalid email address.' }),
   password: z.string().min(1, { message: 'Password is required.' }),
+  rememberMe: z.boolean().optional().default(false), // Added rememberMe
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
@@ -46,13 +43,13 @@ export function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = React.useState(false);
-  const [selectedRole, setSelectedRole] = React.useState<string | undefined>(undefined);
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
       email: '',
       password: '',
+      rememberMe: false,
     },
   });
 
@@ -66,7 +63,7 @@ export function LoginPage() {
 
       if (response.status === 200 && response.data.token) {
         const userData = response.data;
-        const userRole = userData.role;
+        const userRole = userData.role; // Assuming backend sends role like 'admin', 'staff', 'resident'
         const token = userData.token;
 
         // --- Store the token ---
@@ -91,12 +88,13 @@ export function LoginPage() {
             break;
           default:
             console.warn("Unknown role received from backend:", userRole);
-            router.push('/');
+            router.push('/'); // Fallback redirect
         }
       } else {
+         // Handle cases where backend returns 200 but no token (e.g., validation errors not caught by 4xx)
          toast({
           title: 'Login Failed',
-          description: response.data.message || 'Invalid email or password.',
+          description: response.data.message || 'An issue occurred during login.',
           variant: 'destructive',
         });
       }
@@ -106,7 +104,7 @@ export function LoginPage() {
       if (error.response) {
         console.error("Error response data:", error.response.data);
         console.error("Error response status:", error.response.status);
-        if (error.response.status === 401) {
+        if (error.response.status === 401 || error.response.status === 403) { // Handle 401 Unauthorized and 403 Forbidden
           errorMessage = 'Invalid email or password.';
         } else if (error.response.data?.message) {
             errorMessage = error.response.data.message;
@@ -114,7 +112,7 @@ export function LoginPage() {
              errorMessage = 'Invalid email or password.'; // Handle Spring Security's default message
         }
       } else if (error.request) {
-        errorMessage = 'Could not connect to the server. Please check your network.';
+        errorMessage = 'Could not connect to the server. Please check your network connection and ensure the backend is running.';
       } else {
         errorMessage = error.message || errorMessage;
       }
@@ -129,28 +127,50 @@ export function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-background to-secondary p-4">
-      <Card className="w-full max-w-md shadow-xl">
-        <CardHeader className="text-center">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary">
-            <Gauge className="h-8 w-8" />
-          </div>
-          <CardTitle className="text-3xl font-bold">MeterMaestro</CardTitle>
-          <CardDescription>
-             Access your electric meter readings and billing information.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-background to-secondary/50 p-4">
+      <div className="flex w-full max-w-4xl overflow-hidden rounded-lg bg-card shadow-xl">
+        {/* Left Column */}
+        <div className="hidden md:flex flex-col justify-between w-1/2 bg-primary/90 text-primary-foreground p-8 lg:p-12 relative">
+           {/* Decorative background elements (optional) */}
+           <div className="absolute inset-0 opacity-10 bg-[linear-gradient(45deg,rgba(255,255,255,0.1)_25%,transparent_25%,transparent_50%,rgba(255,255,255,0.1)_50%,rgba(255,255,255,0.1)_75%,transparent_75%,transparent)] bg-[size:50px_50px]"></div>
+
+           <div className="relative z-10">
+              <div className="flex items-center gap-3 mb-4">
+                 {/* Using Gauge icon as placeholder for 'X' logo */}
+                 <Gauge className="h-10 w-10" />
+                 <span className="text-2xl font-semibold">MeterMaestro</span>
+              </div>
+              <p className="text-lg mt-4 opacity-80">
+                Efficiently manage your utility readings and billing.
+              </p>
+           </div>
+           <div className="relative z-10 mt-auto">
+               {/* "Get Started" button (can be decorative or link elsewhere) */}
+               <Button variant="secondary" className="w-full">Get Started</Button>
+               <p className="text-xs opacity-60 mt-4 text-center">© {new Date().getFullYear()} MeterMaestro</p>
+           </div>
+        </div>
+
+        {/* Right Column - Login Form */}
+        <div className="w-full md:w-1/2 p-8 lg:p-12 bg-card text-card-foreground">
+           <h1 className="text-3xl font-bold mb-2">Log in</h1>
+           <p className="text-muted-foreground mb-6">
+             Enter your details below to access your account.
+           </p>
+
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
               <FormField
                 control={form.control}
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email</FormLabel>
+                    {/* <FormLabel>Email</FormLabel> */}
                     <FormControl>
-                      <Input placeholder="admin@example.com" {...field} type="email" />
+                      <div className="relative">
+                          <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                          <Input placeholder="Email Address" {...field} type="email" className="pl-10 rounded-md" />
+                      </div>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -161,50 +181,45 @@ export function LoginPage() {
                 name="password"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Password</FormLabel>
+                    {/* <FormLabel>Password</FormLabel> */}
                     <FormControl>
-                      <Input type="password" placeholder="password" {...field} />
+                      <div className="relative">
+                         <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                         <Input type="password" placeholder="Password" {...field} className="pl-10 rounded-md" />
+                       </div>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              <FormItem>
-                 <FormLabel>Role (Informational)</FormLabel>
-                 <Select
-                   value={selectedRole}
-                   onValueChange={setSelectedRole}
-                   disabled={isLoading}
-                 >
-                   <FormControl>
-                     <SelectTrigger>
-                       <SelectValue placeholder="Select role (optional)" />
-                     </SelectTrigger>
-                   </FormControl>
-                   <SelectContent>
-                     <SelectItem value="admin">
-                       <div className="flex items-center gap-2">
-                         <Settings className="h-4 w-4 text-muted-foreground" />
-                         Admin
-                       </div>
-                     </SelectItem>
-                     <SelectItem value="staff">
-                       <div className="flex items-center gap-2">
-                         <User className="h-4 w-4 text-muted-foreground" />
-                         Staff
-                       </div>
-                     </SelectItem>
-                     <SelectItem value="resident">
-                       <div className="flex items-center gap-2">
-                         <Gauge className="h-4 w-4 text-muted-foreground" />
-                         Resident
-                       </div>
-                     </SelectItem>
-                   </SelectContent>
-                 </Select>
-               </FormItem>
 
-              <Button type="submit" className="w-full" disabled={isLoading}>
+               <div className="flex items-center justify-between">
+                 <FormField
+                    control={form.control}
+                    name="rememberMe"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-row items-start space-x-2 space-y-0">
+                        <FormControl>
+                          <Checkbox
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                            id="rememberMe"
+                          />
+                        </FormControl>
+                        <Label htmlFor="rememberMe" className="text-sm font-normal text-muted-foreground cursor-pointer">
+                          Remember me
+                        </Label>
+                      </FormItem>
+                    )}
+                  />
+                 <Link href="#" className="text-sm text-primary hover:underline">
+                   Forgot Password?
+                 </Link>
+                 {/* TODO: Implement Forgot Password link */}
+               </div>
+
+
+              <Button type="submit" className="w-full rounded-md" disabled={isLoading}>
                 {isLoading ? (
                   <div className="flex items-center justify-center gap-2">
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -212,20 +227,28 @@ export function LoginPage() {
                   </div>
                 ) : (
                    <div className="flex items-center justify-center gap-2">
-                     <LogIn />
+                     <LogIn className="h-4 w-4" />
                      <span>Login</span>
                    </div>
                 )}
               </Button>
+
+               <div className="text-center text-sm text-muted-foreground">
+                 Don't have an account?{' '}
+                 <Link href="#" className="font-semibold text-primary hover:underline">
+                   Register
+                 </Link>
+                 {/* TODO: Implement Register link */}
+               </div>
+
+               <p className="text-center text-xs text-muted-foreground pt-4">
+                 Test: admin@example.com / staff@example.com / user@example.com (pw: password)
+               </p>
+
             </form>
           </Form>
-        </CardContent>
-        <CardFooter className="text-center text-sm text-muted-foreground">
-          <p>
-             Example logins: admin@example.com, staff@example.com, user@example.com (password: password)
-          </p>
-        </CardFooter>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 }

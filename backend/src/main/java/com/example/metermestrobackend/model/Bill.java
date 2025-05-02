@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -83,7 +84,7 @@ public class Bill {
     @Column(nullable = false)
     private BillStatus status = BillStatus.DRAFT;
 
-    private LocalDateTime paymentDate;
+    private LocalDateTime paymentDate; // Date when the bill was fully paid
 
     // Electricity Calculation Context (Optional but useful)
     @Column(precision = 15, scale = 2)
@@ -103,8 +104,9 @@ public class Bill {
     @OrderBy("displayOrder ASC") // Ensure details are ordered
     private List<BillDetailsLineItem> details;
 
-    @OneToMany(mappedBy = "bill", cascade = CascadeType.ALL)
-    private List<Payment> payments; // Payments associated with this bill
+    @OneToMany(mappedBy = "bill", cascade = CascadeType.ALL) // cascade maybe too aggressive?
+    @OrderBy("paymentDate DESC") // Show recent payments first
+    private List<Payment> payments = new ArrayList<>(); // Initialize to avoid null
 
 
     public enum BillStatus {

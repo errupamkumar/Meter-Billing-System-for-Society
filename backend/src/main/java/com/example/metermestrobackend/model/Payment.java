@@ -33,7 +33,7 @@ public class Payment {
 
     private String paymentMode; // e.g., "Online", "Cheque", "Cash"
 
-    private String transactionId; // Gateway transaction ID
+    private String transactionId; // Gateway transaction ID or Cheque number
 
     private String notes;
 
@@ -43,5 +43,5 @@ public class Payment {
 
     @Column(nullable = false, updatable = false)
     @Temporal(TemporalType.TIMESTAMP)
-    private LocalDateTime createdAt = LocalDateTime.now();
+    private LocalDateTime createdAt = LocalDateTime.now(); // Record creation timestamp
 }

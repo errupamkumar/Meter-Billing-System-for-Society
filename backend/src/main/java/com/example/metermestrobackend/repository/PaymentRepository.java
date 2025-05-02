@@ -10,4 +10,5 @@ import java.util.List;
 public interface PaymentRepository extends JpaRepository<Payment, String> {
     List<Payment> findByBillIdOrderByPaymentDateDesc(String billId);
     List<Payment> findByUserIdOrderByPaymentDateDesc(String userId);
+    List<Payment> findByTransactionId(String transactionId);
 }

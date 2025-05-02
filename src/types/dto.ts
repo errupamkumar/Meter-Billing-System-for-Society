@@ -145,3 +145,30 @@ export interface BillDto {
     complexDetails?: ComplexLookupDto | null;
     companyDetails?: RealEstateCompanyLookupDto | null;
 }
+
+// --- Payment ---
+
+export interface PaymentDto {
+    id: string;
+    billId: string;
+    userId: string; // Resident who paid
+    userName?: string; // Denormalized resident name
+    amountPaid: number | string; // BigDecimal
+    paymentDate: string; // ISO DateTime string
+    paymentMode?: string | null;
+    transactionId?: string | null;
+    notes?: string | null;
+    receivedByUserId?: string | null; // Staff who recorded
+    receivedByUserName?: string | null; // Denormalized staff name
+    createdAt?: string | null; // ISO DateTime string
+}
+
+export interface RecordPaymentRequestDto {
+    billId: string;
+    // userId?: string; // Optional: Usually derived from bill
+    amountPaid: number; // Send as number
+    paymentDate: string; // Send as ISO string (e.g., yyyy-MM-dd'T'HH:mm:ss)
+    paymentMode: string;
+    transactionId?: string | null;
+    notes?: string | null;
+}

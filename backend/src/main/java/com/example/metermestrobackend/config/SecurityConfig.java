@@ -3,11 +3,13 @@ package com.example.metermestrobackend.config;
 import com.example.metermestrobackend.security.JwtRequestFilter;
 import com.example.metermestrobackend.service.UserDetailsServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.actuate.autoconfigure.security.servlet.EndpointRequest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -27,6 +29,7 @@ import static org.springframework.security.config.Customizer.withDefaults;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity(prePostEnabled = true) // Enable method-level security like @PreAuthorize
 public class SecurityConfig {
 
     private static final Logger log = LoggerFactory.getLogger(SecurityConfig.class);
@@ -36,8 +39,6 @@ public class SecurityConfig {
 
     @Autowired
     private JwtRequestFilter jwtRequestFilter;
-
-    // No need for PasswordEncoder bean here if it's in its own config class
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -50,8 +51,18 @@ public class SecurityConfig {
                 // Permit OPTIONS requests globally for CORS preflight
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll() // Allow login requests
-                .requestMatchers("/api/**").authenticated() // Secure all other API endpoints under /api/
-                .anyRequest().permitAll() // Allow other requests (like frontend static files) - adjust if needed
+
+                // Actuator Endpoints Security:
+                // Require ADMIN role for all actuator endpoints except health and info
+                .requestMatchers(EndpointRequest.to("health", "info")).permitAll() // Allow public access to health and info
+                .requestMatchers(EndpointRequest.toAnyEndpoint()).hasRole("ADMIN") // Secure other actuator endpoints
+
+                // API Security: Secure all other API endpoints under /api/
+                // Specific role checks can be done using @PreAuthorize in controllers/services
+                .requestMatchers("/api/**").authenticated()
+
+                // Allow other requests (like frontend static files if served by backend - adjust if needed)
+                .anyRequest().permitAll()
             )
             // Add the JWT filter before the standard UsernamePasswordAuthenticationFilter
             .addFilterBefore(jwtRequestFilter, UsernamePasswordAuthenticationFilter.class);
@@ -70,12 +81,14 @@ public class SecurityConfig {
     CorsConfigurationSource corsConfigurationSource() {
         log.info("Creating CORS Configuration Source Bean...");
         CorsConfiguration configuration = new CorsConfiguration();
-        // Define allowed origins
+        // Define allowed origins - USE ENVIRONMENT VARIABLES IN PRODUCTION
         List<String> allowedOrigins = Arrays.asList(
-            "http://localhost:9002",       // Next.js default dev port
-            "https://*.cloudworkstations.dev" // Cloud Workstations domain pattern
+            "http://localhost:9002", // Next.js default dev port
+            "http://localhost:6000", // IDX port
+            "https://*.cloudworkstations.dev", // Cloud Workstations domain pattern
+            "https://*.googleusercontent.com" // Needed for IDX preview?
             // Add your production frontend URL here when deploying
-            // "https://your-production-domain.com"
+            // System.getenv("FRONTEND_URL")
         );
         log.info("CORS Allowed Origins: {}", allowedOrigins);
         configuration.setAllowedOrigins(allowedOrigins);
@@ -94,9 +107,8 @@ public class SecurityConfig {
         configuration.setAllowCredentials(true);
         log.info("CORS Allow Credentials: {}", configuration.getAllowCredentials());
 
-        // You might want to set maxAge for preflight requests caching
-        // configuration.setMaxAge(3600L); // e.g., 1 hour
-        // log.info("CORS Max Age: {}", configuration.getMaxAge());
+        configuration.setMaxAge(3600L); // Cache preflight requests for 1 hour
+        log.info("CORS Max Age: {}", configuration.getMaxAge());
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration); // Apply CORS to all paths

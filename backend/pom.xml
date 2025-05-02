@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>3.2.0</version> <!-- Or your desired Spring Boot version -->
+		<version>3.2.5</version> <!-- Updated Spring Boot version for consistency -->
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.example</groupId>
@@ -15,8 +15,9 @@
 	<description>Backend for MeterMaestro Application</description>
 	<properties>
 		<java.version>17</java.version>
-        <jjwt.version>0.11.5</jjwt.version> <!-- Updated jjwt version -->
-        <org.mapstruct.version>1.5.5.Final</org.mapstruct.version> <!-- MapStruct version -->
+        <jjwt.version>0.11.5</jjwt.version>
+        <org.mapstruct.version>1.5.5.Final</org.mapstruct.version>
+        <lombok.version>1.18.30</lombok.version> <!-- Explicit Lombok version -->
 	</properties>
 	<dependencies>
 		<dependency>
@@ -35,6 +36,10 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security</artifactId>
         </dependency>
+         <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
 
         <!-- SQL Server JDBC Driver -->
         <dependency>
@@ -47,6 +52,7 @@
 		<dependency>
 			<groupId>org.projectlombok</groupId>
 			<artifactId>lombok</artifactId>
+            <version>${lombok.version}</version> <!-- Explicit version -->
 			<optional>true</optional>
 		</dependency>
 
@@ -82,10 +88,39 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-test</artifactId>
 			<scope>test</scope>
+             <!-- Exclude JUnit 4 (JUnit Vintage Engine) -->
+            <exclusions>
+                <exclusion>
+                    <groupId>org.junit.vintage</groupId>
+                    <artifactId>junit-vintage-engine</artifactId>
+                </exclusion>
+            </exclusions>
 		</dependency>
         <dependency>
             <groupId>org.springframework.security</groupId>
             <artifactId>spring-security-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- JUnit 5 Jupiter API and Engine (needed explicitly if exclusions are used) -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-api</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-engine</artifactId>
+            <scope>test</scope>
+        </dependency>
+         <!-- Mockito Core (often included via spring-boot-starter-test, but good to be explicit) -->
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-junit-jupiter</artifactId>
             <scope>test</scope>
         </dependency>
 	</dependencies>
@@ -120,7 +155,7 @@
                         <path>
                             <groupId>org.projectlombok</groupId>
                             <artifactId>lombok</artifactId>
-                            <version>${lombok.version}</version> <!-- Ensure lombok.version property is defined or use direct version -->
+                            <version>${lombok.version}</version>
                         </path>
                         <path>
                             <groupId>org.projectlombok</groupId>
@@ -135,6 +170,12 @@
                          </compilerArg>
                     </compilerArgs>
                 </configuration>
+            </plugin>
+            <!-- Ensure Surefire plugin uses JUnit 5 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                 <version>3.0.0-M5</version> <!-- Or a later version supporting JUnit 5 -->
             </plugin>
 		</plugins>
 	</build>

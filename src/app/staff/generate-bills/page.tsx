@@ -74,19 +74,33 @@ const fetchApplicableBillItemConfigs = async (complexId: string | null, building
 
     // Filter logic:
     const applicableConfigs = allConfigs.filter(cfg => {
-        const validFromDate = startOfDay(parseISO(cfg.validFrom));
-        const validUntilDate = cfg.validUntil ? startOfDay(parseISO(cfg.validUntil)) : null;
+        try {
+            const validFromDate = startOfDay(parseISO(cfg.validFrom));
+            const validUntilDate = cfg.validUntil ? startOfDay(parseISO(cfg.validUntil)) : null;
 
-        const isDateValid = billingDateOnly >= validFromDate && (!validUntilDate || billingDateOnly <= validUntilDate);
-        if (!isDateValid) return false;
+            if (!isValid(validFromDate)) {
+                console.warn(`Skipping config ${cfg.id} due to invalid validFrom date: ${cfg.validFrom}`);
+                return false;
+            }
+            if (cfg.validUntil && !isValid(validUntilDate)) {
+                console.warn(`Skipping config ${cfg.id} due to invalid validUntil date: ${cfg.validUntil}`);
+                return false;
+            }
 
-        const complexMatch = !cfg.housingComplexId || cfg.housingComplexId === complexId;
-        if (!complexMatch) return false;
+            const isDateValid = billingDateOnly >= validFromDate && (!validUntilDate || billingDateOnly <= validUntilDate);
+            if (!isDateValid) return false;
 
-        const typeMatch = !cfg.buildingType || cfg.buildingType === buildingType;
-        if (!typeMatch) return false;
+            const complexMatch = !cfg.housingComplexId || cfg.housingComplexId === complexId;
+            if (!complexMatch) return false;
 
-        return true;
+            const typeMatch = !cfg.buildingType || cfg.buildingType === buildingType;
+            if (!typeMatch) return false;
+
+            return true;
+        } catch (error) {
+             console.error(`Error processing config filter for ${cfg.id}:`, error);
+             return false; // Skip config if date parsing or comparison fails
+        }
     });
 
     return applicableConfigs.sort((a, b) => (a.displayOrder ?? 999) - (b.displayOrder ?? 999));
@@ -114,14 +128,15 @@ const mockUnits: Unit[] = [
 ];
 
 const mockUsers: UserType[] = [
-    { id: 'userResident1', name: 'Shiree Zafar', email: 'shiree@example.com', role: 'resident', status: 'active', passwordHash:"..." },
-    { id: 'userResident2', name: 'David Resident', email: 'david@example.com', role: 'resident', status: 'inactive', passwordHash:"..." },
-    { id: 'userStaff1', name: 'Bob Staff', email: 'staff@example.com', role: 'staff', status: 'active', passwordHash:"..." },
+    { id: 'userResident1', name: 'Shiree Zafar', email: 'shiree@example.com', role: 'resident', status: 'active' },
+    { id: 'userResident2', name: 'David Resident', email: 'david@example.com', role: 'resident', status: 'inactive' },
+    { id: 'userStaff1', name: 'Bob Staff', email: 'staff@example.com', role: 'staff', status: 'active' },
 ];
 
 const mockUnitResidents: UnitResident[] = [
     { unitId: 'unitA101', userId: 'userResident1', relationshipType: 'owner' },
     { unitId: 'unit102', userId: 'userResident2', relationshipType: 'owner' },
+    // unit103 is vacant
 ];
 
 const getPrimaryResidentForUnit = (unitId: string): UserType | undefined => {
@@ -185,31 +200,43 @@ const calculateBillForUnit = async (
     year: number,
     month: number // 0-indexed month
 ): Promise<Bill | { error: string }> => {
-  console.log(`Calculating bill for Unit ID: ${unitId}, Period: ${month + 1}/${year}`);
+  console.log(`[calculateBillForUnit] Start: Unit ID=${unitId}, Period=${month + 1}/${year}`);
   await new Promise(resolve => setTimeout(resolve, 200)); // Simulate calculation delay
 
   const unit = mockUnits.find(u => u.id === unitId);
-  if (!unit) return { error: `Unit ${unitId} not found.` };
+  if (!unit) {
+      console.error(`[calculateBillForUnit] Error: Unit ${unitId} not found.`);
+      return { error: `Unit ${unitId} not found.` };
+  }
+  console.log(`[calculateBillForUnit] Found Unit:`, unit);
+
   if (!unit.areaSqFt || unit.areaSqFt <= 0) {
-      console.warn(`Area (sq.ft.) is invalid or not defined for Unit ${unit.number}. Area-based charges may be incorrect.`);
-      // Allow calculation but area-based items will be 0
+      console.warn(`[calculateBillForUnit] Warning: Area (sq.ft.) is invalid or not defined for Unit ${unit.number}. Area: ${unit.areaSqFt}. Area-based charges may be incorrect.`);
   }
   const unitArea = unit.areaSqFt ?? 0; // Use 0 if undefined/invalid
+  console.log(`[calculateBillForUnit] Unit Area: ${unitArea}`);
 
   const building = mockBuildings.find(b => b.id === unit.buildingId);
   const complex = building ? mockComplexes.find(c => c.id === building.housingComplexId) : undefined;
   const company = complex ? mockCompanies.find(co => co.id === complex.realEstateCompanyId) : undefined;
   const primaryResident = getPrimaryResidentForUnit(unitId);
+  console.log(`[calculateBillForUnit] Found Building:`, building);
+  console.log(`[calculateBillForUnit] Found Complex:`, complex);
+  console.log(`[calculateBillForUnit] Found Company:`, company);
+  console.log(`[calculateBillForUnit] Found Primary Resident:`, primaryResident);
 
   // Define the billing period based on selected month and year
   const billingPeriodStart = startOfMonth(new Date(year, month));
   const billingPeriodEnd = endOfMonth(new Date(year, month));
   const previousPeriodEnd = endOfMonth(subMonths(billingPeriodStart, 1)); // End of the previous month
+  console.log(`[calculateBillForUnit] Billing Period: ${format(billingPeriodStart, 'yyyy-MM-dd')} to ${format(billingPeriodEnd, 'yyyy-MM-dd')}`);
+  console.log(`[calculateBillForUnit] Previous Period End: ${format(previousPeriodEnd, 'yyyy-MM-dd')}`);
 
   // Bill Generation Date (e.g., 1st of the next month)
   const billGenerationDate = new Date(year, month + 1, 1);
   const billMonthString = format(billingPeriodStart, 'MMM yyyy'); // e.g., Aug 2024
   const billNumber = `ARG/${format(billingPeriodStart, 'yy')}-${format(subMonths(billingPeriodStart, -1), 'yy')}/${Math.floor(1000 + Math.random() * 9000)}`;
+  console.log(`[calculateBillForUnit] Bill Date: ${format(billGenerationDate, 'yyyy-MM-dd')}, Bill Number: ${billNumber}`);
 
   // --- Electricity Usage Calculation (if applicable) ---
   let usageKwh = 0;
@@ -221,101 +248,134 @@ const calculateBillForUnit = async (
 
   const meter = mockMeters.find(m => m.type === 'unit' && m.ownerId === unitId);
   electricityConfig = applicableConfigs.find(cfg => cfg.calculationBasis === 'usage' && cfg.rateUnit === 'kWh');
+  console.log(`[calculateBillForUnit] Found Unit Meter:`, meter);
+  console.log(`[calculateBillForUnit] Found Electricity Config:`, electricityConfig);
 
   if (meter) {
-      const endReading = mockReadings
-        .filter(r => r.meterId === meter.id && isValid(parseISO(r.readingDate)) && parseISO(r.readingDate) <= billingPeriodEnd)
-        .sort((a, b) => Math.abs(parseISO(b.readingDate).getTime() - billingPeriodEnd.getTime()) - Math.abs(parseISO(a.readingDate).getTime() - billingPeriodEnd.getTime()))[0];
+      // Find the reading closest to the END of the billing period
+      const endReadingCandidates = mockReadings
+          .filter(r => r.meterId === meter.id && isValid(parseISO(r.readingDate)) && parseISO(r.readingDate) <= billingPeriodEnd)
+          .sort((a, b) => parseISO(b.readingDate).getTime() - parseISO(a.readingDate).getTime()); // Most recent first
+      const endReading = endReadingCandidates[0]; // Closest reading *within* the period or before
+      console.log(`[calculateBillForUnit] End Reading Candidates for ${format(billingPeriodEnd, 'yyyy-MM-dd')}:`, endReadingCandidates);
+      console.log(`[calculateBillForUnit] Selected End Reading:`, endReading);
 
-      const startReading = mockReadings
-        .filter(r => r.meterId === meter.id && isValid(parseISO(r.readingDate)) && parseISO(r.readingDate) <= previousPeriodEnd)
-        .sort((a, b) => Math.abs(parseISO(b.readingDate).getTime() - previousPeriodEnd.getTime()) - Math.abs(parseISO(a.readingDate).getTime() - previousPeriodEnd.getTime()))[0];
+
+      // Find the reading closest to the END of the PREVIOUS billing period
+      const startReadingCandidates = mockReadings
+          .filter(r => r.meterId === meter.id && isValid(parseISO(r.readingDate)) && parseISO(r.readingDate) <= previousPeriodEnd)
+          .sort((a, b) => parseISO(b.readingDate).getTime() - parseISO(a.readingDate).getTime()); // Most recent first
+      const startReading = startReadingCandidates[0]; // Closest reading *within* the previous period or before
+      console.log(`[calculateBillForUnit] Start Reading Candidates for ${format(previousPeriodEnd, 'yyyy-MM-dd')}:`, startReadingCandidates);
+      console.log(`[calculateBillForUnit] Selected Start Reading:`, startReading);
 
       if (startReading && endReading && isValid(parseISO(endReading.readingDate)) && isValid(parseISO(startReading.readingDate))) {
-        if (endReading.readingValue >= startReading.readingValue) {
-            usageKwh = endReading.readingValue - startReading.readingValue;
-            readingStart = startReading.readingDate;
-            readingEnd = endReading.readingDate;
-            startReadingId = startReading.id;
-            endReadingId = endReading.id;
-            startReadingValue = startReading.readingValue;
-            endReadingValue = endReading.readingValue;
+          if (endReading.readingValue >= startReading.readingValue) {
+              usageKwh = endReading.readingValue - startReading.readingValue;
+              readingStart = startReading.readingDate;
+              readingEnd = endReading.readingDate;
+              startReadingId = startReading.id;
+              endReadingId = endReading.id;
+              startReadingValue = startReading.readingValue;
+              endReadingValue = endReading.readingValue;
+              console.log(`[calculateBillForUnit] Usage Calculated: ${usageKwh} kWh (End: ${endReadingValue} on ${readingEnd}, Start: ${startReadingValue} on ${readingStart})`);
 
-            if (electricityConfig) {
-                electricityCharge = usageKwh * electricityConfig.rate;
-            } else {
-                 console.warn(`No applicable 'kWh' rate config found for period ${billMonthString}. Electricity charge not calculated.`);
-            }
-        } else {
-            console.warn(`Warning for meter ${meter.id}: Reading for ${billMonthString} (${endReading.readingValue}) is less than previous (${startReading.readingValue}). Usage set to 0.`);
-            // Store reading details even if usage is 0
-            readingStart = startReading.readingDate; readingEnd = endReading.readingDate;
-            startReadingId = startReading.id; endReadingId = endReading.id;
-            startReadingValue = startReading.readingValue; endReadingValue = endReading.readingValue;
-        }
+              if (electricityConfig) {
+                  electricityCharge = usageKwh * electricityConfig.rate;
+                  console.log(`[calculateBillForUnit] Electricity Charge Calculated: ${electricityCharge}`);
+              } else {
+                   console.warn(`[calculateBillForUnit] No applicable 'kWh' rate config found for period ${billMonthString}. Electricity charge not calculated.`);
+              }
+          } else {
+              console.warn(`[calculateBillForUnit] Warning for meter ${meter.id}: Reading for ${billMonthString} (${endReading.readingValue}) is less than previous (${startReading.readingValue}). Usage set to 0.`);
+              // Store reading details even if usage is 0
+              readingStart = startReading.readingDate; readingEnd = endReading.readingDate;
+              startReadingId = startReading.id; endReadingId = endReading.id;
+              startReadingValue = startReading.readingValue; endReadingValue = endReading.readingValue;
+          }
       } else {
-          console.warn(`Insufficient reading history for meter ${meter.id} for period ${billMonthString}. Usage cannot be calculated.`);
+          console.warn(`[calculateBillForUnit] Insufficient reading history for meter ${meter.id} for period ${billMonthString}. Cannot find valid start or end reading. Usage cannot be calculated.`);
       }
   } else {
-      console.warn(`No unit meter found for Unit ID ${unitId}. Electricity usage not included.`);
+      console.warn(`[calculateBillForUnit] No unit meter found for Unit ID ${unitId}. Electricity usage not included.`);
   }
 
   // --- Calculate Line Items based on Applicable Configs ---
   const lineItems: BillDetailsLineItem[] = [];
   let taxableAmountTotal = 0;
   let nonTaxableAmountTotal = 0;
+  console.log(`[calculateBillForUnit] Processing ${applicableConfigs.length} applicable config(s)...`);
 
-  applicableConfigs.forEach(config => {
+  applicableConfigs.forEach((config, index) => {
+    console.log(`[calculateBillForUnit] Config #${index + 1}:`, config);
     let quantity: number | null = null;
     let itemTotal = 0;
 
-    switch (config.calculationBasis) {
-        case 'area':
-            quantity = unitArea;
-            itemTotal = config.rate * quantity;
-            break;
-        case 'fixed_amount':
-            quantity = 1;
-            itemTotal = config.rate;
-            break;
-        case 'usage':
-            // Only add if electricity calculation was successful
-            if (config.rateUnit === 'kWh' && usageKwh > 0 && electricityCharge > 0) {
-                quantity = usageKwh;
-                itemTotal = electricityCharge; // Already calculated
-            } else {
-                // Skip adding this line item if usage is 0 or rate not found
-                return;
-            }
-            break;
-        default:
-            console.warn(`Unknown calculation basis: ${config.calculationBasis}`);
-            return; // Skip this config item
+    try {
+        switch (config.calculationBasis) {
+            case 'area':
+                quantity = unitArea;
+                itemTotal = config.rate * quantity;
+                console.log(`[calculateBillForUnit] Config ${config.id} (area): Rate=${config.rate}, Qty=${quantity}, Total=${itemTotal}`);
+                break;
+            case 'fixed_amount':
+                quantity = 1;
+                itemTotal = config.rate;
+                console.log(`[calculateBillForUnit] Config ${config.id} (fixed): Rate=${config.rate}, Qty=${quantity}, Total=${itemTotal}`);
+                break;
+            case 'usage':
+                // Only add if electricity calculation was successful
+                if (config.rateUnit === 'kWh' && usageKwh > 0 && electricityCharge > 0) {
+                    quantity = usageKwh;
+                    itemTotal = electricityCharge; // Already calculated
+                    console.log(`[calculateBillForUnit] Config ${config.id} (usage): Rate=${config.rate}, Qty=${quantity}, Total=${itemTotal}`);
+                } else {
+                    console.log(`[calculateBillForUnit] Config ${config.id} (usage): Skipped - usageKwh=${usageKwh}, electricityCharge=${electricityCharge}`);
+                    return; // Skip adding this line item if usage is 0 or rate not found
+                }
+                break;
+            default:
+                console.warn(`[calculateBillForUnit] Unknown calculation basis: ${config.calculationBasis} for config ${config.id}`);
+                return; // Skip this config item
+        }
+
+        if (isNaN(itemTotal) || !isFinite(itemTotal)) {
+            console.warn(`[calculateBillForUnit] Calculated itemTotal is NaN or infinite for config ${config.id}. Setting to 0.`);
+            itemTotal = 0;
+        }
+
+        const taxablePart = config.isTaxable ? itemTotal : 0;
+        const nonTaxablePart = !config.isTaxable ? itemTotal : 0;
+
+        lineItems.push({
+            id: `bli_${billNumber}_${config.id}`, // Generate a unique ID for the line item instance
+            billId: '', // Will be set when bill is saved
+            billItemConfigId: config.id,
+            description: config.description,
+            rate: config.rate,
+            rateUnit: config.rateUnit,
+            quantity: quantity,
+            calculationBasis: config.calculationBasis,
+            isTaxable: config.isTaxable,
+            taxableAmount: parseFloat(taxablePart.toFixed(2)),
+            nonTaxableAmount: parseFloat(nonTaxablePart.toFixed(2)),
+            total: parseFloat(itemTotal.toFixed(2)),
+            displayOrder: config.displayOrder,
+            sacCode: config.sacCode,
+        });
+
+        taxableAmountTotal += taxablePart;
+        nonTaxableAmountTotal += nonTaxablePart;
+        console.log(`[calculateBillForUnit] Config ${config.id}: Added to line items. Running totals: Taxable=${taxableAmountTotal.toFixed(2)}, NonTaxable=${nonTaxableAmountTotal.toFixed(2)}`);
+
+    } catch (lineItemError) {
+         console.error(`[calculateBillForUnit] Error processing line item for config ${config.id}:`, lineItemError);
+         // Decide if you want to stop or continue; here we continue
     }
-
-    const taxablePart = config.isTaxable ? itemTotal : 0;
-    const nonTaxablePart = !config.isTaxable ? itemTotal : 0;
-
-    lineItems.push({
-        id: `bli_${billNumber}_${config.id}`, // Generate a unique ID for the line item instance
-        billId: '', // Will be set when bill is saved
-        billItemConfigId: config.id,
-        description: config.description,
-        rate: config.rate,
-        rateUnit: config.rateUnit,
-        quantity: quantity,
-        calculationBasis: config.calculationBasis,
-        isTaxable: config.isTaxable,
-        taxableAmount: parseFloat(taxablePart.toFixed(2)),
-        nonTaxableAmount: parseFloat(nonTaxablePart.toFixed(2)),
-        total: parseFloat(itemTotal.toFixed(2)),
-        displayOrder: config.displayOrder,
-        sacCode: config.sacCode,
-    });
-
-    taxableAmountTotal += taxablePart;
-    nonTaxableAmountTotal += nonTaxablePart;
   });
+
+  console.log(`[calculateBillForUnit] Line Items Calculated:`, lineItems);
+  console.log(`[calculateBillForUnit] Totals: Taxable=${taxableAmountTotal.toFixed(2)}, NonTaxable=${nonTaxableAmountTotal.toFixed(2)}`);
 
 
   // --- Calculate Taxes and Totals ---
@@ -324,14 +384,22 @@ const calculateBillForUnit = async (
   const cgst = totalGst / 2; // Assuming CGST/SGST split
   const sgst = totalGst / 2;
   const currentCharges = taxableAmountTotal + nonTaxableAmountTotal + totalGst;
+  console.log(`[calculateBillForUnit] Taxes: GST Rate=${globalSettings.gstRate}%, TotalGST=${totalGst.toFixed(2)}, CGST=${cgst.toFixed(2)}, SGST=${sgst.toFixed(2)}`);
+  console.log(`[calculateBillForUnit] Current Charges (Subtotal + GST): ${currentCharges.toFixed(2)}`);
+
 
   // Previous Balance
   const prevBalanceData = mockPreviousBalance[unitId] ?? { previousDues: 0, credits: 0, delayedPaymentCharges: 0 };
   const balanceCf = prevBalanceData.previousDues - prevBalanceData.credits;
   const totalAmountDue = balanceCf + prevBalanceData.delayedPaymentCharges + currentCharges;
+  console.log(`[calculateBillForUnit] Prev Balance: Dues=${prevBalanceData.previousDues}, Credits=${prevBalanceData.credits}, Delayed=${prevBalanceData.delayedPaymentCharges}, BalanceCF=${balanceCf.toFixed(2)}`);
+  console.log(`[calculateBillForUnit] Total Amount Due: ${totalAmountDue.toFixed(2)}`);
+
 
   // Due Date (e.g., 25th of the next month relative to billing period)
   let dueDate = new Date(year, month + 1, 25);
+  console.log(`[calculateBillForUnit] Due Date: ${format(dueDate, 'yyyy-MM-dd')}`);
+
 
   const generatedBill: Bill = {
     id: `bill_${unitId}_${year}-${String(month + 1).padStart(2, '0')}`,
@@ -344,10 +412,10 @@ const calculateBillForUnit = async (
     billPeriodStart: billingPeriodStart.toISOString(),
     billPeriodEnd: billingPeriodEnd.toISOString(),
 
-    previousDues: prevBalanceData.previousDues,
-    credits: prevBalanceData.credits,
+    previousDues: parseFloat(prevBalanceData.previousDues.toFixed(2)),
+    credits: parseFloat(prevBalanceData.credits.toFixed(2)),
     balanceCarriedForward: parseFloat(balanceCf.toFixed(2)),
-    delayedPaymentCharges: prevBalanceData.delayedPaymentCharges,
+    delayedPaymentCharges: parseFloat(prevBalanceData.delayedPaymentCharges.toFixed(2)),
     currentCharges: parseFloat(currentCharges.toFixed(2)),
     amountDue: parseFloat(totalAmountDue.toFixed(2)),
     amountDueInWords: numberToWords(totalAmountDue),
@@ -382,7 +450,8 @@ const calculateBillForUnit = async (
     userDetails: primaryResident ? [{ id: primaryResident.id, name: primaryResident.name }] : [],
   };
 
-  console.log("Generated Bill Preview:", generatedBill);
+  console.log("[calculateBillForUnit] Generated Bill Object:", generatedBill);
+  console.log("[calculateBillForUnit] End");
   return generatedBill;
 };
 
@@ -390,6 +459,7 @@ const calculateBillForUnit = async (
 
 interface BillPreviewProps {
     bill: Bill | null;
+    // globalSettings removed as it should be part of the Bill object now (e.g., rates)
 }
 
 const BillPreview: React.FC<BillPreviewProps> = ({ bill }) => {
@@ -400,7 +470,7 @@ const BillPreview: React.FC<BillPreviewProps> = ({ bill }) => {
         billNumber, billDate, billMonth, billYear, dueDate,
         previousDues, credits, balanceCarriedForward, delayedPaymentCharges, currentCharges, amountDue,
         amountDueInWords, details, taxableAmountTotal, nonTaxableAmountTotal, cgstAmount, sgstAmount, totalGstAmount,
-        accountSummary, cgstRate, sgstRate // Use rates from bill object
+        accountSummary, cgstRate, sgstRate, globalSettings // Use rates from bill object, assuming globalSettings is on bill
     } = bill;
 
     // Display primary resident name if available
@@ -420,7 +490,10 @@ const BillPreview: React.FC<BillPreviewProps> = ({ bill }) => {
 
     const nameAddressLine1 = residentName;
     const nameAddressLine2 = unitDetails?.number ? `${unitDetails.number}, ${buildingDetails?.name ?? ''}` : buildingDetails?.name ?? '';
-    const nameAddressLine3 = complexDetails?.address ? complexDetails.address.split(',').slice(1).join(',').trim() : '';
+    // Extract address components more robustly
+    const addressParts = complexDetails?.address?.split(',') ?? [];
+    const nameAddressLine3 = addressParts.length > 1 ? addressParts.slice(1).join(',').trim() : (complexDetails?.address ?? '');
+
 
     return (
         <Card className="bill-preview border-2 border-black p-4 md:p-6 font-serif text-xs relative" id="bill-preview-content">
@@ -605,7 +678,8 @@ const BillPreview: React.FC<BillPreviewProps> = ({ bill }) => {
                 <p className="font-bold mb-0.5">Please Note:</p>
                  <ol className="list-decimal list-inside space-y-0">
                      <li>Always make a payment by a Local A/c Payee Cheque or Draft made in the name of "{companyDetails?.name ?? 'Maintenance Company'}"</li>
-                     <li>Please note that GST on the delay payment charges is being computed for communication purposes. The liability to pay GST {globalSettings.gstRate ?? 18}% on such delay charges will arise at the time of receipt of such charges.</li>
+                     {/* Access globalSettings from bill object if it's included there */}
+                     <li>Please note that GST on the delay payment charges is being computed for communication purposes. The liability to pay GST {globalSettings?.gstRate ?? 18}% on such delay charges will arise at the time of receipt of such charges.</li>
                      <li>Payments are accepted at the Cheque Drop Boxes / Maintenance Office in your Complex.</li>
                      <li>Always clear your dues before the due date to avoid incurring a penalty charge.</li>
                      <li>Whether tax is payable on reverse charge basis or not : No.</li>
@@ -665,12 +739,14 @@ export default function StaffGenerateBillPage() {
   // Load global settings on mount
   useEffect(() => {
     async function loadSettings() {
+      console.log("[StaffGenerateBillPage] Loading global settings...");
       setIsFetchingSettings(true);
       try {
         const settings = await fetchGlobalBillingSettings();
         setGlobalSettings(settings);
+        console.log("[StaffGenerateBillPage] Global settings loaded:", settings);
       } catch (error) {
-        console.error("Failed to load global settings:", error);
+        console.error("[StaffGenerateBillPage] Failed to load global settings:", error);
         toast({ title: "Error Loading Settings", variant: "destructive" });
       } finally {
         setIsFetchingSettings(false);
@@ -711,21 +787,28 @@ export default function StaffGenerateBillPage() {
 
 
   const handleGenerateBillPreview = async () => {
+    console.log("[handleGenerateBillPreview] Initiating bill preview generation...");
     if (!globalSettings || !selectedUnitId || selectedMonth === undefined || !selectedYear) {
+      console.error("[handleGenerateBillPreview] Validation failed: Missing selections.");
       toast({ title: "Selection Required", description: "Please select a complex, building, unit, month, and year.", variant: "destructive" });
       return;
     }
 
     const unit = mockUnits.find(u => u.id === selectedUnitId);
     if (!unit) {
-      setGenerationError("Selected unit not found.");
-      toast({ title: "Error", description: "Selected unit data could not be loaded.", variant: "destructive" });
-      return;
+       console.error(`[handleGenerateBillPreview] Error: Unit ${selectedUnitId} not found in mock data.`);
+       setGenerationError("Selected unit not found.");
+       toast({ title: "Error", description: "Selected unit data could not be loaded.", variant: "destructive" });
+       return;
     }
     const building = mockBuildings.find(b => b.id === unit.buildingId);
+    console.log(`[handleGenerateBillPreview] Selected Unit: ${unit.number}, Building: ${building?.name ?? 'N/A'}, Period: ${months[selectedMonth].label} ${selectedYear}`);
 
+
+    // Check if unit is vacant
     const residents = mockUnitResidents.filter(ur => ur.unitId === selectedUnitId);
     if (residents.length === 0) {
+       console.warn(`[handleGenerateBillPreview] Unit ${unit.number} is vacant. Cannot generate bill.`);
        setGenerationError("Selected unit is vacant. Cannot generate bill.");
        toast({ title: "Cannot Generate Bill", description: "Selected unit is vacant.", variant: "default" });
        setGeneratedBill(null);
@@ -738,17 +821,22 @@ export default function StaffGenerateBillPage() {
     try {
        // Fetch applicable BillItemConfigs for the context
        const billingDateForConfig = new Date(selectedYear, selectedMonth, 15); // Use a date within the billing month
+       console.log(`[handleGenerateBillPreview] Fetching configs for Complex: ${building?.housingComplexId || 'N/A'}, Type: ${building?.type || 'N/A'}, Date: ${format(billingDateForConfig, 'yyyy-MM-dd')}`);
        const applicableConfigs = await fetchApplicableBillItemConfigs(
            building?.housingComplexId || null,
            building?.type || null,
            billingDateForConfig
        );
+       console.log(`[handleGenerateBillPreview] Fetched ${applicableConfigs.length} applicable config(s).`);
+
 
        if (applicableConfigs.length === 0) {
+           console.error("[handleGenerateBillPreview] Error: No applicable billing configurations found.");
            throw new Error("No applicable billing configurations found for the selected criteria and period.");
        }
 
        // Calculate the bill using fetched configs
+       console.log("[handleGenerateBillPreview] Calling calculateBillForUnit...");
        const result = await calculateBillForUnit(
            selectedUnitId,
            globalSettings,
@@ -758,19 +846,22 @@ export default function StaffGenerateBillPage() {
         );
 
       if ('error' in result) {
+         console.error("[handleGenerateBillPreview] Bill calculation returned error:", result.error);
          setGenerationError(result.error);
          toast({ title: "Bill Generation Error", description: result.error, variant: "destructive", duration: 7000 });
       } else {
+          console.log("[handleGenerateBillPreview] Bill calculation successful. Setting generatedBill state.");
           setGeneratedBill(result);
           toast({ title: "Bill Preview Generated", description: `Preview for Unit ${unit.number} for ${months[selectedMonth].label} ${selectedYear} is ready.` });
       }
     } catch (error) {
       const errorMsg = error instanceof Error ? error.message : "An unexpected error occurred during bill calculation.";
-      console.error("Bill calculation failed:", error);
+      console.error("[handleGenerateBillPreview] Bill calculation failed:", error);
       setGenerationError(errorMsg);
       toast({ title: "Calculation Failed", description: errorMsg, variant: "destructive" });
     } finally {
       setIsLoading(false);
+      console.log("[handleGenerateBillPreview] Finished.");
     }
   };
 
@@ -787,16 +878,25 @@ export default function StaffGenerateBillPage() {
             printStylesLink = document.createElement('link');
             printStylesLink.id = 'print-styles';
             printStylesLink.rel = 'stylesheet';
-            printStylesLink.href = '/print-styles.css';
+            printStylesLink.href = '/print-styles.css'; // Ensure this path is correct
             printStylesLink.media = 'print';
             document.head.appendChild(printStylesLink);
+            console.log("Added print stylesheet link:", printStylesLink.href);
+        } else {
+            console.log("Print stylesheet link already exists:", printStylesLink.href);
         }
-        const previewElement = document.getElementById('bill-preview-content');
-        if (!previewElement) {
-            toast({ title: "Print Error", description: "Could not find bill content to print.", variant: "destructive"});
-            return;
-        }
-        window.print();
+
+        // Ensure the styles are loaded before printing (simple timeout, better solutions exist)
+        setTimeout(() => {
+            const previewElement = document.getElementById('bill-preview-content');
+            if (!previewElement) {
+                console.error("Print Error: Could not find bill content element with ID 'bill-preview-content'.");
+                toast({ title: "Print Error", description: "Could not find bill content to print.", variant: "destructive"});
+                return;
+            }
+            console.log("Attempting to print element:", previewElement);
+            window.print();
+        }, 500); // Wait 500ms for styles to potentially load
     };
 
 
@@ -983,7 +1083,7 @@ export default function StaffGenerateBillPage() {
              </div>
           </CardHeader>
           <CardContent>
-              <BillPreview bill={generatedBill} globalSettings={globalSettings} />
+              <BillPreview bill={generatedBill} />
           </CardContent>
         </Card>
       )}

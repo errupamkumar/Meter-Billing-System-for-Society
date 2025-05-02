@@ -1,7 +1,7 @@
 /**
  * @fileOverview Data type definitions related to billing.
  */
-import type { Unit, Building, HousingComplex, RealEstateCompany, MeterReading, User } from './meter'; // Import related types
+import type { Unit, Building, HousingComplex, RealEstateCompany, MeterReading, User as UserType } from './meter'; // Import related types
 
 /**
  * Represents the configuration for a single billable item.
@@ -54,6 +54,15 @@ export interface AccountSummaryItem {
     amountPaid: number;
 }
 
+/**
+ * Represents the global settings used during bill calculation.
+ * Added here to be stored with the generated bill.
+ */
+interface GlobalBillingSettings {
+  gstRate: number;
+  lateFeePercentage: number;
+  // ... any other global settings used in calculation
+}
 
 /**
  * Represents a generated Bill for a specific Unit.
@@ -87,8 +96,9 @@ export interface Bill {
   igstRate?: number | null;
   cgstAmount: number;
   sgstAmount: number;
-  igstAmount: number;
+  igstAmount?: number; // Added optional igstAmount
   totalGstAmount: number;
+  globalSettings?: GlobalBillingSettings | null; // Store settings used
 
   // Status & Payment
   status: 'Draft' | 'Generated' | 'Sent' | 'Paid' | 'PartiallyPaid' | 'Overdue' | 'Cancelled';

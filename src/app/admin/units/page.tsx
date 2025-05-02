@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { api } from '@/lib/api';
 import {
   Table,
   TableBody,
@@ -19,7 +21,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, PlusCircle, Trash2, Edit, User, Users, Building as BuildingIcon, Maximize } from "lucide-react"; // Added Users icon
+import { MoreHorizontal, PlusCircle, Trash2, Edit, User, Users, Building as BuildingIcon, Maximize, Loader2 } from "lucide-react";
  import {
    AlertDialog,
    AlertDialogAction,
@@ -32,92 +34,131 @@ import { MoreHorizontal, PlusCircle, Trash2, Edit, User, Users, Building as Buil
    AlertDialogTrigger,
  } from "@/components/ui/alert-dialog";
  import { toast } from '@/hooks/use-toast';
- // Assuming Unit type no longer has ownerUserId directly
- import type { Unit, Building, User as UserType } from '@/types/meter';
-
-// Mock data (replace with API calls) - Ensure areaSqFt is present
-// Owner info is now separate (e.g., from a join or separate fetch)
-const mockUnits: (Unit & { buildingName?: string })[] = [
-  { id: 'unitA101', number: 'A-101', buildingId: 'bldgBX12', buildingName: 'BX/12 Daisy', areaSqFt: 1340.00 }, // Matched from invoice
-  { id: 'unit102', number: '102', buildingId: 'bldgA', buildingName: 'Block A', areaSqFt: 1200.00 },
-  { id: 'unit103', number: 'Wing C', buildingId: 'bldgA', buildingName: 'Block A', areaSqFt: 1150.00 }, // Vacant, different naming
-  { id: 'unitB205', number: 'B-205', buildingId: 'bldgB', buildingName: 'Block B', areaSqFt: 1450.00 },
-  { id: 'unitG1A', number: 'G1-A', buildingId: 'bldgG1', buildingName: 'Garden Villa 1', areaSqFt: 2100.00 }, // Villa Unit
-  { id: 'unitDpxE1', number: 'East 1', buildingId: 'bldgDpx1', buildingName: 'Duplex East 1', areaSqFt: 1950.00 }, // Duplex Unit
-  { id: 'unitBungR', number: 'Rose', buildingId: 'bldgBung1', buildingName: 'Rose Bungalow', areaSqFt: 2500.00 }, // Bungalow Unit
-];
-
-// Mock data to represent residents linked to units (replace with API join)
-const mockUnitResidents: { unitId: string, userId: string, userName: string, relationship: string }[] = [
-    { unitId: 'unitA101', userId: 'userResident1', userName: 'Shiree Zafar', relationship: 'owner' },
-    { unitId: 'unit102', userId: 'userResident2', userName: 'David Resident', relationship: 'owner' },
-    { unitId: 'unitB205', userId: 'userResident3', userName: 'Fiona Tenant', relationship: 'tenant' },
-    { unitId: 'unitG1A', userId: 'userResident4', userName: 'Gaurav Gupta', relationship: 'owner' },
-    // Example: Multiple residents in one unit
-    // { unitId: 'unitA101', userId: 'userFamily1', userName: 'Ali Zafar', relationship: 'family_member' },
-];
+ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+ // Import DTOs from backend types
+ import type { UnitLookupDto, BuildingLookupDto } from '@/types/dto/lookup';
 
 
-const mockBuildings: Building[] = [ // Needed for filtering/adding
-  { id: 'bldgA', name: 'Block A', housingComplexId: 'complexAlpha', type: 'Flats' },
-  { id: 'bldgBX12', name: 'BX/12 Daisy', housingComplexId: 'complexAlpha', type: 'Flats' },
-  { id: 'bldgB', name: 'Block B', housingComplexId: 'complexAlpha', type: 'Flats' },
-  { id: 'bldgG1', name: 'Garden Villa 1', housingComplexId: 'complexGamma', type: 'Villa' },
-  { id: 'bldgDpx1', name: 'Duplex East 1', housingComplexId: 'complexAlpha', type: 'Duplex' },
-  { id: 'bldgBung1', name: 'Rose Bungalow', housingComplexId: 'complexBeta', type: 'Bungalow' },
-];
-// Mock Users needed for managing residents (assigning/unassigning)
-const mockUsers: UserType[] = [
-    { id: 'userAdmin1', name: 'Alice Admin', email: 'alice@example.com', role: 'admin', status: 'active' },
-    { id: 'userStaff1', name: 'Bob Staff', email: 'bob@example.com', role: 'staff', status: 'active' },
-    { id: 'userResident1', name: 'Shiree Zafar', email: 'shiree@example.com', role: 'resident', status: 'active' },
-    { id: 'userResident2', name: 'David Resident', email: 'david@example.com', role: 'resident', status: 'inactive' },
-    { id: 'userResident3', name: 'Fiona Tenant', email: 'fiona@example.com', role: 'resident', status: 'active' },
-    { id: 'userResident4', name: 'Gaurav Gupta', email: 'gaurav@example.com', role: 'resident', status: 'active' },
-];
+ // Interface to represent residents linked to units (assuming backend provides this)
+ interface UnitResidentInfo {
+     unitId: string;
+     userId: string;
+     userName: string;
+     relationship?: string; // Optional
+ }
 
-// Helper function to get residents for a unit
-const getResidentsForUnit = (unitId: string): { userId: string, userName: string }[] => {
-    return mockUnitResidents
-        .filter(ur => ur.unitId === unitId)
-        .map(ur => ({ userId: ur.userId, userName: ur.userName }));
+// --- React Query Functions ---
+
+const fetchUnits = async (): Promise<UnitLookupDto[]> => {
+    console.log("Fetching units...");
+    // Assuming a new endpoint `/api/units/lookup` or similar that returns units with resident names
+    // Or fetch basic units and then residents separately
+    const { data } = await api.get<UnitLookupDto[]>('/units/lookup'); // Adjust endpoint as needed
+    console.log(`Fetched ${data.length} units.`);
+    return data;
 };
 
+const fetchBuildings = async (): Promise<BuildingLookupDto[]> => {
+    console.log("Fetching buildings lookup...");
+    const { data } = await api.get<BuildingLookupDto[]>('/lookup/buildings');
+    console.log(`Fetched ${data.length} buildings.`);
+    return data;
+};
+
+// Might need a function to fetch residents for units if not included in unit lookup
+// const fetchUnitResidents = async (unitId: string): Promise<UnitResidentInfo[]> => { ... };
+
+const deleteUnit = async (unitId: string): Promise<void> => {
+    console.log(`Deleting unit ${unitId} via API...`);
+    await api.delete(`/units/${unitId}`); // Assuming DELETE /api/units/{id} endpoint
+    console.log(`Unit ${unitId} deleted successfully.`);
+};
+
+// Add mutation functions for create/update if a modal is implemented
 
 export default function AdminUnitsPage() {
-  const [units, setUnits] = useState<(Unit & { buildingName?: string })[]>(mockUnits);
+  const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState('');
 
-  // TODO: Add filtering by building
+  // --- Data Fetching ---
+  const { data: units = [], isLoading: isLoadingUnits, error: unitsError } = useQuery<UnitLookupDto[]>({
+    queryKey: ['unitsLookup'],
+    queryFn: fetchUnits,
+  });
 
-  const handleDeleteUnit = async (unitId: string) => {
-    console.log(`Deleting unit ${unitId}`);
-    // TODO: Add API call to delete Unit and potentially cascade delete UnitResident entries
-    await new Promise(resolve => setTimeout(resolve, 500));
-    setUnits(prev => prev.filter(u => u.id !== unitId));
-    toast({ title: "Unit Deleted", description: "The unit/wing record has been removed." });
-    return true;
-  };
+  const { data: buildings = [], isLoading: isLoadingBuildings } = useQuery<BuildingLookupDto[]>({
+     queryKey: ['buildingsLookup'],
+     queryFn: fetchBuildings,
+     staleTime: Infinity,
+   });
 
-  const filteredUnits = units.filter(unit => {
-      const residents = getResidentsForUnit(unit.id);
-      const residentNames = residents.map(r => r.userName.toLowerCase()).join(' ');
-      return unit.number.toLowerCase().includes(searchTerm.toLowerCase()) ||
-             (unit.buildingName && unit.buildingName.toLowerCase().includes(searchTerm.toLowerCase())) ||
-             residentNames.includes(searchTerm.toLowerCase());
-     }
+  // --- Mutations ---
+  const deleteMutation = useMutation({
+    mutationFn: deleteUnit,
+    onSuccess: (_, unitId) => {
+      toast({ title: "Unit Deleted", description: "The unit/wing record has been removed." });
+      queryClient.invalidateQueries({ queryKey: ['unitsLookup'] }); // Refetch units list
+    },
+    onError: (error: any, unitId) => {
+      console.error(`Error deleting unit ${unitId}:`, error);
+      toast({
+        title: 'Error Deleting Unit',
+        description: error.response?.data?.message || error.message || 'Could not remove the unit.',
+        variant: 'destructive',
+      });
+    },
+  });
+
+  // Join unit data with building name locally
+  const unitsWithBuildingNames = units.map(unit => ({
+      ...unit,
+      buildingName: buildings.find(b => b.id === unit.buildingId)?.name // Find building name
+  }));
+
+  const filteredUnits = unitsWithBuildingNames.filter(unit =>
+      unit.number.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (unit.buildingName && unit.buildingName.toLowerCase().includes(searchTerm.toLowerCase())) ||
+      (unit.residentName && unit.residentName.toLowerCase().includes(searchTerm.toLowerCase())) // Use residentName from DTO
   );
+
+  // --- Loading and Error States ---
+  if (isLoadingUnits || isLoadingBuildings) {
+     return (
+       <div className="space-y-6">
+         <h1 className="text-3xl font-bold flex items-center gap-2"><BuildingIcon /> Manage Units (Wings/Apartments)</h1>
+         <Card>
+           <CardHeader>
+             <CardTitle>Loading Data...</CardTitle>
+           </CardHeader>
+           <CardContent>
+             <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+           </CardContent>
+         </Card>
+       </div>
+     );
+   }
+
+    if (unitsError) {
+         return (
+             <div className="space-y-6">
+                 <h1 className="text-3xl font-bold flex items-center gap-2"><BuildingIcon /> Manage Units (Wings/Apartments)</h1>
+                 <Card className="border-destructive">
+                     <CardHeader><CardTitle className="text-destructive">Error Loading Units</CardTitle></CardHeader>
+                     <CardContent><p>Could not load unit data. Please try again later. Error: {unitsError.message}</p></CardContent>
+                 </Card>
+             </div>
+         );
+     }
+
 
    return (
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-        {/* Changed icon/title */}
         <h1 className="text-3xl font-bold flex items-center gap-2"><BuildingIcon /> Manage Units (Wings/Apartments)</h1>
          <div className="flex gap-2">
-           <Button>
+           <Button disabled> {/* TODO: Implement Add Unit Modal */}
              <PlusCircle className="mr-2 h-4 w-4" /> Add New Unit
            </Button>
-           {/* TODO: Add Unit Modal/Form */}
          </div>
       </div>
 
@@ -134,7 +175,7 @@ export default function AdminUnitsPage() {
             <TableRow>
               <TableHead>Unit/Wing No.</TableHead>
               <TableHead>Building</TableHead>
-              <TableHead>Current Resident(s)</TableHead> {/* Changed column header */}
+              <TableHead>Current Resident(s)</TableHead>
               <TableHead>Area (sq. ft.)</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
@@ -142,26 +183,23 @@ export default function AdminUnitsPage() {
           <TableBody>
             {filteredUnits.length > 0 ? (
               filteredUnits.map((unit) => {
-                const residents = getResidentsForUnit(unit.id);
+                // Assuming residentName is the primary resident for now
+                const residentName = unit.residentName;
                 return (
                     <TableRow key={unit.id}>
                       <TableCell className="font-medium">{unit.number}</TableCell>
                       <TableCell>
                          <div className="flex items-center gap-2">
                             <BuildingIcon className="h-4 w-4 text-muted-foreground"/>
-                            {unit.buildingName || unit.buildingId} {/* Show name if available */}
+                            {unit.buildingName || unit.buildingId}
                          </div>
                       </TableCell>
                       <TableCell>
-                        {residents.length > 0 ? (
+                        {residentName ? (
                            <div className="flex items-center gap-2">
-                             {/* Show different icon if multiple residents */}
-                             {residents.length > 1 ? <Users className="h-4 w-4 text-muted-foreground" /> : <User className="h-4 w-4 text-muted-foreground" />}
-                             <div className="flex flex-col">
-                                {residents.map(r => (
-                                  <span key={r.userId}>{r.userName}</span>
-                                ))}
-                             </div>
+                             <User className="h-4 w-4 text-muted-foreground" />
+                             <span>{residentName}</span>
+                             {/* TODO: Indicate if multiple residents exist, maybe via tooltip or icon */}
                            </div>
                          ) : (
                            <span className="text-muted-foreground">Vacant</span>
@@ -170,15 +208,14 @@ export default function AdminUnitsPage() {
                         <TableCell>
                            <div className="flex items-center gap-1 text-muted-foreground">
                              <Maximize className="h-3 w-3" />
-                             {/* Display area, handle potential null/undefined */}
-                             {unit.areaSqFt ? unit.areaSqFt.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
+                              {unit.areaSqFt ? parseFloat(unit.areaSqFt.toString()).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
                            </div>
                         </TableCell>
                       <TableCell className="text-right">
                         <AlertDialog>
                            <DropdownMenu>
                              <DropdownMenuTrigger asChild>
-                               <Button variant="ghost" className="h-8 w-8 p-0">
+                               <Button variant="ghost" className="h-8 w-8 p-0" disabled={deleteMutation.isPending && deleteMutation.variables === unit.id}>
                                  <span className="sr-only">Open menu</span>
                                  <MoreHorizontal className="h-4 w-4" />
                                </Button>
@@ -187,14 +224,14 @@ export default function AdminUnitsPage() {
                                <DropdownMenuLabel>Actions</DropdownMenuLabel>
                                <DropdownMenuItem
                                   onClick={() => console.log(`Editing unit ${unit.id}`)} // Trigger edit modal
+                                  disabled // TODO: Implement Edit Modal
                                >
                                  <Edit className="mr-2 h-4 w-4" />
                                  Edit Details
                                </DropdownMenuItem>
-                               <DropdownMenuItem onClick={() => console.log(`Manage residents for ${unit.id}`)}>
+                               <DropdownMenuItem onClick={() => console.log(`Manage residents for ${unit.id}`)} disabled> {/* TODO: Implement Resident Management */}
                                     <Users className="mr-2 h-4 w-4" /> Manage Residents
                                </DropdownMenuItem>
-                               {/* Link to view meter for this unit? */}
                                <DropdownMenuSeparator />
                                <AlertDialogTrigger asChild>
                                   <DropdownMenuItem className="text-destructive focus:text-destructive focus:bg-destructive/10">
@@ -218,8 +255,10 @@ export default function AdminUnitsPage() {
                                <AlertDialogCancel>Cancel</AlertDialogCancel>
                                <AlertDialogAction
                                   className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                                  onClick={() => handleDeleteUnit(unit.id)}
+                                  onClick={() => deleteMutation.mutate(unit.id)}
+                                  disabled={deleteMutation.isPending}
                                 >
+                                 {deleteMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                                  Delete Unit
                                </AlertDialogAction>
                              </AlertDialogFooter>

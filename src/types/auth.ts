@@ -9,7 +9,6 @@ export interface User {
   id: string;
   name: string;
   email: string;
-  role: 'admin' | 'staff' | 'user';
-  status: 'active' | 'inactive';
-  // Potentially add lastLogin, passwordHash (server-side only), etc.
+  role: 'ADMIN' | 'STAFF' | 'RESIDENT'; // Match backend enum casing
+  status: 'ACTIVE' | 'INACTIVE'; // Match backend enum casing
 }

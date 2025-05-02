@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { api } from '@/lib/api';
 import {
   Table,
   TableBody,
@@ -19,7 +21,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, PlusCircle, Trash2, Edit, Zap, Building, Home, MapPin } from "lucide-react";
+import { MoreHorizontal, PlusCircle, Trash2, Edit, Zap, Building, Home, MapPin, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
  import {
    AlertDialog,
@@ -33,71 +35,128 @@ import { Badge } from "@/components/ui/badge";
    AlertDialogTrigger,
  } from "@/components/ui/alert-dialog";
  import { toast } from '@/hooks/use-toast';
- import type { Meter, Unit, Building as BuildingType, HousingComplex } from '@/types/meter'; // Renamed import
+ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+ // Use DTO type which aligns better with backend responses
+ import type { MeterDto } from '@/types/dto';
+ import { format, parseISO, isValid } from 'date-fns';
 
-// Mock data (replace with API calls) - Reuse from enter-reading page
-const mockMeters: Meter[] = [
-  { id: 'SN1001A', type: 'unit', ownerId: 'unit101', locationDescription: 'Apt 101 (Block A)', lastReading: 12050, buildingId: 'bldgA', complexId: 'complexAlpha', lastReadingDate: '2024-07-15T10:00:00Z' },
-  { id: 'SN1002B', type: 'unit', ownerId: 'unit102', locationDescription: 'Apt 102 (Block A)', lastReading: 8765, buildingId: 'bldgA', complexId: 'complexAlpha', lastReadingDate: '2024-07-14T11:30:00Z' },
-  { id: 'SN2005C', type: 'unit', ownerId: 'unitB205', locationDescription: 'Apt 205 (Block B)', lastReading: 21340, buildingId: 'bldgB', complexId: 'complexAlpha', lastReadingDate: '2024-07-16T09:15:00Z' },
-  { id: 'SN_STAIR_A', type: 'building_common', ownerId: 'bldgA', locationDescription: 'Block A - Staircase', lastReading: 55012, buildingId: 'bldgA', complexId: 'complexAlpha', lastReadingDate: '2024-07-20T08:00:00Z' },
-  { id: 'SN_LIFT_B', type: 'building_common', ownerId: 'bldgB', locationDescription: 'Block B - Lift', lastReading: 112345, buildingId: 'bldgB', complexId: 'complexAlpha', lastReadingDate: '2024-07-20T08:05:00Z' },
-  { id: 'SN_STREET_N', type: 'complex_common', ownerId: 'complexAlpha', locationDescription: 'Complex Alpha - North Street Lights', lastReading: 98765, complexId: 'complexAlpha', lastReadingDate: '2024-07-21T07:00:00Z' },
-  { id: 'SN_PARK', type: 'complex_common', ownerId: 'complexAlpha', locationDescription: 'Complex Alpha - Central Park', lastReading: 34567, complexId: 'complexAlpha', lastReadingDate: '2024-07-21T07:05:00Z' },
-  { id: 'SN_UNUSED', type: 'unit', ownerId: 'unit103', locationDescription: 'Apt 103 (Block A) - Vacant', buildingId: 'bldgA', complexId: 'complexAlpha'}, // Example with no reading
-];
+// --- React Query Functions ---
 
-// Need mock data for Owners (Units, Buildings, Complexes) for Add/Edit forms
-// const mockUnits: Unit[] = [...];
-// const mockBuildings: BuildingType[] = [...];
-// const mockComplexes: HousingComplex[] = [...];
+const fetchMeters = async (): Promise<MeterDto[]> => {
+    console.log("Fetching meters...");
+    // Use the existing endpoint that fetches all meters
+    const { data } = await api.get<MeterDto[]>('/meters');
+    console.log(`Fetched ${data.length} meters.`);
+    return data;
+};
+
+const deleteMeter = async (meterId: string): Promise<void> => {
+    console.log(`Deleting meter ${meterId} via API...`);
+    await api.delete(`/meters/${meterId}`); // Assuming DELETE /api/meters/{id} endpoint
+    console.log(`Meter ${meterId} deleted successfully.`);
+};
+
+// Add mutation functions for create/update if a modal is implemented
 
 export default function AdminMetersPage() {
-  const [meters, setMeters] = useState<Meter[]>(mockMeters);
+  const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState('');
 
-  const handleDeleteMeter = async (meterId: string) => {
-    console.log(`Deleting meter ${meterId}`);
-    // TODO: Add API call to delete
-    await new Promise(resolve => setTimeout(resolve, 500));
-    setMeters(prev => prev.filter(m => m.id !== meterId));
-    toast({ title: "Meter Deleted", description: "The meter record has been removed." });
-    return true;
-  };
+  // --- Data Fetching ---
+  const { data: meters = [], isLoading, error } = useQuery<MeterDto[]>({
+    queryKey: ['meters'],
+    queryFn: fetchMeters,
+  });
+
+  // --- Mutations ---
+   const deleteMutation = useMutation({
+     mutationFn: deleteMeter,
+     onSuccess: (_, meterId) => {
+       toast({ title: "Meter Deleted", description: "The meter record has been removed." });
+       queryClient.invalidateQueries({ queryKey: ['meters'] }); // Refetch meters list
+     },
+     onError: (error: any, meterId) => {
+       console.error(`Error deleting meter ${meterId}:`, error);
+       toast({
+         title: 'Error Deleting Meter',
+         description: error.response?.data?.message || error.message || 'Could not remove the meter.',
+         variant: 'destructive',
+       });
+     },
+   });
+
 
   const filteredMeters = meters.filter(meter =>
      meter.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
      meter.locationDescription.toLowerCase().includes(searchTerm.toLowerCase()) ||
-     meter.ownerId.toLowerCase().includes(searchTerm.toLowerCase())
+     (meter.ownerId && meter.ownerId.toLowerCase().includes(searchTerm.toLowerCase()))
   );
 
-   const getIconForMeterType = (type: Meter['type']) => {
+   const getIconForMeterType = (type: MeterDto['type']) => {
       switch(type) {
-          case 'unit': return <Building className="h-4 w-4 text-muted-foreground" />;
-          case 'building_common': return <Building className="h-4 w-4 text-muted-foreground" />;
-          case 'complex_common': return <Home className="h-4 w-4 text-muted-foreground" />; // Changed to Home for complex
+          case 'UNIT': return <Building className="h-4 w-4 text-muted-foreground" />;
+          case 'BUILDING_COMMON': return <Building className="h-4 w-4 text-muted-foreground" />;
+          case 'COMPLEX_COMMON': return <Home className="h-4 w-4 text-muted-foreground" />; // Changed to Home for complex
           default: return <Zap className="h-4 w-4 text-muted-foreground" />;
       }
   };
 
-  const getBadgeForMeterType = (type: Meter['type']) => {
+  const getBadgeForMeterType = (type: MeterDto['type']) => {
       switch(type) {
-          case 'unit': return <Badge variant="outline">Unit</Badge>;
-          case 'building_common': return <Badge variant="secondary">Building Common</Badge>;
-          case 'complex_common': return <Badge variant="default">Complex Common</Badge>;
+          case 'UNIT': return <Badge variant="outline">Unit</Badge>;
+          case 'BUILDING_COMMON': return <Badge variant="secondary">Building Common</Badge>;
+          case 'COMPLEX_COMMON': return <Badge variant="default">Complex Common</Badge>;
           default: return <Badge variant="destructive">Unknown</Badge>;
       }
   }
+
+  const formatDateSafe = (dateString: string | undefined | null) => {
+      if (!dateString) return 'N/A';
+      try {
+          const date = parseISO(dateString);
+          return isValid(date) ? format(date, 'PP') : 'Invalid Date'; // Format as 'Sep 15, 2024'
+      } catch {
+          return 'Invalid Date';
+      }
+  };
+
+   // --- Loading and Error States ---
+   if (isLoading) {
+     return (
+       <div className="space-y-6">
+         <h1 className="text-3xl font-bold flex items-center gap-2"><Zap /> Manage Meters</h1>
+         <Card>
+           <CardHeader>
+             <CardTitle>Loading Meters...</CardTitle>
+           </CardHeader>
+           <CardContent>
+             <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+           </CardContent>
+         </Card>
+       </div>
+     );
+   }
+
+   if (error) {
+     return (
+       <div className="space-y-6">
+         <h1 className="text-3xl font-bold flex items-center gap-2"><Zap /> Manage Meters</h1>
+         <Card className="border-destructive">
+           <CardHeader><CardTitle className="text-destructive">Error Loading Meters</CardTitle></CardHeader>
+           <CardContent><p>Could not load meter data. Please try again later. Error: {error.message}</p></CardContent>
+         </Card>
+       </div>
+     );
+   }
 
    return (
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row items-center justify-between gap-4">
         <h1 className="text-3xl font-bold flex items-center gap-2"><Zap /> Manage Meters</h1>
          <div className="flex gap-2">
-           <Button>
+           <Button disabled> {/* TODO: Implement Add Meter Modal */}
              <PlusCircle className="mr-2 h-4 w-4" /> Add New Meter
            </Button>
-           {/* TODO: Add Meter Modal/Form */}
          </div>
       </div>
 
@@ -129,16 +188,17 @@ export default function AdminMetersPage() {
                    <TableCell>
                       <div className="flex items-center gap-2">
                          {getIconForMeterType(meter.type)}
-                         <span>{meter.locationDescription} <span className="text-muted-foreground">(ID: {meter.ownerId})</span></span>
+                         {/* Use locationDescription which should be user-friendly */}
+                         <span>{meter.locationDescription} <span className="text-muted-foreground">(Owner ID: {meter.ownerId})</span></span>
                       </div>
                    </TableCell>
-                   <TableCell>{meter.lastReading?.toLocaleString() ?? 'N/A'}</TableCell>
-                   <TableCell>{meter.lastReadingDate ? new Date(meter.lastReadingDate).toLocaleDateString() : 'N/A'}</TableCell>
+                   <TableCell>{meter.lastReading !== undefined && meter.lastReading !== null ? parseFloat(meter.lastReading.toString()).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 }) : 'N/A'}</TableCell>
+                   <TableCell>{formatDateSafe(meter.lastReadingDate)}</TableCell>
                   <TableCell className="text-right">
                     <AlertDialog>
                        <DropdownMenu>
                          <DropdownMenuTrigger asChild>
-                           <Button variant="ghost" className="h-8 w-8 p-0">
+                           <Button variant="ghost" className="h-8 w-8 p-0" disabled={deleteMutation.isPending && deleteMutation.variables === meter.id}>
                              <span className="sr-only">Open menu</span>
                              <MoreHorizontal className="h-4 w-4" />
                            </Button>
@@ -147,11 +207,11 @@ export default function AdminMetersPage() {
                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
                            <DropdownMenuItem
                               onClick={() => console.log(`Editing meter ${meter.id}`)} // Trigger edit modal
+                              disabled // TODO: Implement Edit Modal
                            >
                              <Edit className="mr-2 h-4 w-4" />
                              Edit Details
                            </DropdownMenuItem>
-                           {/* Add link to view reading history for this meter? */}
                            <DropdownMenuSeparator />
                            <AlertDialogTrigger asChild>
                               <DropdownMenuItem className="text-destructive focus:text-destructive focus:bg-destructive/10">
@@ -175,8 +235,10 @@ export default function AdminMetersPage() {
                            <AlertDialogCancel>Cancel</AlertDialogCancel>
                            <AlertDialogAction
                               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                              onClick={() => handleDeleteMeter(meter.id)}
+                              onClick={() => deleteMutation.mutate(meter.id)}
+                              disabled={deleteMutation.isPending}
                             >
+                             {deleteMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                              Delete Meter
                            </AlertDialogAction>
                          </AlertDialogFooter>
@@ -187,7 +249,7 @@ export default function AdminMetersPage() {
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={6} className="h-24 text-center">
+                <TableCell colSpan={6} className="h-24 text-center"> {/* Adjusted colspan */}
                   No meters found matching your criteria.
                 </TableCell>
               </TableRow>

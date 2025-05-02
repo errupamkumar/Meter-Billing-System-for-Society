@@ -1,5 +1,5 @@
 /**
- * @fileOverview Data type definitions for the application's entities.
+ * @fileOverview Data type definitions for the application's core entities (excluding Auth/User).
  */
 
 /**
@@ -56,28 +56,16 @@ export interface Unit {
    * Example: 1340.00
    */
   areaSqFt?: number;
-  // ownerUserId removed - A unit can have multiple residents now via UnitResident table.
-}
-
-/**
- * Represents a User Account in the system (resident, staff, admin).
- */
-export interface User {
-  id: string;
-  name: string;
-  email: string; // Typically used for login
-  role: 'admin' | 'staff' | 'resident';
-  status: 'active' | 'inactive';
-  // Password hash should NOT be included in frontend types
 }
 
 /**
  * Represents the association between a User and a Unit.
+ * Define User type separately (e.g., in auth.ts or a dedicated user type file).
  */
 export interface UnitResident {
     unitId: string;
     userId: string;
-    relationshipType?: 'owner' | 'tenant' | 'family_member' | 'resident'; // Optional clarification
+    relationshipType?: 'OWNER' | 'TENANT' | 'FAMILY_MEMBER' | 'RESIDENT'; // Use uppercase to match backend likely enum
 }
 
 
@@ -86,7 +74,7 @@ export interface UnitResident {
  */
 export interface Meter {
   id: string; // Unique meter identifier (e.g., serial number)
-  type: 'unit' | 'building_common' | 'complex_common';
+  type: 'UNIT' | 'BUILDING_COMMON' | 'COMPLEX_COMMON'; // Use uppercase to match backend likely enum
   /**
    * ID of the Unit (for unit meter), Building (for building common meter),
    * or HousingComplex (for complex common meter) this meter serves.
@@ -99,7 +87,6 @@ export interface Meter {
   locationDescription: string;
   lastReading?: number;
   lastReadingDate?: string; // ISO date string
-  // Add potentially useful denormalized fields if needed for display/filtering
   buildingId?: string; // Denormalized: Building ID this meter is associated with (directly or via unit)
   complexId?: string; // Denormalized: Complex ID this meter is associated with
 }
@@ -115,7 +102,7 @@ export interface Meter {
   /**
    * ID of the staff user who entered the reading.
    */
-  enteredByUserId: string; // Changed from enteredBy to link to User table
+  enteredByUserId: string;
   notes?: string;
   /**
    * Indicates a potential issue with the reading that requires review

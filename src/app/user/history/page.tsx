@@ -1,6 +1,8 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { api } from '@/lib/api';
 import {
   Table,
   TableBody,
@@ -18,41 +20,50 @@ import {
 } from "@/components/ui/chart";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer, LabelList } from "recharts";
 import { format, parseISO, differenceInDays, isValid } from 'date-fns';
-import { History, BarChart as BarChartIcon } from 'lucide-react';
+import { History, BarChart as BarChartIcon, Loader2 } from 'lucide-react';
+// Use DTO which aligns with backend
+import type { MeterReadingDto } from '@/types/dto';
 
-// Mock data structure for a user's reading history (replace with API call)
-interface ReadingHistoryEntry {
-  id: string;
-  readingValue: number;
-  readingDate: string; // ISO date string
+// Interface for processed history entries with calculated usage
+interface ProcessedReadingHistoryEntry extends MeterReadingDto {
   usageSinceLast?: number; // Calculated kWh usage
   daysSinceLast?: number; // Calculated days
 }
 
-// Assume this data is fetched for the logged-in user
-const mockHistory: ReadingHistoryEntry[] = [
-  { id: 'rh6', readingValue: 12345, readingDate: '2024-08-10T09:00:00Z' }, // Current (no usage yet)
-  { id: 'rh5', readingValue: 12050, readingDate: '2024-07-15T10:00:00Z' },
-  { id: 'rh4', readingValue: 11900, readingDate: '2024-06-15T10:05:00Z' },
-  { id: 'rh3', readingValue: 11720, readingDate: '2024-05-16T09:30:00Z' },
-  { id: 'rh2', readingValue: 11550, readingDate: '2024-04-15T09:00:00Z' },
-  { id: 'rh1', readingValue: 11380, readingDate: '2024-03-15T08:45:00Z' },
-];
+// --- React Query Function ---
+const fetchUserReadingHistory = async (): Promise<MeterReadingDto[]> => {
+    console.log("Fetching user reading history...");
+    // Assuming an endpoint like /api/meter-readings/my-history
+    // Backend filters based on the logged-in user's associated meter(s)
+    const { data } = await api.get<MeterReadingDto[]>('/meter-readings/my-history');
+    console.log(`Fetched ${data.length} reading history entries.`);
+    return data;
+};
 
 // Function to calculate usage (can be done on backend or frontend)
-function calculateUsage(history: ReadingHistoryEntry[]): ReadingHistoryEntry[] {
+function calculateUsage(history: MeterReadingDto[]): ProcessedReadingHistoryEntry[] {
+  // Ensure history is sorted by date descending before calculating
   const sortedHistory = [...history].sort((a, b) => parseISO(b.readingDate).getTime() - parseISO(a.readingDate).getTime());
-  return sortedHistory.map((entry, index, arr) => {
+
+  return sortedHistory.map((entry, index, arr): ProcessedReadingHistoryEntry => {
+    const processedEntry: ProcessedReadingHistoryEntry = { ...entry };
     if (index < arr.length - 1) {
       const prevEntry = arr[index + 1];
       const currentDate = parseISO(entry.readingDate);
       const prevDate = parseISO(prevEntry.readingDate);
-       if (isValid(currentDate) && isValid(prevDate)) {
-            entry.usageSinceLast = entry.readingValue - prevEntry.readingValue;
-            entry.daysSinceLast = differenceInDays(currentDate, prevDate);
-       }
+      const currentValue = typeof entry.readingValue === 'string' ? parseFloat(entry.readingValue) : entry.readingValue;
+      const prevValue = typeof prevEntry.readingValue === 'string' ? parseFloat(prevEntry.readingValue) : prevEntry.readingValue;
+
+      if (isValid(currentDate) && isValid(prevDate) && currentValue >= prevValue) {
+        processedEntry.usageSinceLast = currentValue - prevValue;
+        processedEntry.daysSinceLast = differenceInDays(currentDate, prevDate);
+      } else {
+          // Handle cases with invalid dates or negative usage (flagged?)
+          processedEntry.usageSinceLast = undefined;
+          processedEntry.daysSinceLast = undefined;
+      }
     }
-    return entry;
+    return processedEntry;
   });
 }
 
@@ -65,17 +76,53 @@ const chartConfig = {
 
 
 export default function UserHistoryPage() {
-  const [historyData] = useState<ReadingHistoryEntry[]>(calculateUsage(mockHistory));
+  // Fetch raw history data
+  const { data: rawHistory = [], isLoading, error } = useQuery<MeterReadingDto[]>({
+    queryKey: ['userReadingHistory'],
+    queryFn: fetchUserReadingHistory,
+  });
+
+  // Calculate usage once raw data is available
+  const historyData = useMemo(() => calculateUsage(rawHistory), [rawHistory]);
 
   const chartData = useMemo(() => {
     return historyData
-      .filter(entry => entry.usageSinceLast !== undefined) // Only show entries with calculated usage
+      .filter(entry => entry.usageSinceLast !== undefined && entry.usageSinceLast >= 0) // Only show entries with valid calculated usage
       .map(entry => ({
-        month: format(parseISO(entry.readingDate), 'MMM yyyy'), // Group by month of the reading
+        month: format(parseISO(entry.readingDate), 'MMM yy'), // Group by month/year
         usage: entry.usageSinceLast,
       }))
-      .reverse(); // Reverse to show oldest first
+      .reverse(); // Reverse to show oldest first on the chart
   }, [historyData]);
+
+  // --- Loading State ---
+  if (isLoading) {
+    return (
+      <div className="space-y-6">
+        <h1 className="text-3xl font-bold flex items-center gap-2"><History className="h-7 w-7"/> Reading History</h1>
+        <Card>
+          <CardHeader><CardTitle>Loading History...</CardTitle></CardHeader>
+          <CardContent><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  // --- Error State ---
+  if (error) {
+    return (
+      <div className="space-y-6">
+        <h1 className="text-3xl font-bold flex items-center gap-2"><History className="h-7 w-7"/> Reading History</h1>
+        <Card className="border-destructive">
+          <CardHeader><CardTitle className="text-destructive">Error Loading History</CardTitle></CardHeader>
+          <CardContent>
+            <p>Could not load your reading history. Please try again later.</p>
+            <p className="text-sm text-destructive/80 mt-2">Error: {error.message}</p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -93,35 +140,37 @@ export default function UserHistoryPage() {
           <CardDescription>Electricity consumed between readings (kWh).</CardDescription>
         </CardHeader>
         <CardContent>
-          <ChartContainer config={chartConfig} className="h-[250px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-                 <BarChart data={chartData} margin={{ top: 20, right: 0, left: -20, bottom: 5 }}>
-                     <CartesianGrid vertical={false} strokeDasharray="3 3" />
-                     <XAxis
-                         dataKey="month"
-                         tickLine={false}
-                         axisLine={false}
-                         tickMargin={8}
-                         // tickFormatter={(value) => value.slice(0, 3)} // Short month name
-                     />
-                    <YAxis
-                         tickLine={false}
-                         axisLine={false}
-                         tickMargin={8}
-                         // width={80} // Adjust if labels are long
-                      />
-                     <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dashed" />} />
-                     <Bar dataKey="usage" fill="var(--color-usage)" radius={4}>
-                        <LabelList
-                            position="top"
-                            offset={8}
-                            className="fill-foreground"
-                            fontSize={11}
+          {chartData.length > 0 ? (
+              <ChartContainer config={chartConfig} className="h-[250px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={chartData} margin={{ top: 20, right: 0, left: -20, bottom: 5 }}>
+                        <CartesianGrid vertical={false} strokeDasharray="3 3" />
+                        <XAxis
+                            dataKey="month"
+                            tickLine={false}
+                            axisLine={false}
+                            tickMargin={8}
                         />
-                     </Bar>
-                 </BarChart>
-             </ResponsiveContainer>
-          </ChartContainer>
+                        <YAxis
+                            tickLine={false}
+                            axisLine={false}
+                            tickMargin={8}
+                            />
+                        <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dashed" />} />
+                        <Bar dataKey="usage" fill="var(--color-usage)" radius={4}>
+                            <LabelList
+                                position="top"
+                                offset={8}
+                                className="fill-foreground"
+                                fontSize={11}
+                            />
+                        </Bar>
+                    </BarChart>
+                </ResponsiveContainer>
+              </ChartContainer>
+          ) : (
+              <p className="text-muted-foreground text-center p-4">Not enough data to display usage trend.</p>
+          )}
         </CardContent>
       </Card>
 
@@ -143,14 +192,17 @@ export default function UserHistoryPage() {
                 </TableHeader>
                 <TableBody>
                 {historyData.length > 0 ? (
-                    historyData.map((entry) => (
-                    <TableRow key={entry.id}>
-                        <TableCell>{format(parseISO(entry.readingDate), 'PPP p')}</TableCell>
-                        <TableCell className="font-medium">{entry.readingValue.toLocaleString()}</TableCell>
-                        <TableCell>{entry.usageSinceLast?.toLocaleString() ?? '-'}</TableCell>
-                         <TableCell>{entry.daysSinceLast ?? '-'}</TableCell>
-                    </TableRow>
-                    ))
+                    historyData.map((entry) => {
+                       const readingValueNum = typeof entry.readingValue === 'string' ? parseFloat(entry.readingValue) : entry.readingValue;
+                       return (
+                            <TableRow key={entry.id}>
+                                <TableCell>{isValid(parseISO(entry.readingDate)) ? format(parseISO(entry.readingDate), 'PPp') : 'Invalid Date'}</TableCell>
+                                <TableCell className="font-medium">{readingValueNum.toLocaleString()}</TableCell>
+                                <TableCell>{entry.usageSinceLast?.toLocaleString() ?? '-'}</TableCell>
+                                <TableCell>{entry.daysSinceLast ?? '-'}</TableCell>
+                            </TableRow>
+                       );
+                    })
                 ) : (
                     <TableRow>
                     <TableCell colSpan={4} className="h-24 text-center">

@@ -1,6 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { api } from '@/lib/api';
 import {
   Table,
   TableBody,
@@ -19,7 +21,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, PlusCircle, Trash2, Edit, Building as BuildingIcon, Home } from "lucide-react"; // Renamed Building to BuildingIcon
+import { MoreHorizontal, PlusCircle, Trash2, Edit, Building as BuildingIcon, Home, Loader2 } from "lucide-react";
  import {
    AlertDialog,
    AlertDialogAction,
@@ -32,55 +34,128 @@ import { MoreHorizontal, PlusCircle, Trash2, Edit, Building as BuildingIcon, Hom
    AlertDialogTrigger,
  } from "@/components/ui/alert-dialog";
  import { toast } from '@/hooks/use-toast';
- import type { Building, HousingComplex } from '@/types/meter'; // Use updated Building type
- import { Badge } from '@/components/ui/badge'; // Import Badge
+ import { Badge } from '@/components/ui/badge';
+ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+ import type { BuildingLookupDto, ComplexLookupDto } from '@/types/dto/lookup';
 
-// Mock data (replace with API calls) - Added 'type' field
-const mockBuildings: (Building & { complexName?: string })[] = [
-  { id: 'bldgA', name: 'Block A', housingComplexId: 'complexAlpha', complexName: 'Complex Alpha', type: 'Flats' },
-  { id: 'bldgBX12', name: 'BX/12 Daisy', housingComplexId: 'complexAlpha', complexName: 'Complex Alpha', type: 'Flats' }, // Example matching invoice structure
-  { id: 'bldgB', name: 'Block B', housingComplexId: 'complexAlpha', complexName: 'Complex Alpha', type: 'Flats' },
-  { id: 'bldgC', name: 'Tower West', housingComplexId: 'complexBeta', complexName: 'Beta Residences', type: 'Flats' },
-  { id: 'bldgG1', name: 'Garden Villa 1', housingComplexId: 'complexGamma', complexName: 'Gamma Gardens', type: 'Villa' },
-  { id: 'bldgDpx1', name: 'Duplex East 1', housingComplexId: 'complexAlpha', complexName: 'Complex Alpha', type: 'Duplex' },
-  { id: 'bldgBung1', name: 'Rose Bungalow', housingComplexId: 'complexBeta', complexName: 'Beta Residences', type: 'Bungalow' },
-];
-const mockComplexes: HousingComplex[] = [ // Needed for filtering/adding
-  { id: 'complexAlpha', name: 'Complex Alpha', realEstateCompanyId: 'comp1', address: '123 Main St' },
-  { id: 'complexBeta', name: 'Beta Residences', realEstateCompanyId: 'comp1', address: '456 Oak Ave' },
-  { id: 'complexGamma', name: 'Gamma Gardens', realEstateCompanyId: 'comp2', address: '789 Pine Rd' },
-];
+// --- React Query Functions ---
+
+// Backend DTOs might differ slightly, adjust fetch function return types if needed
+interface BackendBuildingDto {
+  id: string;
+  name: string;
+  housingComplexId: string;
+  housingComplexName?: string; // Assuming backend provides this denormalized name
+  type: string;
+}
+
+interface BackendComplexDto {
+    id: string;
+    name: string;
+    // other fields...
+}
+
+const fetchBuildings = async (): Promise<BackendBuildingDto[]> => {
+    console.log("Fetching buildings...");
+    // Assuming a new endpoint `/api/buildings` that returns all buildings with complex names
+    const { data } = await api.get<BackendBuildingDto[]>('/buildings');
+    console.log(`Fetched ${data.length} buildings.`);
+    return data;
+};
+
+const fetchComplexes = async (): Promise<BackendComplexDto[]> => {
+    console.log("Fetching complexes lookup...");
+    const { data } = await api.get<BackendComplexDto[]>('/lookup/complexes');
+    console.log(`Fetched ${data.length} complexes.`);
+    return data;
+};
+
+const deleteBuilding = async (buildingId: string): Promise<void> => {
+    console.log(`Deleting building ${buildingId} via API...`);
+    await api.delete(`/buildings/${buildingId}`); // Assuming a DELETE endpoint
+    console.log(`Building ${buildingId} deleted successfully.`);
+};
+
+// Add mutation functions for create/update if a modal is implemented
+
 
 export default function AdminBuildingsPage() {
-  const [buildings, setBuildings] = useState<(Building & { complexName?: string })[]>(mockBuildings);
+  const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState('');
 
-  // TODO: Add filtering by complex
+  // --- Data Fetching ---
+  const { data: buildings = [], isLoading: isLoadingBuildings, error: buildingsError } = useQuery<BackendBuildingDto[]>({
+    queryKey: ['buildings'],
+    queryFn: fetchBuildings,
+  });
 
-  const handleDeleteBuilding = async (buildingId: string) => {
-    console.log(`Deleting building ${buildingId}`);
-    // TODO: Add API call to delete
-    await new Promise(resolve => setTimeout(resolve, 500));
-    setBuildings(prev => prev.filter(b => b.id !== buildingId));
-    toast({ title: "Building Deleted", description: "The building record has been removed." });
-    return true;
-  };
+  const { data: complexes = [], isLoading: isLoadingComplexes } = useQuery<BackendComplexDto[]>({
+     queryKey: ['complexesLookup'],
+     queryFn: fetchComplexes,
+     staleTime: Infinity, // Complexes don't change often
+   });
+
+   // --- Mutations ---
+   const deleteMutation = useMutation({
+     mutationFn: deleteBuilding,
+     onSuccess: (_, buildingId) => {
+       toast({ title: "Building Deleted", description: "The building record has been removed." });
+       queryClient.invalidateQueries({ queryKey: ['buildings'] }); // Refetch buildings list
+     },
+     onError: (error: any, buildingId) => {
+       console.error(`Error deleting building ${buildingId}:`, error);
+       toast({
+         title: 'Error Deleting Building',
+         description: error.response?.data?.message || error.message || 'Could not remove the building.',
+         variant: 'destructive',
+       });
+     },
+   });
+
 
   const filteredBuildings = buildings.filter(bldg =>
      bldg.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-     (bldg.complexName && bldg.complexName.toLowerCase().includes(searchTerm.toLowerCase())) ||
-     (bldg.type && bldg.type.toLowerCase().includes(searchTerm.toLowerCase())) // Filter by type
+     (bldg.housingComplexName && bldg.housingComplexName.toLowerCase().includes(searchTerm.toLowerCase())) ||
+     (bldg.type && bldg.type.toLowerCase().includes(searchTerm.toLowerCase()))
   );
+
+   // --- Loading and Error States ---
+   if (isLoadingBuildings || isLoadingComplexes) {
+      return (
+        <div className="space-y-6">
+          <h1 className="text-3xl font-bold flex items-center gap-2"><BuildingIcon /> Manage Buildings</h1>
+          <Card>
+            <CardHeader>
+              <CardTitle>Loading Data...</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+            </CardContent>
+          </Card>
+        </div>
+      );
+    }
+
+    if (buildingsError) {
+         return (
+             <div className="space-y-6">
+                 <h1 className="text-3xl font-bold flex items-center gap-2"><BuildingIcon /> Manage Buildings</h1>
+                 <Card className="border-destructive">
+                     <CardHeader><CardTitle className="text-destructive">Error Loading Buildings</CardTitle></CardHeader>
+                     <CardContent><p>Could not load building data. Please try again later. Error: {buildingsError.message}</p></CardContent>
+                 </Card>
+             </div>
+         );
+     }
 
    return (
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row items-center justify-between gap-4">
         <h1 className="text-3xl font-bold flex items-center gap-2"><BuildingIcon /> Manage Buildings</h1>
          <div className="flex gap-2">
-           <Button>
+           <Button disabled> {/* TODO: Implement Add Building Modal */}
              <PlusCircle className="mr-2 h-4 w-4" /> Add New Building
            </Button>
-           {/* TODO: Add Building Modal/Form */}
          </div>
       </div>
 
@@ -97,7 +172,7 @@ export default function AdminBuildingsPage() {
             <TableRow>
               <TableHead>Building Name</TableHead>
               <TableHead>Housing Complex</TableHead>
-              <TableHead>Building Type</TableHead> {/* New column */}
+              <TableHead>Building Type</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -109,17 +184,18 @@ export default function AdminBuildingsPage() {
                   <TableCell>
                      <div className="flex items-center gap-2">
                         <Home className="h-4 w-4 text-muted-foreground"/>
-                        {bldg.complexName || bldg.housingComplexId} {/* Show name if available */}
+                        {/* Prefer backend-provided name, fall back to ID */}
+                        {bldg.housingComplexName || complexes.find(c => c.id === bldg.housingComplexId)?.name || bldg.housingComplexId}
                      </div>
                   </TableCell>
                    <TableCell>
                       {bldg.type ? <Badge variant="secondary">{bldg.type}</Badge> : <span className="text-muted-foreground">N/A</span>}
-                   </TableCell> {/* New cell */}
+                   </TableCell>
                   <TableCell className="text-right">
                     <AlertDialog>
                        <DropdownMenu>
                          <DropdownMenuTrigger asChild>
-                           <Button variant="ghost" className="h-8 w-8 p-0">
+                           <Button variant="ghost" className="h-8 w-8 p-0" disabled={deleteMutation.isPending && deleteMutation.variables === bldg.id}>
                              <span className="sr-only">Open menu</span>
                              <MoreHorizontal className="h-4 w-4" />
                            </Button>
@@ -128,11 +204,11 @@ export default function AdminBuildingsPage() {
                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
                            <DropdownMenuItem
                               onClick={() => console.log(`Editing building ${bldg.id}`)} // Trigger edit modal
+                              disabled // TODO: Implement Edit Modal
                            >
                              <Edit className="mr-2 h-4 w-4" />
                              Edit Details
                            </DropdownMenuItem>
-                           {/* Add link to view Units within building? */}
                            <DropdownMenuSeparator />
                            <AlertDialogTrigger asChild>
                               <DropdownMenuItem className="text-destructive focus:text-destructive focus:bg-destructive/10">
@@ -149,15 +225,17 @@ export default function AdminBuildingsPage() {
                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
                            <AlertDialogDescription>
                              This action cannot be undone. This will permanently delete the building record
-                             for <span className="font-semibold">{bldg.name}</span> in complex {bldg.complexName}. Associated units and meters will also be affected or orphaned.
+                             for <span className="font-semibold">{bldg.name}</span> in complex {bldg.housingComplexName || bldg.housingComplexId}. Associated units and meters will also be affected or orphaned.
                            </AlertDialogDescription>
                          </AlertDialogHeader>
                          <AlertDialogFooter>
                            <AlertDialogCancel>Cancel</AlertDialogCancel>
                            <AlertDialogAction
                               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                              onClick={() => handleDeleteBuilding(bldg.id)}
+                              onClick={() => deleteMutation.mutate(bldg.id)}
+                              disabled={deleteMutation.isPending}
                             >
+                             {deleteMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                              Delete Building
                            </AlertDialogAction>
                          </AlertDialogFooter>
@@ -168,7 +246,7 @@ export default function AdminBuildingsPage() {
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={4} className="h-24 text-center"> {/* Adjusted colspan */}
+                <TableCell colSpan={4} className="h-24 text-center">
                   No buildings found matching your criteria.
                 </TableCell>
               </TableRow>
@@ -176,7 +254,7 @@ export default function AdminBuildingsPage() {
           </TableBody>
         </Table>
       </div>
-       {/* Add Pagination component here if needed */}
+       {/* TODO: Add Pagination component here if needed */}
     </div>
   );
 }

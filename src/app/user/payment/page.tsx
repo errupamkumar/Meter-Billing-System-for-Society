@@ -1,4 +1,3 @@
-// @ts-nocheck
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -23,10 +22,11 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/hooks/use-toast';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { CreditCard, Lock, Loader2, ArrowLeft } from 'lucide-react';
 import { processPayment, type PaymentInfo, type PaymentResult } from '@/services/payment'; // Import mock service
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation'; // Import useSearchParams
 
 // More robust schema for payment details
 const paymentSchema = z.object({
@@ -42,24 +42,21 @@ const paymentSchema = z.object({
     .max(4, { message: "CVC must be 3 or 4 digits." })
     .regex(/^\d+$/, { message: "CVC must contain only digits." }),
   cardholderName: z.string().min(1, { message: "Cardholder name is required." }),
-  // Amount should ideally be fetched or confirmed, not directly entered by user here for bill payment
-  // amount: z.coerce.number().positive({ message: "Amount must be positive." }),
 });
 
 type PaymentFormValues = z.infer<typeof paymentSchema>;
 
-// Mock data for current bill (replace with actual fetch)
-const mockBill = {
-  amountDue: 45.67,
-  dueDate: "2024-08-15",
-  billId: "BILL-2024-07-XYZ",
-};
-
-
 export default function UserPaymentPage() {
+  const searchParams = useSearchParams();
+  const billId = searchParams.get('billId');
+  const amountParam = searchParams.get('amount');
+  const amountDue = amountParam ? parseFloat(amountParam) : null;
+
   const [isLoading, setIsLoading] = useState(false);
   const [paymentResult, setPaymentResult] = useState<PaymentResult | null>(null);
-  const [billDetails] = useState(mockBill); // Replace with fetched data
+
+  // TODO: Optionally fetch full bill details using billId if more info is needed
+  // const { data: billDetails, isLoading: isLoadingBill } = useQuery({ ... });
 
   const form = useForm<PaymentFormValues>({
     resolver: zodResolver(paymentSchema),
@@ -68,28 +65,39 @@ export default function UserPaymentPage() {
       expiryDate: '',
       cvc: '',
       cardholderName: '',
-      // amount: billDetails.amountDue, // Pre-fill amount
     },
   });
 
+  useEffect(() => {
+    if (!billId || amountDue === null || isNaN(amountDue)) {
+        toast({
+            title: "Missing Payment Information",
+            description: "Could not load bill details for payment. Please navigate from the bills page.",
+            variant: "destructive"
+        });
+        // Optionally redirect back
+        // router.push('/user/bills');
+    }
+  }, [billId, amountDue]);
+
+
   const onSubmit = async (values: PaymentFormValues) => {
+    if (amountDue === null) return; // Should not happen if validation is correct
+
     setIsLoading(true);
     setPaymentResult(null);
 
     const paymentInfo: PaymentInfo = {
-      amount: billDetails.amountDue,
-      currency: 'USD', // Assuming USD
+      amount: amountDue,
+      currency: 'USD', // Assuming USD - Fetch currency from backend/settings if needed
       paymentMethod: 'Credit Card', // Based on form
-      // Include more details like bill ID, user ID, etc.
-      // paymentMethodDetails: values, // Send card details securely (requires proper handling!)
+      // Include billId for backend processing
+      // metadata: { billId: billId },
     };
 
     // --- WARNING ---
-    // NEVER handle raw credit card details directly in your frontend like this in production.
-    // Use a secure payment gateway provider (Stripe, Braintree, etc.) and their SDKs/Elements.
-    // The `processPayment` function here is a MOCK and does NOT securely handle payments.
-    // The card details should be tokenized by the payment provider on the client-side
-    // and only the token sent to your backend.
+    // As before, DO NOT handle raw credit card details like this in production.
+    // Use a secure payment gateway.
     // --- --- --- ---
 
     try {
@@ -100,10 +108,8 @@ export default function UserPaymentPage() {
       if (result.success) {
         toast({
           title: 'Payment Successful',
-          description: `Transaction ID: ${result.transactionId}. Your payment of $${billDetails.amountDue.toFixed(2)} was processed.`,
+          description: `Transaction ID: ${result.transactionId}. Your payment of $${amountDue.toFixed(2)} was processed.`,
         });
-        // Optionally redirect or update UI state
-        // form.reset(); // Don't reset sensitive fields automatically
       } else {
         toast({
           title: 'Payment Failed',
@@ -124,6 +130,26 @@ export default function UserPaymentPage() {
     }
   };
 
+  if (!billId || amountDue === null || isNaN(amountDue)) {
+     // Display a message or redirect if bill info is missing
+     return (
+         <div className="space-y-6">
+             <h1 className="text-3xl font-bold">Make a Payment</h1>
+             <Card className="max-w-lg mx-auto border-destructive">
+                 <CardHeader>
+                     <CardTitle className="text-destructive">Invalid Payment Request</CardTitle>
+                 </CardHeader>
+                 <CardContent>
+                     <p>Bill information is missing or invalid. Please initiate payment from the 'View Bills' page.</p>
+                     <Button variant="outline" asChild className="mt-4">
+                         <Link href="/user/bills">Go to Bills</Link>
+                     </Button>
+                 </CardContent>
+             </Card>
+         </div>
+     );
+   }
+
   return (
     <div className="space-y-6">
       <h1 className="text-3xl font-bold">Make a Payment</h1>
@@ -132,7 +158,7 @@ export default function UserPaymentPage() {
          <CardHeader>
             <CardTitle>Pay Your Bill</CardTitle>
             <CardDescription>
-              Securely pay your outstanding balance of <span className="font-semibold">${billDetails.amountDue.toFixed(2)}</span>.
+              Securely pay your outstanding balance of <span className="font-semibold">${amountDue.toFixed(2)}</span> for Bill #{billId}.
             </CardDescription>
          </CardHeader>
         <CardContent>
@@ -231,7 +257,7 @@ export default function UserPaymentPage() {
                     ) : (
                         <div className="flex items-center gap-2">
                         <CreditCard />
-                        <span>Pay ${billDetails.amountDue.toFixed(2)}</span>
+                        <span>Pay ${amountDue.toFixed(2)}</span>
                         </div>
                     )}
                     </Button>

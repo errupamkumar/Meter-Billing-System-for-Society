@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { api } from '@/lib/api';
 import {
   Table,
   TableBody,
@@ -19,7 +21,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, PlusCircle, Trash2, Edit, UserPlus, Filter, KeyRound } from "lucide-react";
+import { MoreHorizontal, PlusCircle, Trash2, Edit, UserPlus, Filter, KeyRound, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
    AlertDialog,
@@ -33,34 +35,61 @@ import {
    AlertDialogTrigger,
  } from "@/components/ui/alert-dialog";
 import { toast } from '@/hooks/use-toast';
-import type { User } from '@/types/meter'; // Use the User type from meter types
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-// Mock data structure for user accounts (replace with API call and state management)
-const mockUsers: User[] = [
-  { id: 'userAdmin1', name: 'Alice Admin', email: 'alice@example.com', role: 'admin', status: 'active' },
-  { id: 'userStaff1', name: 'Bob Staff', email: 'bob@example.com', role: 'staff', status: 'active' },
-  { id: 'userStaff2', name: 'Eve Staff', email: 'eve@example.com', role: 'staff', status: 'active' },
-  { id: 'userResident1', name: 'Shiree Zafar', email: 'shiree@example.com', role: 'resident', status: 'active' },
-  { id: 'userResident2', name: 'David Resident', email: 'david@example.com', role: 'resident', status: 'inactive' },
-  { id: 'userResident3', name: 'Fiona Tenant', email: 'fiona@example.com', role: 'resident', status: 'active' },
-  { id: 'userResident4', name: 'Gaurav Gupta', email: 'gaurav@example.com', role: 'resident', status: 'active' },
-];
+// Interface matching backend User DTO
+interface UserDto {
+  id: string;
+  name: string;
+  email: string;
+  role: 'ADMIN' | 'STAFF' | 'RESIDENT'; // Match backend enum casing
+  status: 'ACTIVE' | 'INACTIVE'; // Match backend enum casing
+}
 
+// --- React Query Functions ---
+
+const fetchUsers = async (): Promise<UserDto[]> => {
+    console.log("Fetching users...");
+    const { data } = await api.get<UserDto[]>('/users'); // Assuming /api/users endpoint
+    console.log(`Fetched ${data.length} users.`);
+    return data;
+};
+
+const deleteUser = async (userId: string): Promise<void> => {
+    console.log(`Deleting user account ${userId} via API...`);
+    await api.delete(`/users/${userId}`); // Assuming DELETE /api/users/{id} endpoint
+    console.log(`User account ${userId} deleted successfully.`);
+};
+
+// Add mutation functions for create/update if a modal is implemented
 
 export default function AdminUsersPage() {
-  const [users, setUsers] = useState<User[]>(mockUsers); // Replace with actual state management
+  const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterRole, setFilterRole] = useState<'all' | 'admin' | 'staff' | 'resident'>('all');
+  const [filterRole, setFilterRole] = useState<'all' | 'ADMIN' | 'STAFF' | 'RESIDENT'>('all');
 
-  // Mock delete function (replace with API call)
-  const handleDeleteUser = async (userId: string) => {
-    console.log(`Deleting user account ${userId}`);
-     // TODO: API call to delete user. Also consider implications on UnitResident table (CASCADE DELETE?)
-     await new Promise(resolve => setTimeout(resolve, 500)); // Simulate API delay
-     setUsers(prevUsers => prevUsers.filter(user => user.id !== userId));
-     toast({ title: "User Account Deleted", description: "The user account has been removed successfully." });
-     return true; // Assume success
-  };
+  // --- Data Fetching ---
+  const { data: users = [], isLoading, error } = useQuery<UserDto[]>({
+    queryKey: ['users'],
+    queryFn: fetchUsers,
+  });
+
+  // --- Mutations ---
+  const deleteMutation = useMutation({
+    mutationFn: deleteUser,
+    onSuccess: (_, userId) => {
+      toast({ title: "User Account Deleted", description: "The user account has been removed successfully." });
+      queryClient.invalidateQueries({ queryKey: ['users'] }); // Refetch users list
+    },
+    onError: (error: any, userId) => {
+      console.error(`Error deleting user account ${userId}:`, error);
+      toast({
+        title: 'Error Deleting User',
+        description: error.response?.data?.message || error.message || 'Could not remove the user account.',
+        variant: 'destructive',
+      });
+    },
+  });
 
   const filteredUsers = users.filter(user => {
      const matchesSearch = user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -69,27 +98,55 @@ export default function AdminUsersPage() {
      return matchesSearch && matchesRole;
   });
 
-  const getRoleBadgeVariant = (role: User['role']): 'default' | 'secondary' | 'outline' => {
+  const getRoleBadgeVariant = (role: UserDto['role']): 'default' | 'secondary' | 'outline' => {
      switch (role) {
-       case 'admin': return 'default';
-       case 'staff': return 'secondary';
-       case 'resident': return 'outline';
+       case 'ADMIN': return 'default';
+       case 'STAFF': return 'secondary';
+       case 'RESIDENT': return 'outline';
        default: return 'outline';
      }
    };
+
+  // --- Loading and Error States ---
+  if (isLoading) {
+    return (
+      <div className="space-y-6">
+        <h1 className="text-3xl font-bold flex items-center gap-2"><KeyRound /> Manage User Accounts</h1>
+        <Card>
+          <CardHeader>
+            <CardTitle>Loading Users...</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="space-y-6">
+        <h1 className="text-3xl font-bold flex items-center gap-2"><KeyRound /> Manage User Accounts</h1>
+        <Card className="border-destructive">
+          <CardHeader><CardTitle className="text-destructive">Error Loading Users</CardTitle></CardHeader>
+          <CardContent><p>Could not load user account data. Please try again later. Error: {error.message}</p></CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row items-center justify-between gap-4">
         <h1 className="text-3xl font-bold flex items-center gap-2"><KeyRound /> Manage User Accounts</h1>
          <div className="flex gap-2">
-           <Button>
+           <Button disabled> {/* TODO: Implement Add User Modal */}
              <UserPlus className="mr-2 h-4 w-4" /> Add New User Account
            </Button>
-           {/* Add User Modal/Form would be triggered here */}
          </div>
       </div>
-       <p className="text-muted-foreground">Manage login credentials, roles, and account status. Unit assignments are managed separately (e.g., on the 'Units' page or a dedicated resident management page).</p>
+       <p className="text-muted-foreground">Manage login credentials, roles, and account status. Unit assignments are managed separately.</p>
 
       <div className="flex flex-col md:flex-row items-center gap-4">
          <Input
@@ -102,16 +159,16 @@ export default function AdminUsersPage() {
             <DropdownMenuTrigger asChild>
               <Button variant="outline">
                 <Filter className="mr-2 h-4 w-4" />
-                Filter by Role ({filterRole === 'all' ? 'All' : filterRole.charAt(0).toUpperCase() + filterRole.slice(1)})
+                Filter by Role ({filterRole === 'all' ? 'All' : filterRole.charAt(0) + filterRole.slice(1).toLowerCase()})
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>Filter by Role</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={() => setFilterRole('all')}>All Roles</DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => setFilterRole('admin')}>Admin</DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => setFilterRole('staff')}>Staff</DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => setFilterRole('resident')}>Resident</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setFilterRole('ADMIN')}>Admin</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setFilterRole('STAFF')}>Staff</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setFilterRole('RESIDENT')}>Resident</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
       </div>
@@ -135,19 +192,19 @@ export default function AdminUsersPage() {
                   <TableCell>{user.email}</TableCell>
                   <TableCell>
                      <Badge variant={getRoleBadgeVariant(user.role)}>
-                      {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
+                      {user.role.charAt(0) + user.role.slice(1).toLowerCase()}
                     </Badge>
                   </TableCell>
                   <TableCell>
-                    <Badge variant={user.status === 'active' ? 'secondary' : 'destructive'}>
-                        {user.status.charAt(0).toUpperCase() + user.status.slice(1)}
+                    <Badge variant={user.status === 'ACTIVE' ? 'secondary' : 'destructive'}>
+                        {user.status.charAt(0) + user.status.slice(1).toLowerCase()}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right">
                     <AlertDialog>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" className="h-8 w-8 p-0">
+                          <Button variant="ghost" className="h-8 w-8 p-0" disabled={deleteMutation.isPending && deleteMutation.variables === user.id}>
                             <span className="sr-only">Open menu</span>
                             <MoreHorizontal className="h-4 w-4" />
                           </Button>
@@ -156,13 +213,12 @@ export default function AdminUsersPage() {
                           <DropdownMenuLabel>Actions</DropdownMenuLabel>
                           <DropdownMenuItem
                              onClick={() => console.log(`Editing user ${user.id}`)} // Trigger edit modal/form
+                             disabled // TODO: Implement Edit User Modal
                           >
                             <Edit className="mr-2 h-4 w-4" />
                             Edit Account
                           </DropdownMenuItem>
-                           {/* Maybe add 'Reset Password' or 'Change Role' actions here */}
                           <DropdownMenuSeparator />
-                           {/* Wrap Delete in AlertDialogTrigger */}
                            <AlertDialogTrigger asChild>
                              <DropdownMenuItem className="text-destructive focus:text-destructive focus:bg-destructive/10">
                                <Trash2 className="mr-2 h-4 w-4" />
@@ -179,15 +235,17 @@ export default function AdminUsersPage() {
                           <AlertDialogDescription>
                             This action cannot be undone. This will permanently delete the user account
                              for <span className="font-semibold">{user.name} ({user.email})</span> and remove their login access.
-                             This may also remove their association with any units (check database constraints).
+                             This may also remove their association with any units.
                           </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
                           <AlertDialogCancel>Cancel</AlertDialogCancel>
                           <AlertDialogAction
                              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                             onClick={() => handleDeleteUser(user.id)}
+                             onClick={() => deleteMutation.mutate(user.id)}
+                             disabled={deleteMutation.isPending}
                            >
+                            {deleteMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                             Delete User Account
                           </AlertDialogAction>
                         </AlertDialogFooter>

@@ -4,6 +4,15 @@
 
 import type { Meter, Bill } from '@/types/meter'; // Import base types if needed for enums
 
+// --- User ---
+export interface UserDto {
+  id: string;
+  name: string;
+  email: string;
+  role: 'ADMIN' | 'STAFF' | 'RESIDENT'; // Match backend enum casing
+  status: 'ACTIVE' | 'INACTIVE'; // Match backend enum casing
+}
+
 // --- Meter & Readings ---
 
 export interface MeterDto {
@@ -11,8 +20,8 @@ export interface MeterDto {
     type: 'UNIT' | 'BUILDING_COMMON' | 'COMPLEX_COMMON'; // Match backend enum names
     ownerId: string;
     locationDescription: string;
-    lastReading?: number | string; // Backend might send BigDecimal as string
-    lastReadingDate?: string; // ISO string
+    lastReading?: number | string | null; // Backend might send BigDecimal as string or null
+    lastReadingDate?: string | null; // ISO string or null
     buildingId?: string;
     complexId?: string;
     unitNumber?: string;
@@ -29,7 +38,7 @@ export interface MeterReadingDto {
     readingDate: string; // ISO string (LocalDateTime)
     enteredByUserId?: string;
     enteredByUserName?: string;
-    notes?: string;
+    notes?: string | null;
     flagged?: boolean;
 }
 
@@ -37,7 +46,7 @@ export interface MeterReadingDto {
 export interface MeterReadingRequest {
     readingValue: number; // Send as number
     readingDate: string; // Send as ISO string (e.g., yyyy-MM-dd'T'HH:mm:ss)
-    notes?: string;
+    notes?: string | null;
 }
 
 
@@ -71,9 +80,9 @@ export interface BillDetailsLineItemDto {
     id: string;
     billItemConfigId?: string | null;
     description: string;
-    rate?: number | string; // BigDecimal likely comes as string
+    rate?: number | string | null; // BigDecimal likely comes as string or null
     rateUnit?: string | null;
-    quantity?: number | string; // BigDecimal likely comes as string
+    quantity?: number | string | null; // BigDecimal likely comes as string or null
     calculationBasis: 'AREA' | 'FIXED_AMOUNT' | 'USAGE' | 'OTHER';
     isTaxable: boolean;
     taxableAmount: number | string; // BigDecimal likely comes as string
@@ -110,12 +119,12 @@ export interface BillDto {
     details: BillDetailsLineItemDto[];
     taxableAmountTotal: number | string; // BigDecimal
     nonTaxableAmountTotal: number | string; // BigDecimal
-    cgstRate?: number | string; // BigDecimal
-    sgstRate?: number | string; // BigDecimal
-    igstRate?: number | string; // BigDecimal
+    cgstRate?: number | string | null; // BigDecimal
+    sgstRate?: number | string | null; // BigDecimal
+    igstRate?: number | string | null; // BigDecimal
     cgstAmount: number | string; // BigDecimal
     sgstAmount: number | string; // BigDecimal
-    igstAmount?: number | string; // BigDecimal
+    igstAmount?: number | string | null; // BigDecimal
     totalGstAmount: number | string; // BigDecimal
 
     // Status
@@ -123,8 +132,8 @@ export interface BillDto {
     paymentDate?: string | null; // ISO DateTime string
 
     // Electricity Context
-    usageKwh?: number | string; // BigDecimal
-    billingRatePerKwh?: number | string; // BigDecimal
+    usageKwh?: number | string | null; // BigDecimal
+    billingRatePerKwh?: number | string | null; // BigDecimal
     startReading?: MeterReadingDto | null;
     endReading?: MeterReadingDto | null;
 

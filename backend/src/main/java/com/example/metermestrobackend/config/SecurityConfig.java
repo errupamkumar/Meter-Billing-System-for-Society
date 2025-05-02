@@ -48,6 +48,9 @@ public class SecurityConfig {
             .csrf(AbstractHttpConfigurer::disable) // Disable CSRF for stateless JWT-based APIs
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)) // Use stateless sessions for JWT
             .authorizeHttpRequests(auth -> auth
+                // Allow other requests (like frontend static files if served by backend - adjust if needed)
+                .anyRequest().permitAll()
+
                 // Permit OPTIONS requests globally for CORS preflight
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll() // Allow login requests

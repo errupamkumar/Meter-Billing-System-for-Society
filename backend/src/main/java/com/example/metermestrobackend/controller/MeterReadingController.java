@@ -33,6 +33,7 @@ public class MeterReadingController {
             @RequestParam(required = false) Boolean flagged,
             Pageable pageable) {
 
+        log.info("searchReadings method called");
         log.info("GET /api/meter-readings/search called with params - meterId: {}, startDate: {}, endDate: {}, flagged: {}, pageable: {}",
                  meterId, startDate, endDate, flagged, pageable);
 

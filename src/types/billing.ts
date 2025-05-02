@@ -41,8 +41,8 @@ export interface Bill {
   dueDate: string; // ISO date string
 
   // Period Information (derived from readings)
-  billPeriodStart: string; // ISO date string (date of previous reading)
-  billPeriodEnd: string; // ISO date string (date of current reading)
+  billPeriodStart: string; // ISO date string (start of billing month)
+  billPeriodEnd: string; // ISO date string (end of billing month)
 
   // Amount Summary Block
   previousDues: number;
@@ -80,6 +80,8 @@ export interface Bill {
   usageKwh?: number; // kWh consumed during the period (informational)
   billingRatePerKwh?: number; // Electricity rate applied (informational)
   gstRate?: number; // GST rate used for calculation
+  readingStartDateUsed?: string; // Actual date of the start reading used
+  readingEndDateUsed?: string; // Actual date of the end reading used
 
   // Denormalized data for easy display in the preview
   unitDetails?: Unit; // Unit now includes areaSqFt implicitly via the updated Unit type definition
@@ -88,4 +90,3 @@ export interface Bill {
   companyDetails?: RealEstateCompany & { logoUrl?: string, regnNo?: string, pan?: string, gstin?: string, sac?: string }; // Added more fields
   userDetails?: { id: string; name: string; }; // Simplified user details for display
 }
-```

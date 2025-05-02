@@ -89,7 +89,7 @@ public class BillingService {
            log.warn("Unit {} is vacant. Cannot generate bill.", unitId);
            throw new IllegalStateException("Cannot generate bill for vacant unit: " + unit.getNumber());
         }
-        User primaryResident = findPrimaryResident(residents); // Get primary resident for bill details
+        // User primaryResident = findPrimaryResident(residents); // Get primary resident for bill details
 
         LocalDate billingPeriodStart = LocalDate.of(year, month, 1);
         LocalDate billingPeriodEnd = billingPeriodStart.withDayOfMonth(billingPeriodStart.lengthOfMonth());
@@ -99,11 +99,12 @@ public class BillingService {
         log.debug("Billing Period: {} to {}", billingPeriodStart, billingPeriodEnd);
 
         // 1. Fetch Global Settings
-        GlobalBillingSettings settings = globalSettingsService.getCurrentSettings();
-        BigDecimal gstRateDecimal = settings.getGstRate().divide(BigDecimal.valueOf(100), 4, RoundingMode.HALF_UP);
+        GlobalSettingsService.GlobalBillingSettings settings = globalSettingsService.getCurrentSettings();
+        // Use record accessor method gstRate() instead of getGstRate()
+        BigDecimal gstRateDecimal = settings.gstRate().divide(BigDecimal.valueOf(100), 4, RoundingMode.HALF_UP);
         BigDecimal cgstRate = gstRateDecimal.divide(BigDecimal.valueOf(2), 4, RoundingMode.HALF_UP);
         BigDecimal sgstRate = gstRateDecimal.divide(BigDecimal.valueOf(2), 4, RoundingMode.HALF_UP);
-        log.debug("Fetched Global Settings: GST Rate={}%, CGST={}, SGST={}", settings.getGstRate(), cgstRate.multiply(BigDecimal.valueOf(100)), sgstRate.multiply(BigDecimal.valueOf(100)));
+        log.debug("Fetched Global Settings: GST Rate={}%, CGST={}, SGST={}", settings.gstRate(), cgstRate.multiply(BigDecimal.valueOf(100)), sgstRate.multiply(BigDecimal.valueOf(100)));
 
 
         // 2. Fetch Applicable Bill Item Configs

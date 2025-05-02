@@ -19,8 +19,9 @@ public interface MeterRepository extends JpaRepository<Meter, String> {
     Optional<Meter> findByUnitIdAndType(String unitId, Meter.MeterType type);
 
     // Fetch meters relevant for a building (its common meters)
-    List<Meter> findByBuildingIdAndType(String buildingId, Meter.MeterType type);
+    // Already defined: List<Meter> findByBuildingIdAndType(String buildingId, Meter.MeterType type);
 
     // Fetch meters relevant for a complex (its common meters)
-    List<Meter> findByComplexIdAndType(String complexId, Meter.MeterType type);
+    // Removed duplicate: List<Meter> findByComplexIdAndType(String complexId, Meter.MeterType type);
 }
+

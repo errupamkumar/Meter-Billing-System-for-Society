@@ -16,6 +16,12 @@ const nextConfig: NextConfig = {
         port: '',
         pathname: '/**',
       },
+      { // Added for SRM Logo
+        protocol: 'https',
+        hostname: 'assets.zyrosite.com',
+        port: '',
+        pathname: '/**',
+      },
     ],
   },
 };

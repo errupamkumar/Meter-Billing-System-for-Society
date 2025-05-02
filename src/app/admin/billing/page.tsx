@@ -43,57 +43,64 @@ import {
 import { format, parseISO, isValid } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { CalendarIcon } from 'lucide-react';
-import type { HousingComplex, Building } from '@/types/meter'; // Import relevant types
-import type { BillItemConfig } from '@/types/billing'; // Import the new config type
+import type { HousingComplex, Building } from '@/types/meter'; // Keep for potential dropdown data shape if needed
+import type { BillItemConfigDto, CreateBillItemConfigDto, UpdateBillItemConfigDto } from '@/types/dto'; // Import DTOs
+import { api } from '@/lib/api'; // Import API client
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import type { ComplexLookupDto } from '@/types/dto/lookup';
 
-// --- Mock Data (Replace with API/React Query) ---
-const mockComplexes: HousingComplex[] = [
-  { id: 'complexAlpha', name: 'ASHIANA RESIDENCY, GREENS', realEstateCompanyId: 'comp1', address: '...', state: 'Jharkhand', stateCode: '20' },
-  { id: 'complexBeta', name: 'Beta Residences', realEstateCompanyId: 'comp1', address: '...' },
-];
-// Building types could be fetched dynamically or predefined
+// --- Data Fetching (React Query) ---
+
+const fetchBillItemConfigs = async (): Promise<BillItemConfigDto[]> => {
+    log.info("Fetching billing configurations...");
+    const { data } = await api.get<BillItemConfigDto[]>('/billing-config');
+    log.info(`Fetched ${data.length} configurations.`);
+    return data;
+};
+
+const fetchComplexesLookup = async (): Promise<ComplexLookupDto[]> => {
+    log.info("Fetching complexes lookup...");
+    const { data } = await api.get<ComplexLookupDto[]>('/lookup/complexes');
+     log.info(`Fetched ${data.length} complexes.`);
+    return data;
+};
+
+// Assuming backend provides these, otherwise define here
 const buildingTypes = ['Flats', 'Bungalow', 'Duplex', 'Villa'];
-const calculationBasisOptions = ['area', 'fixed_amount', 'usage'];
-const rateUnitOptions = ['sq.ft.', 'fixed', 'kWh'];
+const calculationBasisOptions = ['AREA', 'FIXED_AMOUNT', 'USAGE', 'OTHER']; // Match enum casing from backend
+const rateUnitOptions = ['sq.ft.', 'fixed', 'kWh', 'other']; // Ensure alignment with backend
 
-// Mock function to fetch current BillItemConfig (replace with API call)
-const fetchBillItemConfigs = async (): Promise<BillItemConfig[]> => {
-   console.log('Fetching billing configurations...');
-   await new Promise(resolve => setTimeout(resolve, 1000));
-   // Return sample data based on schema
-   return [
-     { id: 'cfg_fm_flats', description: 'Fixed Maintenance', housingComplexId: 'complexAlpha', buildingType: 'Flats', rate: 2.11, rateUnit: 'sq.ft.', calculationBasis: 'area', isTaxable: true, validFrom: '2024-01-01', validUntil: null, displayOrder: 10, sacCode: '995419' },
-     { id: 'cfg_cf_flats', description: 'Capital Fund', housingComplexId: 'complexAlpha', buildingType: 'Flats', rate: 0.16, rateUnit: 'sq.ft.', calculationBasis: 'area', isTaxable: true, validFrom: '2024-01-01', validUntil: null, displayOrder: 20, sacCode: '995419' },
-     { id: 'cfg_water', description: 'Water Charges', housingComplexId: 'complexAlpha', buildingType: null, rate: 500.00, rateUnit: 'fixed', calculationBasis: 'fixed_amount', isTaxable: false, validFrom: '2024-01-01', validUntil: null, displayOrder: 50, sacCode: null },
-     // Add more mock configs as needed
-   ];
+// --- Mutations (React Query) ---
+
+const createBillItemConfig = async (configData: CreateBillItemConfigDto): Promise<BillItemConfigDto> => {
+    log.info("Creating new billing config:", configData);
+    const { data } = await api.post<BillItemConfigDto>('/billing-config', configData);
+     log.info("Config created:", data);
+    return data;
 };
 
-// Mock function to save/update BillItemConfig (replace with API call)
-const saveBillItemConfig = async (config: BillItemConfig): Promise<BillItemConfig> => {
-    console.log('Saving billing config:', config);
-    await new Promise(resolve => setTimeout(resolve, 500)); // Simulate API delay
-    // In a real API, generate/return ID if new, or confirm update
-    return { ...config, id: config.id || `cfg_new_${Date.now()}` };
+const updateBillItemConfig = async (configData: UpdateBillItemConfigDto): Promise<BillItemConfigDto> => {
+    log.info(`Updating billing config ${configData.id}:`, configData);
+    const { data } = await api.put<BillItemConfigDto>(`/billing-config/${configData.id}`, configData);
+    log.info("Config updated:", data);
+    return data;
 };
 
-// Mock function to delete BillItemConfig (replace with API call)
-const deleteBillItemConfig = async (configId: string): Promise<boolean> => {
-    console.log('Deleting billing config:', configId);
-    await new Promise(resolve => setTimeout(resolve, 500)); // Simulate API delay
-    return true; // Assume success
+const deleteBillItemConfig = async (configId: string): Promise<void> => {
+    log.info(`Deleting billing config: ${configId}`);
+    await api.delete(`/billing-config/${configId}`);
+    log.info(`Config ${configId} deleted.`);
 };
 
-
-// --- Zod Schema for BillItemConfig ---
-const billItemConfigSchema = z.object({
+// --- Zod Schema for Form ---
+const billItemConfigFormSchema = z.object({
     id: z.string().optional(), // Optional for new items
     description: z.string().min(3, { message: "Description must be at least 3 characters." }),
     housingComplexId: z.string().nullable().optional(), // Allow null or undefined
     buildingType: z.string().nullable().optional(),
-    rate: z.coerce.number().positive({ message: "Rate must be positive." }),
+    rate: z.coerce.number().positive({ message: "Rate must be positive." }), // Coerce string input to number
     rateUnit: z.string().min(1, { message: "Rate unit is required." }),
-    calculationBasis: z.string().min(1, { message: "Calculation basis is required." }),
+    calculationBasis: z.enum(['AREA', 'FIXED_AMOUNT', 'USAGE', 'OTHER']), // Use enum based on backend
     isTaxable: z.boolean().default(true),
     validFrom: z.date({ required_error: "Valid From date is required." }),
     validUntil: z.date().nullable().optional(),
@@ -106,16 +113,26 @@ const billItemConfigSchema = z.object({
 
 // Schema for the overall form managing multiple configs
 const billingConfigFormSchema = z.object({
-  configs: z.array(billItemConfigSchema)
+  configs: z.array(billItemConfigFormSchema)
 });
 
 type BillingConfigFormValues = z.infer<typeof billingConfigFormSchema>;
 
 
 export default function AdminBillingConfigPage() {
-  const [isLoading, setIsLoading] = useState(false);
-  const [isFetching, setIsFetching] = useState(true);
-  const [configs, setConfigs] = useState<BillItemConfig[]>([]); // State to hold fetched configs
+  const queryClient = useQueryClient();
+
+  // Fetch data using React Query
+  const { data: configs = [], isLoading: isLoadingConfigs, error: configsError } = useQuery<BillItemConfigDto[]>({
+    queryKey: ['billItemConfigs'],
+    queryFn: fetchBillItemConfigs,
+  });
+
+  const { data: complexes = [], isLoading: isLoadingComplexes } = useQuery<ComplexLookupDto[]>({
+     queryKey: ['complexesLookup'],
+     queryFn: fetchComplexesLookup,
+     staleTime: Infinity, // Complexes don't change often
+   });
 
   const form = useForm<BillingConfigFormValues>({
     resolver: zodResolver(billingConfigFormSchema),
@@ -129,30 +146,54 @@ export default function AdminBillingConfigPage() {
     name: "configs",
   });
 
-  // Fetch configs on mount
+  // Populate form when data loads
   useEffect(() => {
-    async function loadConfigs() {
-      setIsFetching(true);
-      try {
-        const fetchedConfigs = await fetchBillItemConfigs();
-        // Convert date strings to Date objects for the form
-        const formattedConfigs = fetchedConfigs.map(cfg => ({
-            ...cfg,
-            validFrom: parseISO(cfg.validFrom),
-            validUntil: cfg.validUntil ? parseISO(cfg.validUntil) : null,
-        }));
-        form.reset({ configs: formattedConfigs });
-        setConfigs(fetchedConfigs); // Store original fetched data if needed elsewhere
-      } catch (error) {
-        console.error("Failed to fetch billing configs:", error);
-        toast({ title: "Error Loading Configurations", variant: "destructive" });
-      } finally {
-         setIsFetching(false);
-      }
+    if (configs) {
+      const formattedConfigs = configs.map(cfg => ({
+          ...cfg,
+          rate: parseFloat(cfg.rate ?? '0'), // Ensure rate is number for form
+          displayOrder: cfg.displayOrder ?? 0,
+          validFrom: parseISO(cfg.validFrom), // Convert date strings to Date objects
+          validUntil: cfg.validUntil ? parseISO(cfg.validUntil) : null,
+      }));
+      form.reset({ configs: formattedConfigs });
     }
-    loadConfigs();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []); // Re-run if form object changes? Might not be needed.
+  }, [configs, form]);
+
+  // --- Mutations ---
+  const createMutation = useMutation({
+    mutationFn: createBillItemConfig,
+    onSuccess: () => {
+      toast({ title: 'Configuration Item Created' });
+      queryClient.invalidateQueries({ queryKey: ['billItemConfigs'] });
+    },
+    onError: (error: any) => {
+       toast({ title: 'Error Creating Item', description: error.response?.data?.message || error.message, variant: 'destructive' });
+    },
+  });
+
+  const updateMutation = useMutation({
+      mutationFn: updateBillItemConfig,
+      onSuccess: () => {
+          toast({ title: 'Configuration Item Updated' });
+          queryClient.invalidateQueries({ queryKey: ['billItemConfigs'] });
+      },
+      onError: (error: any) => {
+          toast({ title: 'Error Updating Item', description: error.response?.data?.message || error.message, variant: 'destructive' });
+      },
+  });
+
+  const deleteMutation = useMutation({
+      mutationFn: deleteBillItemConfig,
+      onSuccess: (_, configIdToDelete) => { // Receive deleted ID if needed
+          toast({ title: 'Configuration Item Deleted' });
+          // Optimistic update could be done here, but invalidation is safer
+          queryClient.invalidateQueries({ queryKey: ['billItemConfigs'] });
+      },
+      onError: (error: any, configIdToDelete) => {
+          toast({ title: 'Error Deleting Item', description: `Could not delete config ${configIdToDelete}. ${error.response?.data?.message || error.message}`, variant: 'destructive' });
+      },
+  });
 
   // Handle adding a new default config item
   const handleAddConfig = () => {
@@ -162,9 +203,9 @@ export default function AdminBillingConfigPage() {
         buildingType: null,
         rate: 0,
         rateUnit: 'sq.ft.',
-        calculationBasis: 'area',
+        calculationBasis: 'AREA', // Default to enum value
         isTaxable: true,
-        validFrom: new Date(), // Default to today
+        validFrom: new Date(),
         validUntil: null,
         displayOrder: (fields.length + 1) * 10,
         sacCode: null,
@@ -173,63 +214,57 @@ export default function AdminBillingConfigPage() {
 
   // Handle saving all configurations
   const onSubmit = async (values: BillingConfigFormValues) => {
-    setIsLoading(true);
-    console.log("Submitting values:", values);
-    try {
-      const savePromises = values.configs.map(configData => {
-         // Convert Date objects back to ISO strings for saving
-         const configToSave: BillItemConfig = {
-            ...configData,
-            validFrom: format(configData.validFrom, 'yyyy-MM-dd'), // Format as YYYY-MM-DD string
-            validUntil: configData.validUntil ? format(configData.validUntil, 'yyyy-MM-dd') : null,
-         };
-         return saveBillItemConfig(configToSave);
-      });
+    log.info("Submitting values:", values);
+    // Use Promise.allSettled to handle individual successes/failures
+    const results = await Promise.allSettled(
+       values.configs.map(configData => {
+           // Convert Date objects back to ISO strings (YYYY-MM-DD) for saving
+           const configToSave: CreateBillItemConfigDto | UpdateBillItemConfigDto = {
+               ...configData,
+               rate: configData.rate.toString(), // Convert rate back to string for BigDecimal backend
+               validFrom: format(configData.validFrom, 'yyyy-MM-dd'),
+               validUntil: configData.validUntil ? format(configData.validUntil, 'yyyy-MM-dd') : null,
+           };
 
-      const results = await Promise.all(savePromises);
-      toast({ title: 'Billing Configurations Saved' });
-      // Optionally refetch or update form state with returned IDs
-       // Refresh the form state with potentially updated/new IDs from results
-       const refreshedConfigs = results.map(cfg => ({
-           ...cfg,
-           validFrom: parseISO(cfg.validFrom), // Convert back to Date
-           validUntil: cfg.validUntil ? parseISO(cfg.validUntil) : null,
-       }));
-       form.reset({ configs: refreshedConfigs });
+           if (configData.id) {
+               // Update existing config
+               return updateMutation.mutateAsync(configToSave as UpdateBillItemConfigDto);
+           } else {
+               // Create new config
+               return createMutation.mutateAsync(configToSave as CreateBillItemConfigDto);
+           }
+       })
+    );
 
-    } catch (error) {
-      console.error("Failed to save configs:", error);
-      toast({ title: 'Error Saving Configurations', variant: 'destructive' });
-    } finally {
-      setIsLoading(false);
-    }
+    // Process results (check for rejections)
+     const errors = results.filter(r => r.status === 'rejected');
+     if (errors.length > 0) {
+         console.error("Errors saving configs:", errors);
+         toast({ title: `Error Saving ${errors.length} Configuration(s)`, description: "Some items failed to save. Check console for details.", variant: 'destructive' });
+     } else {
+         toast({ title: 'All Configurations Saved Successfully' });
+     }
+     // Invalidation happens within individual mutation onSuccess handlers
   };
 
    // Handle deleting a configuration item
    const handleDeleteConfig = async (index: number) => {
        const configToDelete = form.getValues(`configs.${index}`);
        if (configToDelete.id) {
-           try {
-               const success = await deleteBillItemConfig(configToDelete.id);
-               if (success) {
-                   remove(index);
-                   toast({ title: "Configuration Item Deleted" });
-               } else {
-                   throw new Error("API failed to delete");
-               }
-           } catch (error) {
-               console.error("Failed to delete config:", error);
-               toast({ title: "Error Deleting Item", variant: "destructive" });
-           }
+          // Optimistically remove from UI? Or wait for success? Waiting is safer.
+          // remove(index); // Remove from form immediately
+          deleteMutation.mutate(configToDelete.id, {
+             // Optional: onSuccess/onError specific to this call
+          });
        } else {
            // If it's a new item not yet saved, just remove from form
            remove(index);
-           toast({ title: "Configuration Item Removed" });
+           toast({ title: "Unsaved Item Removed" });
        }
    };
 
   // --- Render Logic ---
-  if (isFetching) {
+  if (isLoadingConfigs || isLoadingComplexes) { // Check loading state for both queries
      return (
        <div className="space-y-6">
          <h1 className="text-3xl font-bold">Billing Configuration</h1>
@@ -244,6 +279,18 @@ export default function AdminBillingConfigPage() {
        </div>
      );
    }
+
+    if (configsError) {
+        return (
+            <div className="space-y-6">
+                <h1 className="text-3xl font-bold">Billing Configuration</h1>
+                <Card className="border-destructive">
+                    <CardHeader><CardTitle className="text-destructive">Error Loading Configurations</CardTitle></CardHeader>
+                    <CardContent><p>Could not load configurations. Please try again later.</p></CardContent>
+                </Card>
+            </div>
+        );
+    }
 
   return (
     <div className="space-y-6">
@@ -264,7 +311,6 @@ export default function AdminBillingConfigPage() {
              <Card key={field.id} className="relative border-l-4 border-primary/50">
                 <CardHeader className="pb-2">
                    <CardTitle className="text-lg">Item #{index + 1}: {form.watch(`configs.${index}.description`) || "New Item"}</CardTitle>
-                   {/* Delete Button inside the card */}
                    <Button
                      type="button"
                      variant="ghost"
@@ -272,16 +318,19 @@ export default function AdminBillingConfigPage() {
                      className="absolute top-2 right-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
                      onClick={() => handleDeleteConfig(index)}
                      aria-label="Delete item"
+                     disabled={deleteMutation.isPending && deleteMutation.variables === field.id} // Disable while deleting this specific item
                    >
-                     <Trash2 className="h-4 w-4" />
+                     {deleteMutation.isPending && deleteMutation.variables === field.id ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                     ) : (
+                        <Trash2 className="h-4 w-4" />
+                     )}
                    </Button>
                 </CardHeader>
                 <CardContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-4">
-                   {/* Hidden ID field */}
                    <input type="hidden" {...form.register(`configs.${index}.id`)} />
 
-                   {/* Description */}
-                    <FormField
+                   <FormField
                         control={form.control}
                         name={`configs.${index}.description`}
                         render={({ field }) => (
@@ -293,7 +342,6 @@ export default function AdminBillingConfigPage() {
                         )}
                     />
 
-                   {/* Applicability: Complex */}
                     <FormField
                         control={form.control}
                         name={`configs.${index}.housingComplexId`}
@@ -303,8 +351,8 @@ export default function AdminBillingConfigPage() {
                             <Select onValueChange={(value) => field.onChange(value === 'ALL' ? null : value)} value={field.value || 'ALL'}>
                             <FormControl><SelectTrigger><SelectValue placeholder="Select Complex..." /></SelectTrigger></FormControl>
                             <SelectContent>
-                                <SelectItem value="ALL">All Complexes</SelectItem>
-                                {mockComplexes.map(complex => (
+                                <SelectItem value="ALL">All Complexes (Global)</SelectItem>
+                                {complexes.map(complex => (
                                 <SelectItem key={complex.id} value={complex.id}>{complex.name}</SelectItem>
                                 ))}
                             </SelectContent>
@@ -315,7 +363,6 @@ export default function AdminBillingConfigPage() {
                         )}
                     />
 
-                   {/* Applicability: Building Type */}
                     <FormField
                         control={form.control}
                         name={`configs.${index}.buildingType`}
@@ -337,7 +384,6 @@ export default function AdminBillingConfigPage() {
                         )}
                     />
 
-                   {/* Rate */}
                     <FormField
                         control={form.control}
                         name={`configs.${index}.rate`}
@@ -350,7 +396,6 @@ export default function AdminBillingConfigPage() {
                         )}
                     />
 
-                   {/* Rate Unit */}
                     <FormField
                         control={form.control}
                         name={`configs.${index}.rateUnit`}
@@ -368,7 +413,6 @@ export default function AdminBillingConfigPage() {
                         )}
                     />
 
-                   {/* Calculation Basis */}
                     <FormField
                         control={form.control}
                         name={`configs.${index}.calculationBasis`}
@@ -386,7 +430,6 @@ export default function AdminBillingConfigPage() {
                         )}
                     />
 
-                   {/* Is Taxable */}
                     <FormField
                         control={form.control}
                         name={`configs.${index}.isTaxable`}
@@ -401,7 +444,6 @@ export default function AdminBillingConfigPage() {
                         )}
                     />
 
-                   {/* Valid From */}
                      <FormField
                        control={form.control}
                        name={`configs.${index}.validFrom`}
@@ -418,7 +460,7 @@ export default function AdminBillingConfigPage() {
                                      !field.value && "text-muted-foreground"
                                    )}
                                  >
-                                   {field.value ? format(field.value, "PPP") : <span>Pick a date</span>}
+                                   {field.value && isValid(field.value) ? format(field.value, "PPP") : <span>Pick a date</span>}
                                    <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                                  </Button>
                                </FormControl>
@@ -433,7 +475,6 @@ export default function AdminBillingConfigPage() {
                        )}
                      />
 
-                    {/* Valid Until */}
                     <FormField
                       control={form.control}
                       name={`configs.${index}.validUntil`}
@@ -450,7 +491,7 @@ export default function AdminBillingConfigPage() {
                                     !field.value && "text-muted-foreground"
                                   )}
                                 >
-                                  {field.value ? format(field.value, "PPP") : <span>Pick an end date</span>}
+                                  {field.value && isValid(field.value) ? format(field.value, "PPP") : <span>Pick an end date</span>}
                                   <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                                 </Button>
                               </FormControl>
@@ -465,7 +506,6 @@ export default function AdminBillingConfigPage() {
                       )}
                     />
 
-                    {/* Display Order */}
                     <FormField
                         control={form.control}
                         name={`configs.${index}.displayOrder`}
@@ -479,7 +519,6 @@ export default function AdminBillingConfigPage() {
                         )}
                     />
 
-                    {/* SAC Code */}
                     <FormField
                         control={form.control}
                         name={`configs.${index}.sacCode`}
@@ -497,15 +536,13 @@ export default function AdminBillingConfigPage() {
              </Card>
            ))}
 
-          {/* Add New Config Button */}
             <Button type="button" variant="outline" onClick={handleAddConfig}>
                 <PlusCircle className="mr-2 h-4 w-4" /> Add New Bill Item Configuration
             </Button>
 
-          {/* Global Save Button */}
           <div className="flex gap-2 pt-6 border-t">
-             <Button type="submit" disabled={isLoading}>
-                {isLoading ? (
+             <Button type="submit" disabled={createMutation.isPending || updateMutation.isPending}>
+                {(createMutation.isPending || updateMutation.isPending) ? (
                     <div className="flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" /> Saving...</div>
                 ) : (
                     <div className="flex items-center gap-2"><Save /> Save All Configurations</div>

@@ -1,7 +1,7 @@
 // @ts-nocheck
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
   Table,
   TableBody,
@@ -27,90 +27,116 @@ import {
 } from '@/components/ui/popover';
 import { Badge } from "@/components/ui/badge";
 import { cn } from '@/lib/utils';
-import { format, parseISO, isValid } from 'date-fns';
-import { CalendarIcon, Filter, Zap, AlertTriangle, X, Building, MapPin } from 'lucide-react';
+import { format, parseISO, isValid, startOfDay, endOfDay } from 'date-fns';
+import { CalendarIcon, Filter, Zap, AlertTriangle, X, Building, MapPin, Loader2 } from 'lucide-react';
 import type { DateRange } from "react-day-picker";
-import type { Meter, MeterReading } from '@/types/meter'; // Import new types
+import type { MeterDto, MeterReadingDto } from '@/types/dto'; // Import DTO types
+import { api } from '@/lib/api';
+import { useQuery } from '@tanstack/react-query';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'; // Import Card components
 
-// Mock data structure for readings (replace with API call)
-// Assuming MeterReading now has meterId and optionally denormalized locationDescription
-// Use consistent data with enter-reading page
-const mockReadings: (MeterReading & { meterLocationDescription: string, meterType: Meter['type'] })[] = [ // Added denormalized fields
-  { id: 'r1', meterId: 'SN1001A', meterLocationDescription: 'Apt 101 (Block A)', meterType: 'unit', readingValue: 12050, readingDate: '2024-07-15T10:00:00Z', enteredBy: 'Bob Staff' },
-  { id: 'r2', meterId: 'SN1002B', meterLocationDescription: 'Apt 102 (Block A)', meterType: 'unit', readingValue: 8765, readingDate: '2024-07-14T11:30:00Z', enteredBy: 'Eve Staff' },
-  { id: 'r3', meterId: 'SN2005C', meterLocationDescription: 'Apt 205 (Block B)', meterType: 'unit', readingValue: 21340, readingDate: '2024-07-16T09:15:00Z', enteredBy: 'Bob Staff' },
-  { id: 'r6', meterId: 'SN_STAIR_A', meterLocationDescription: 'Block A - Staircase', meterType: 'building_common', readingValue: 55012, readingDate: '2024-07-20T08:00:00Z', enteredBy: 'Bob Staff' },
-  { id: 'r7', meterId: 'SN_LIFT_B', meterLocationDescription: 'Block B - Lift', meterType: 'building_common', readingValue: 112345, readingDate: '2024-07-20T08:05:00Z', enteredBy: 'Bob Staff' },
-  { id: 'r8', meterId: 'SN_STREET_N', meterLocationDescription: 'Complex Alpha - North Street Lights', meterType: 'complex_common', readingValue: 98765, readingDate: '2024-07-21T07:00:00Z', enteredBy: 'Eve Staff' },
-  { id: 'r9', meterId: 'SN_PARK', meterLocationDescription: 'Complex Alpha - Central Park', meterType: 'complex_common', readingValue: 34567, readingDate: '2024-07-21T07:05:00Z', enteredBy: 'Eve Staff' },
-   // Previous readings for some meters
-   { id: 'r4', meterId: 'SN1001A', meterLocationDescription: 'Apt 101 (Block A)', meterType: 'unit', readingValue: 11900, readingDate: '2024-06-15T10:05:00Z', enteredBy: 'Bob Staff', flagged: true, notes: "Reading lower than previous month." }, // Flagged example
-   { id: 'r5', meterId: 'SN1002B', meterLocationDescription: 'Apt 102 (Block A)', meterType: 'unit', readingValue: 8600, readingDate: '2024-06-14T11:35:00Z', enteredBy: 'Eve Staff' },
-   { id: 'r10', meterId: 'SN2005C', meterLocationDescription: 'Apt 205 (Block B)', meterType: 'unit', readingValue: 21150, readingDate: '2024-06-16T09:20:00Z', enteredBy: 'Bob Staff' },
-];
+// --- React Query Functions ---
 
-// Mock meters for filtering (replace with API call) - Should align with enter-reading page meters
-const mockMetersFilter: ({ id: string; locationDescription: string, type: Meter['type']})[] = [
-   { id: 'all', locationDescription: 'All Meters', type: 'unit' /* Placeholder type */ },
-   { id: 'SN1001A', locationDescription: 'Apt 101 (Block A)', type: 'unit' },
-   { id: 'SN1002B', locationDescription: 'Apt 102 (Block A)', type: 'unit' },
-   { id: 'SN2005C', locationDescription: 'Apt 205 (Block B)', type: 'unit' },
-   { id: 'SN_STAIR_A', locationDescription: 'Block A - Staircase', type: 'building_common' },
-   { id: 'SN_LIFT_B', locationDescription: 'Block B - Lift', type: 'building_common' },
-   { id: 'SN_STREET_N', locationDescription: 'Complex Alpha - North Street Lights', type: 'complex_common' },
-   { id: 'SN_PARK', locationDescription: 'Complex Alpha - Central Park', type: 'complex_common' },
-   { id: 'SN_UNUSED', locationDescription: 'Apt 103 (Block A) - Vacant', type: 'unit' },
-];
+const fetchAllMeters = async (): Promise<MeterDto[]> => {
+  log.info("Fetching all meters for filter...");
+  const { data } = await api.get<MeterDto[]>('/meters');
+  log.info(`Fetched ${data.length} meters.`);
+  // Add an "All Meters" option for the filter dropdown
+  return [{ id: 'all', locationDescription: 'All Meters', type: 'UNIT' /* Placeholder */ }, ...data];
+};
+
+const fetchReadings = async (params: {
+    meterId?: string | null;
+    startDate?: string | null;
+    endDate?: string | null;
+    flagged?: boolean | null;
+    page?: number; // Add pagination params if backend supports it
+    size?: number;
+}): Promise<MeterReadingDto[]> => { // Adjust return type if backend returns Page<MeterReadingDto>
+   log.info("Fetching readings with params:", params);
+   // Adapt this based on how your backend API handles filtering
+   // Option 1: Single endpoint with query params
+   const queryParams = new URLSearchParams();
+   if (params.meterId && params.meterId !== 'all') queryParams.append('meterId', params.meterId);
+   if (params.startDate) queryParams.append('startDate', params.startDate);
+   if (params.endDate) queryParams.append('endDate', params.endDate);
+   if (params.flagged) queryParams.append('flagged', 'true');
+   if (params.page !== undefined) queryParams.append('page', params.page.toString());
+   if (params.size !== undefined) queryParams.append('size', params.size.toString());
+
+    // Assuming a generic '/readings' endpoint that supports filtering
+    const { data } = await api.get<MeterReadingDto[]>(`/meter-readings?${queryParams.toString()}`);
+    // If backend returns Page object: const { data } = await api.get<{ content: MeterReadingDto[] }>(`/meter-readings?${queryParams.toString()}`); return data.content;
+
+    log.info(`Fetched ${data.length} readings.`);
+    return data;
+
+    // Option 2: Use specific endpoints if available (less flexible)
+    // let url = '/meter-readings'; // Default endpoint
+    // if (params.meterId && params.meterId !== 'all') {
+    //     url = `/meters/${params.meterId}/readings`; // Endpoint specific to a meter
+    // }
+    // // Add other params as needed for the chosen endpoint
+    // const { data } = await api.get<MeterReadingDto[]>(url);
+    // return data;
+};
 
 export default function StaffViewReadingsPage() {
-  const [readings] = useState<(MeterReading & { meterLocationDescription: string, meterType: Meter['type'] })[]>(mockReadings); // Replace with fetched data
   const [filterMeterId, setFilterMeterId] = useState<string>('all');
   const [filterDateRange, setFilterDateRange] = useState<DateRange | undefined>(undefined);
-   const [filterFlagged, setFilterFlagged] = useState<boolean>(false);
+  const [filterFlagged, setFilterFlagged] = useState<boolean>(false);
+  // Add state for pagination if implementing
+  // const [currentPage, setCurrentPage] = useState(0);
+  // const [pageSize, setPageSize] = useState(10);
 
-  const filteredReadings = useMemo(() => {
-    return readings
-      .filter(reading => {
-        const readingDate = parseISO(reading.readingDate);
-        if (!isValid(readingDate)) return false; // Skip invalid dates
+  // Fetch meters for the filter dropdown
+  const { data: metersFilter = [], isLoading: isLoadingMeters, error: metersError } = useQuery<MeterDto[]>({
+    queryKey: ['allMetersForFilter'],
+    queryFn: fetchAllMeters,
+    staleTime: 1000 * 60 * 5, // Cache for 5 minutes
+  });
 
-        const matchesMeter = filterMeterId === 'all' || reading.meterId === filterMeterId;
-
-        let matchesDate = true;
-        if (filterDateRange?.from && filterDateRange?.to) {
-          const fromDateStart = new Date(filterDateRange.from.setHours(0, 0, 0, 0));
-          const toDateEnd = new Date(filterDateRange.to.setHours(23, 59, 59, 999));
-          matchesDate = readingDate >= fromDateStart && readingDate <= toDateEnd;
-        } else if (filterDateRange?.from) {
-           const fromDateStart = new Date(filterDateRange.from.setHours(0, 0, 0, 0));
-           matchesDate = readingDate >= fromDateStart;
-        } else if (filterDateRange?.to) {
-           const toDateEnd = new Date(filterDateRange.to.setHours(23, 59, 59, 999));
-           matchesDate = readingDate <= toDateEnd;
-        }
-
-        const matchesFlagged = !filterFlagged || reading.flagged === true;
+  // Fetch readings based on filters
+   const queryParams = useMemo(() => ({
+        meterId: filterMeterId !== 'all' ? filterMeterId : null,
+        startDate: filterDateRange?.from ? format(startOfDay(filterDateRange.from), "yyyy-MM-dd'T'HH:mm:ss") : null,
+        endDate: filterDateRange?.to ? format(endOfDay(filterDateRange.to), "yyyy-MM-dd'T'HH:mm:ss") : null,
+        flagged: filterFlagged ? true : null,
+        // page: currentPage, // Add pagination
+        // size: pageSize,
+    }), [filterMeterId, filterDateRange, filterFlagged/*, currentPage, pageSize*/]);
 
 
-        return matchesMeter && matchesDate && matchesFlagged;
-      })
-      .sort((a, b) => parseISO(b.readingDate).getTime() - parseISO(a.readingDate).getTime()); // Sort by date descending
-  }, [readings, filterMeterId, filterDateRange, filterFlagged]);
+   const { data: readings = [], isLoading: isLoadingReadings, error: readingsError, refetch } = useQuery<MeterReadingDto[]>({
+        queryKey: ['readings', queryParams], // Query key includes filters
+        queryFn: () => fetchReadings(queryParams),
+        // Keep data while refetching if filters change: keepPreviousData: true, // Consider enabling this
+    });
 
-   const clearFilters = () => {
-       setFilterMeterId('all');
-       setFilterDateRange(undefined);
-       setFilterFlagged(false);
-     };
+   // Refetch readings when filters change
+   useEffect(() => {
+       refetch();
+   }, [queryParams, refetch]);
 
-  const getIconForMeterType = (type: Meter['type']) => {
-      switch(type) {
-          case 'unit': return <Building className="h-4 w-4 text-muted-foreground mr-2" />;
-          case 'building_common': return <Building className="h-4 w-4 text-muted-foreground mr-2" />;
-          case 'complex_common': return <MapPin className="h-4 w-4 text-muted-foreground mr-2" />;
-          default: return <Zap className="h-4 w-4 text-muted-foreground mr-2" />;
-      }
+
+  const clearFilters = () => {
+    setFilterMeterId('all');
+    setFilterDateRange(undefined);
+    setFilterFlagged(false);
+    // setCurrentPage(0); // Reset page if using pagination
+  };
+
+  const getIconForMeterType = (type: MeterDto['type'] | undefined) => {
+    if (!type) return <Zap className="h-4 w-4 text-muted-foreground mr-2" />;
+    switch (type) {
+      case 'UNIT': return <Building className="h-4 w-4 text-muted-foreground mr-2" />;
+      case 'BUILDING_COMMON': return <Building className="h-4 w-4 text-muted-foreground mr-2" />;
+      case 'COMPLEX_COMMON': return <MapPin className="h-4 w-4 text-muted-foreground mr-2" />;
+      default: return <Zap className="h-4 w-4 text-muted-foreground mr-2" />;
+    }
   }
+
+  const displayReadings = readings.sort((a, b) => parseISO(b.readingDate).getTime() - parseISO(a.readingDate).getTime());
 
   return (
     <div className="space-y-6">
@@ -119,19 +145,25 @@ export default function StaffViewReadingsPage() {
       {/* Filters Section */}
       <div className="flex flex-wrap items-center gap-4 p-4 border rounded-md bg-card">
           <h3 className="text-lg font-semibold mr-4 flex items-center gap-2"><Filter className="h-5 w-5"/> Filters</h3>
-         <Select value={filterMeterId} onValueChange={setFilterMeterId}>
+         <Select value={filterMeterId} onValueChange={setFilterMeterId} disabled={isLoadingMeters}>
             <SelectTrigger className="w-full md:w-[300px]">
                <SelectValue placeholder="Filter by Meter" />
              </SelectTrigger>
             <SelectContent>
-              {mockMetersFilter.map(meter => (
-                <SelectItem key={meter.id} value={meter.id}>
-                    <div className="flex items-center gap-2">
-                       {meter.id !== 'all' ? getIconForMeterType(meter.type) : null}
-                       <span>{meter.locationDescription} {meter.id !== 'all' ? `(${meter.id})` : ''}</span>
-                    </div>
-                </SelectItem>
-              ))}
+              {isLoadingMeters ? (
+                 <SelectItem value="loading" disabled>Loading meters...</SelectItem>
+               ) : metersError ? (
+                  <SelectItem value="error" disabled>Error loading meters</SelectItem>
+               ) : (
+                 metersFilter.map(meter => (
+                    <SelectItem key={meter.id} value={meter.id}>
+                        <div className="flex items-center gap-2">
+                           {getIconForMeterType(meter.type)}
+                           <span>{meter.locationDescription} {meter.id !== 'all' ? `(${meter.id})` : ''}</span>
+                        </div>
+                    </SelectItem>
+                  ))
+               )}
             </SelectContent>
          </Select>
 
@@ -190,53 +222,58 @@ export default function StaffViewReadingsPage() {
 
       {/* Readings Table */}
       <div className="rounded-md border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Meter Location</TableHead>
-               <TableHead>Meter ID</TableHead>
-              <TableHead>Reading (kWh)</TableHead>
-              <TableHead>Reading Date</TableHead>
-              <TableHead>Entered By</TableHead>
-               <TableHead>Status</TableHead>
-              <TableHead>Notes</TableHead>
-              {/* Add Actions column if needed (e.g., Edit/Delete reading - requires permissions) */}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {filteredReadings.length > 0 ? (
-              filteredReadings.map((reading) => (
-                <TableRow key={reading.id} className={cn(reading.flagged && "bg-destructive/10 hover:bg-destructive/20")}>
-                  <TableCell className="font-medium flex items-center gap-2">
-                      {getIconForMeterType(reading.meterType)}
-                      {reading.meterLocationDescription}
-                  </TableCell>
-                   <TableCell className="text-muted-foreground font-mono">{reading.meterId}</TableCell>
-                  <TableCell>{reading.readingValue.toLocaleString()}</TableCell>
-                  <TableCell>{format(parseISO(reading.readingDate), 'PPp')}</TableCell> {/* Format date and time */}
-                  <TableCell>{reading.enteredBy}</TableCell>
-                  <TableCell>
-                     {reading.flagged && (
-                         <Badge variant="destructive">
-                             <AlertTriangle className="mr-1 h-3 w-3"/> Flagged
-                         </Badge>
-                      )}
-                      {!reading.flagged && (
-                           <Badge variant="secondary">Normal</Badge>
-                       )}
-                   </TableCell>
-                   <TableCell className="text-sm text-muted-foreground max-w-xs truncate">{reading.notes || '-'}</TableCell>
-                </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell colSpan={7} className="h-24 text-center">
-                  No readings found matching your filters.
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
+         {isLoadingReadings ? (
+             <div className="p-4 text-center text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin inline mr-2" /> Loading readings...</div>
+         ) : readingsError ? (
+             <div className="p-4 text-center text-destructive">Error loading readings. Please try adjusting filters or try again later.</div>
+         ) : (
+            <Table>
+                <TableHeader>
+                    <TableRow>
+                    <TableHead>Meter Location</TableHead>
+                    <TableHead>Meter ID</TableHead>
+                    <TableHead>Reading (kWh)</TableHead>
+                    <TableHead>Reading Date</TableHead>
+                    <TableHead>Entered By</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Notes</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {displayReadings.length > 0 ? (
+                    displayReadings.map((reading) => (
+                        <TableRow key={reading.id} className={cn(reading.flagged && "bg-destructive/10 hover:bg-destructive/20")}>
+                        <TableCell className="font-medium flex items-center gap-2">
+                            {getIconForMeterType(reading.meterType)}
+                            {reading.meterLocationDescription}
+                        </TableCell>
+                        <TableCell className="text-muted-foreground font-mono">{reading.meterId}</TableCell>
+                         <TableCell>{reading.readingValue?.toLocaleString(undefined, {minimumFractionDigits: 0, maximumFractionDigits: 2})}</TableCell>
+                         <TableCell>{isValid(parseISO(reading.readingDate)) ? format(parseISO(reading.readingDate), 'PPp') : 'Invalid Date'}</TableCell>
+                         <TableCell>{reading.enteredByUserName || reading.enteredByUserId || 'N/A'}</TableCell>
+                        <TableCell>
+                            {reading.flagged && (
+                                <Badge variant="destructive">
+                                    <AlertTriangle className="mr-1 h-3 w-3"/> Flagged
+                                </Badge>
+                            )}
+                            {!reading.flagged && (
+                                <Badge variant="secondary">Normal</Badge>
+                            )}
+                        </TableCell>
+                        <TableCell className="text-sm text-muted-foreground max-w-xs truncate">{reading.notes || '-'}</TableCell>
+                        </TableRow>
+                    ))
+                    ) : (
+                    <TableRow>
+                        <TableCell colSpan={7} className="h-24 text-center">
+                        No readings found matching your filters.
+                        </TableCell>
+                    </TableRow>
+                    )}
+                </TableBody>
+            </Table>
+         )}
       </div>
       {/* Add Pagination component here if needed */}
     </div>

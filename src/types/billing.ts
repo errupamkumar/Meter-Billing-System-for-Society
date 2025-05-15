@@ -27,20 +27,21 @@ export interface BillItemConfig {
 /**
  * Represents a line item as it appears on a *specific, generated* bill.
  * This stores the *result* of applying a BillItemConfig at the time of generation.
+ * Mirrors the BillDetailsLineItemDto from backend.
  */
 export interface BillDetailsLineItem {
   id: string; // Unique within the bill details context
-  billId: string;
+  billId: string; // Reference to the parent Bill
   billItemConfigId?: string | null; // Reference to the config used
   description: string;             // Description shown on the bill (copied/generated)
-  rate?: number | null;              // Rate applied (copied)
+  rate?: string | null;              // Rate applied (copied) - string to match DTO
   rateUnit?: string | null;          // Rate unit (copied)
-  quantity?: number | null;          // Quantity used in calculation (area, usage, 1)
-  calculationBasis: string;        // Basis used (copied)
+  quantity?: string | null;          // Quantity used in calculation (area, usage, 1) - string to match DTO
+  calculationBasis: 'AREA' | 'FIXED_AMOUNT' | 'USAGE' | 'OTHER'; // Basis used (copied)
   isTaxable: boolean;              // Taxability applied (copied)
-  taxableAmount: number;           // Calculated taxable amount for this line
-  nonTaxableAmount: number;        // Calculated non-taxable amount for this line
-  total: number;                   // Total for this line (taxable + non-taxable)
+  taxableAmount: string | null;           // Calculated taxable amount for this line - string to match DTO
+  nonTaxableAmount: string | null;        // Calculated non-taxable amount for this line - string to match DTO
+  total: string | null;                   // Total for this line (taxable + non-taxable) - string to match DTO
   displayOrder?: number;
   sacCode?: string | null;         // SAC code applied (copied)
 }

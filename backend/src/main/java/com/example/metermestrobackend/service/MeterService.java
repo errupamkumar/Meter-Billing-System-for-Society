@@ -1,13 +1,11 @@
 package com.example.metermestrobackend.service;
 
+import com.example.metermestrobackend.dto.CreateMeterRequestDto;
 import com.example.metermestrobackend.dto.MeterReadingDto;
+import com.example.metermestrobackend.dto.UpdateMeterRequestDto;
 import com.example.metermestrobackend.mapper.MeterReadingMapper;
-import com.example.metermestrobackend.model.Meter;
-import com.example.metermestrobackend.model.MeterReading;
-import com.example.metermestrobackend.model.User;
-import com.example.metermestrobackend.repository.MeterReadingRepository;
-import com.example.metermestrobackend.repository.MeterRepository;
-import com.example.metermestrobackend.repository.UserRepository;
+import com.example.metermestrobackend.model.*;
+import com.example.metermestrobackend.repository.*;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.transaction.Transactional;
@@ -44,6 +42,14 @@ public class MeterService {
     @Autowired
     private MeterReadingMapper meterReadingMapper; // Inject Mapper
 
+    @Autowired
+    private UnitRepository unitRepository;
+    @Autowired
+    private BuildingRepository buildingRepository;
+    @Autowired
+    private HousingComplexRepository complexRepository;
+
+
     public List<Meter> getAllMeters() {
         return meterRepository.findAll();
     }
@@ -61,7 +67,6 @@ public class MeterService {
     }
 
     public List<Meter> getMetersForUnit(String unitId) {
-        // Ensure we only get UNIT type meters for a unit ID
         return meterRepository.findByUnitIdAndType(unitId, Meter.MeterType.UNIT).stream().toList();
     }
 
@@ -69,7 +74,7 @@ public class MeterService {
         return meterRepository.findByBuildingIdAndType(buildingId, Meter.MeterType.BUILDING_COMMON);
     }
 
-     public List<Meter> getCommonMetersForComplex(String complexId) {
+    public List<Meter> getCommonMetersForComplex(String complexId) {
         return meterRepository.findByComplexIdAndType(complexId, Meter.MeterType.COMPLEX_COMMON);
     }
 
@@ -88,16 +93,15 @@ public class MeterService {
         if (lastReadingOpt.isPresent()) {
             if (readingValue.compareTo(lastReadingOpt.get().getReadingValue()) < 0) {
                 flagged = true;
-                 log.warn("Warning: New reading {} for meter {} is lower than previous reading {}. Flagging.",
-                                  readingValue, meterId, lastReadingOpt.get().getReadingValue());
+                log.warn("Warning: New reading {} for meter {} is lower than previous reading {}. Flagging.",
+                        readingValue, meterId, lastReadingOpt.get().getReadingValue());
             }
         }
 
         MeterReading newReading = new MeterReading();
         newReading.setMeter(meter);
         newReading.setReadingValue(readingValue);
-        newReading.setReadingDate(readingDate); // Set the date
-        // readingMonth and readingYear will be set by @PrePersist/@PreUpdate in MeterReading entity
+        newReading.setReadingDate(readingDate);
         newReading.setNotes(notes);
         newReading.setEnteredByUser(enteredByUser);
         newReading.setFlagged(flagged);
@@ -106,22 +110,20 @@ public class MeterService {
         log.info("Meter reading entity saved with ID: {}", savedReading.getId());
 
 
-        // Update meter's last reading info only if this reading is the latest
-        // (or if no last reading exists)
         if (meter.getLastReadingDate() == null || readingDate.isAfter(meter.getLastReadingDate())) {
             meter.setLastReading(readingValue);
             meter.setLastReadingDate(readingDate);
-            meter.setLastReadingMonth(readingDate.getMonthValue()); // Update month
-            meter.setLastReadingYear(readingDate.getYear());     // Update year
+            meter.setLastReadingMonth(readingDate.getMonthValue());
+            meter.setLastReadingYear(readingDate.getYear());
             meterRepository.save(meter);
             log.info("Updated Meter {} last reading details.", meterId);
         } else {
-             log.warn("Meter {} last reading details not updated as the new reading date {} is not after the current last reading date {}.",
-                meterId, readingDate, meter.getLastReadingDate());
+            log.warn("Meter {} last reading details not updated as the new reading date {} is not after the current last reading date {}.",
+                    meterId, readingDate, meter.getLastReadingDate());
         }
 
 
-        return savedReading; // Return the saved reading entity
+        return savedReading;
     }
 
     public Page<MeterReading> getReadingHistory(String meterId, Pageable pageable) {
@@ -132,13 +134,12 @@ public class MeterService {
         return meterReadingRepository.findByReadingDateBetween(start, end);
     }
 
-     // Find readings within a specific month and year
     public List<MeterReading> getReadingsByMonthAndYear(int year, int month) {
         return meterReadingRepository.findByReadingYearAndReadingMonthOrderByReadingDateDesc(year, month);
     }
 
     public List<MeterReading> getReadingsByMeterAndMonthYear(String meterId, int year, int month) {
-         return meterReadingRepository.findByMeterIdAndReadingYearAndReadingMonthOrderByReadingDateDesc(meterId, year, month);
+        return meterReadingRepository.findByMeterIdAndReadingYearAndReadingMonthOrderByReadingDateDesc(meterId, year, month);
     }
 
 
@@ -146,81 +147,132 @@ public class MeterService {
         return meterReadingRepository.findFirstByMeterIdOrderByReadingDateDesc(meterId);
     }
 
-     public Optional<MeterReading> getReadingBeforeOrOnDate(String meterId, LocalDateTime date) {
+    public Optional<MeterReading> getReadingBeforeOrOnDate(String meterId, LocalDateTime date) {
         return meterReadingRepository.findFirstByMeterIdAndReadingDateLessThanEqualOrderByReadingDateDesc(meterId, date);
     }
 
 
-    // --- Search Method using Specifications ---
     public Page<MeterReadingDto> searchReadings(String meterId, LocalDateTime startDate, LocalDateTime endDate, Boolean flagged, Pageable pageable) {
         log.debug("Building specification for search - meterId: {}, startDate: {}, endDate: {}, flagged: {}",
-                 meterId, startDate, endDate, flagged);
+                meterId, startDate, endDate, flagged);
 
         Specification<MeterReading> spec = (root, query, criteriaBuilder) -> {
             List<Predicate> predicates = new ArrayList<>();
 
-            // Filter by Meter ID
             if (StringUtils.hasText(meterId)) {
                 log.trace("Adding meterId predicate: {}", meterId);
                 predicates.add(criteriaBuilder.equal(root.get("meter").get("id"), meterId));
             }
-
-            // Filter by Start Date
             if (startDate != null) {
-                 log.trace("Adding startDate predicate: {}", startDate);
-                 predicates.add(criteriaBuilder.greaterThanOrEqualTo(root.get("readingDate"), startDate));
+                log.trace("Adding startDate predicate: {}", startDate);
+                predicates.add(criteriaBuilder.greaterThanOrEqualTo(root.get("readingDate"), startDate));
             }
-
-            // Filter by End Date
             if (endDate != null) {
-                 log.trace("Adding endDate predicate: {}", endDate);
-                 predicates.add(criteriaBuilder.lessThanOrEqualTo(root.get("readingDate"), endDate));
+                log.trace("Adding endDate predicate: {}", endDate);
+                predicates.add(criteriaBuilder.lessThanOrEqualTo(root.get("readingDate"), endDate));
             }
-
-            // Filter by Flagged status
             if (flagged != null) {
                 log.trace("Adding flagged predicate: {}", flagged);
                 predicates.add(criteriaBuilder.equal(root.get("flagged"), flagged));
             }
-
             return criteriaBuilder.and(predicates.toArray(new Predicate[0]));
         };
 
         log.debug("Executing specification query with pageable: {}", pageable);
         Page<MeterReading> readingPage = meterReadingRepository.findAll(spec, pageable);
         log.debug("Specification query returned {} readings.", readingPage.getNumberOfElements());
-
-        // Map the Page<MeterReading> to Page<MeterReadingDto>
         return readingPage.map(meterReadingMapper::toDto);
     }
 
+    // Method to get meter readings by user ID
+    public Page<MeterReading> getMeterReadingsByUserId(String userId, Pageable pageable) {
+        return meterReadingRepository.findByEnteredByUserId(userId, pageable);
+    }
 
+    @Transactional
+    public Meter createMeter(CreateMeterRequestDto dto) {
+        log.info("Creating meter with ID (Serial): {}", dto.getId());
+        if (meterRepository.existsById(dto.getId())) {
+            throw new IllegalArgumentException("Meter with ID " + dto.getId() + " already exists.");
+        }
+        Meter meter = new Meter();
+        meter.setId(dto.getId()); // Serial number as ID
+        meter.setType(dto.getType());
+        meter.setLocationDescription(dto.getLocationDescription());
 
-    // Add methods for creating, updating, deleting meters if needed (Admin functionality)
-     public Meter createMeter(Meter meter) {
-        // Add validation (e.g., ensure ownerId exists based on type)
+        setMeterOwnerAndDenormalizedFields(meter, dto.getType(), dto.getUnitId(), dto.getBuildingId(), dto.getComplexId());
+
         return meterRepository.save(meter);
     }
 
-    public Optional<Meter> updateMeter(String id, Meter updatedMeter) {
-        return meterRepository.findById(id).map(existingMeter -> {
-            existingMeter.setType(updatedMeter.getType());
-            existingMeter.setLocationDescription(updatedMeter.getLocationDescription());
-            // Carefully update relationships (unit, building, complex) based on type
-            existingMeter.setUnit(updatedMeter.getUnit());
-            existingMeter.setBuilding(updatedMeter.getBuilding());
-            existingMeter.setComplex(updatedMeter.getComplex());
-            // Don't update lastReading/lastReadingDate directly here, it's updated via saveMeterReading
+    @Transactional
+    public Optional<Meter> updateMeter(String meterId, UpdateMeterRequestDto dto) {
+        log.info("Updating meter with ID: {}", meterId);
+        return meterRepository.findById(meterId).map(existingMeter -> {
+            existingMeter.setType(dto.getType());
+            existingMeter.setLocationDescription(dto.getLocationDescription());
+
+            setMeterOwnerAndDenormalizedFields(existingMeter, dto.getType(), dto.getUnitId(), dto.getBuildingId(), dto.getComplexId());
+
+            // Last reading details are updated via saveMeterReading, not here directly.
             return meterRepository.save(existingMeter);
         });
     }
 
+    private void setMeterOwnerAndDenormalizedFields(Meter meter, Meter.MeterType type, String unitId, String buildingId, String complexId) {
+        // Clear existing associations first
+        meter.setUnit(null);
+        meter.setBuilding(null);
+        meter.setComplex(null);
+
+        switch (type) {
+            case UNIT:
+                if (!StringUtils.hasText(unitId)) {
+                    throw new IllegalArgumentException("Unit ID is required for UNIT type meter.");
+                }
+                Unit unit = unitRepository.findById(unitId)
+                        .orElseThrow(() -> new EntityNotFoundException("Unit not found with ID: " + unitId));
+                meter.setUnit(unit);
+                meter.setBuilding(unit.getBuilding()); // Denormalize building
+                meter.setComplex(unit.getBuilding().getHousingComplex()); // Denormalize complex
+                break;
+            case BUILDING_COMMON:
+                if (!StringUtils.hasText(buildingId)) {
+                    throw new IllegalArgumentException("Building ID is required for BUILDING_COMMON type meter.");
+                }
+                Building building = buildingRepository.findById(buildingId)
+                        .orElseThrow(() -> new EntityNotFoundException("Building not found with ID: " + buildingId));
+                meter.setBuilding(building);
+                meter.setComplex(building.getHousingComplex()); // Denormalize complex
+                break;
+            case COMPLEX_COMMON:
+                if (!StringUtils.hasText(complexId)) {
+                    throw new IllegalArgumentException("Complex ID is required for COMPLEX_COMMON type meter.");
+                }
+                HousingComplex housingComplex = complexRepository.findById(complexId)
+                        .orElseThrow(() -> new EntityNotFoundException("HousingComplex not found with ID: " + complexId));
+                meter.setComplex(housingComplex);
+                break;
+            default:
+                throw new IllegalArgumentException("Invalid meter type specified.");
+        }
+    }
+
+
+    @Transactional
     public boolean deleteMeter(String id) {
+        log.info("Attempting to delete meter with ID: {}", id);
         if (meterRepository.existsById(id)) {
-            // Consider cascading deletes or handling MeterReadings association
+            // Consider implications for existing MeterReadings.
+            // Option 1: Delete readings (cascade delete in Meter entity for meterReadings list).
+            // Option 2: Prevent deletion if readings exist.
+            // Option 3: Mark meter as INACTIVE instead of deleting.
+            // Current setup will delete readings due to CascadeType.ALL in Meter.meterReadings
             meterRepository.deleteById(id);
+            log.info("Meter deleted successfully: {}", id);
             return true;
         }
+        log.warn("Meter not found for deletion with ID: {}", id);
         return false;
     }
 }

@@ -34,22 +34,39 @@ public class LookupService {
         return buildingRepository.findByHousingComplexId(complexId);
     }
 
+
+    public List<Building> getAllBuildings() { // Added helper to get all buildings
+        log.debug("Fetching all buildings for lookup");
+        return buildingRepository.findAll();
+    }
+
     public List<Unit> getUnitsInBuilding(String buildingId) {
         log.debug("Fetching units for building ID: {}", buildingId);
         return unitRepository.findByBuildingId(buildingId);
     }
 
-     // Helper method to get units along with their primary resident's name for display
+    // Helper method to get units along with their primary resident's name for display
     public List<UnitWithResident> getUnitsInBuildingWithResident(String buildingId) {
         log.debug("Fetching units with resident info for building ID: {}", buildingId);
         List<Unit> units = unitRepository.findByBuildingId(buildingId);
-        return units.stream().map(unit -> {
-            List<UnitResident> residents = unitResidentRepository.findByUnitId(unit.getId());
-            User primaryResident = findPrimaryResident(residents);
-            String residentName = (primaryResident != null) ? primaryResident.getName() : "Vacant";
-            return new UnitWithResident(unit, residentName);
-        }).collect(Collectors.toList());
+        return units.stream().map(this::mapUnitToUnitWithResident).collect(Collectors.toList());
     }
+
+    // Helper method to get ALL units along with their primary resident's name for display
+    public List<UnitWithResident> getAllUnitsWithResident() {
+        log.debug("Fetching all units with resident info");
+        List<Unit> units = unitRepository.findAll();
+        return units.stream().map(this::mapUnitToUnitWithResident).collect(Collectors.toList());
+    }
+
+    // Common mapping function
+    private UnitWithResident mapUnitToUnitWithResident(Unit unit) {
+        List<UnitResident> residents = unitResidentRepository.findByUnitId(unit.getId());
+        User primaryResident = findPrimaryResident(residents);
+        String residentName = (primaryResident != null) ? primaryResident.getName() : "Vacant";
+        return new UnitWithResident(unit, residentName);
+    }
+
 
     // Helper to find the primary resident (owner first, then any resident)
     private User findPrimaryResident(List<UnitResident> residents) {

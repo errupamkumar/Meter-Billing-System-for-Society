@@ -1,5 +1,6 @@
 package com.example.metermestrobackend.security;
 
+import com.example.metermestrobackend.scheduler.SseHeartbeatScheduler;
 import com.example.metermestrobackend.service.UserDetailsServiceImpl;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.MalformedJwtException;
@@ -9,6 +10,8 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -21,6 +24,7 @@ import java.io.IOException;
 
 @Component
 public class JwtRequestFilter extends OncePerRequestFilter {
+    private static final Logger logger = LoggerFactory.getLogger(JwtRequestFilter.class);
 
     @Autowired
     private UserDetailsServiceImpl userDetailsService;
@@ -33,48 +37,65 @@ public class JwtRequestFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
 
         final String authorizationHeader = request.getHeader("Authorization");
-
         String username = null;
         String jwt = null;
 
         if (authorizationHeader != null && authorizationHeader.startsWith("Bearer ")) {
             jwt = authorizationHeader.substring(7);
+            if (logger.isTraceEnabled()) {
+                logger.trace("JWT Token extracted from Authorization header.");
+            }
+        } else if (request.getRequestURI().equals("/api/notifications/stream") && request.getParameter("token") != null) {
+            jwt = request.getParameter("token");
+            if (logger.isTraceEnabled()) {
+                logger.trace("JWT Token for SSE stream extracted from query parameter.");
+            }
+        }
+
+
+        if (jwt != null) { // Process if JWT is found either from header or query param
             try {
                 username = jwtUtil.extractUsername(jwt);
             } catch (ExpiredJwtException e) {
-                logger.warn("JWT Token has expired", e);
+                logger.warn("JWT Token has expired: {}",e);
             } catch (UnsupportedJwtException | MalformedJwtException | SignatureException | IllegalArgumentException e) {
-                logger.error("Unable to parse JWT Token", e);
+                logger.error("Unable to parse or validate JWT Token: {}",e);
+            } catch (Exception e) {
+                logger.error("Unexpected error processing JWT token: {}",e);
             }
         } else {
-            // logger.warn("JWT Token does not begin with Bearer String or is null"); // Log only if needed
+            // Only log if it's not an OPTIONS request and not the login/SSE stream (if token is expected elsewhere)
+            if (!request.getMethod().equalsIgnoreCase("OPTIONS") &&
+                    !request.getRequestURI().equals("/api/auth/login") &&
+                    !request.getRequestURI().equals("/api/notifications/stream")) { // SSE stream logs its own token source
+                if (logger.isTraceEnabled()) { // Reduce noise, log only if trace is enabled for missing tokens
+                    logger.trace("No JWT Token found in request to {}", request.getRequestURI());
+                }
+            }
         }
+
 
         // Once we get the token validate it.
         if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-
             UserDetails userDetails = this.userDetailsService.loadUserByUsername(username);
 
-            // if token is valid configure Spring Security to manually set authentication
             try {
-                 if (jwtUtil.validateToken(jwt, userDetails)) {
-
+                if (jwtUtil.validateToken(jwt, userDetails)) {
                     UsernamePasswordAuthenticationToken usernamePasswordAuthenticationToken = new UsernamePasswordAuthenticationToken(
                             userDetails, null, userDetails.getAuthorities());
                     usernamePasswordAuthenticationToken
                             .setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                    // After setting the Authentication in the context, we specify
-                    // that the current user is authenticated. So it passes the Spring Security Configurations successfully.
                     SecurityContextHolder.getContext().setAuthentication(usernamePasswordAuthenticationToken);
-                 }
+                    if (logger.isTraceEnabled()) {
+                        logger.trace("JWT Token validated and security context populated for user: {}", username);
+                    }
+                }
             } catch (ExpiredJwtException e) {
-                logger.warn("JWT Token validation failed: Expired", e);
-                // Optionally clear context or handle differently
-                 SecurityContextHolder.clearContext();
+                logger.warn("JWT Token validation failed for user {}: Expired - {}", username, e.getMessage());
+                SecurityContextHolder.clearContext();
             } catch (Exception e) {
-                 logger.error("JWT Token validation failed", e);
-                 // Optionally clear context or handle differently
-                  SecurityContextHolder.clearContext();
+                logger.error("JWT Token validation failed for user {}: {}", username, e.getMessage(), e);
+                SecurityContextHolder.clearContext();
             }
         }
         chain.doFilter(request, response);

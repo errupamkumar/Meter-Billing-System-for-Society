@@ -21,7 +21,8 @@ import {
 import { Label } from '@/components/ui/label';
 import { toast } from '@/hooks/use-toast';
 import { FileText, Loader2, AlertCircle, Settings, ArrowLeft, Download, Printer, Building as BuildingIcon, User, Home, Maximize } from 'lucide-react';
-import type { BillDto } from '@/types/dto'; // Import Bill DTO
+// Import DTO types, ensuring consistency with backend
+import type { BillDto, BillDetailsLineItemDto } from '@/types/dto';
 import type { ComplexLookupDto, BuildingLookupDto, UnitLookupDto } from '@/types/dto/lookup'; // Import Lookup DTOs
 import Link from 'next/link';
 import { format, parseISO, isValid, differenceInDays, endOfMonth, startOfMonth, subMonths, getYear, getMonth, startOfDay } from 'date-fns';
@@ -31,6 +32,7 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { api } from '@/lib/api'; // Import API client
 import { useQuery, useMutation } from '@tanstack/react-query';
+
 
 // --- Helper Functions ---
 
@@ -74,6 +76,12 @@ interface BillPreviewProps {
 const BillPreview: React.FC<BillPreviewProps> = ({ bill }) => {
     if (!bill) return null;
 
+     const safeParseFloat = (value: string | number | null | undefined): number => {
+        if (value === null || value === undefined) return 0;
+        const parsed = parseFloat(String(value));
+        return isNaN(parsed) ? 0 : parsed;
+     };
+
     const {
         companyDetails, complexDetails, unitDetails, // userDetails removed, use unitDetails.residentName
         buildingDetails,
@@ -112,6 +120,23 @@ const BillPreview: React.FC<BillPreviewProps> = ({ bill }) => {
          { month: 'Apr 24', amountDue: 4414, amountPaid: 0 },
      ];
 
+     // Safe numeric values for calculations and display
+    const numPreviousDues = safeParseFloat(previousDues);
+    const numCredits = safeParseFloat(credits);
+    const numBalanceCarriedForward = safeParseFloat(balanceCarriedForward);
+    const numDelayedPaymentCharges = safeParseFloat(delayedPaymentCharges);
+    const numCurrentCharges = safeParseFloat(currentCharges);
+    const numAmountDue = safeParseFloat(amountDue);
+    const numTaxableAmountTotal = safeParseFloat(taxableAmountTotal);
+    const numNonTaxableAmountTotal = safeParseFloat(nonTaxableAmountTotal);
+    const numCgstAmount = safeParseFloat(cgstAmount);
+    const numSgstAmount = safeParseFloat(sgstAmount);
+    const numCgstRate = safeParseFloat(cgstRate);
+    const numSgstRate = safeParseFloat(sgstRate);
+    const numTotalGstAmount = safeParseFloat(totalGstAmount);
+    const numAreaSqFt = safeParseFloat(unitDetails?.areaSqFt);
+
+
 
     return (
         <Card className="bill-preview border-2 border-black p-4 md:p-6 font-serif text-xs relative" id="bill-preview-content">
@@ -144,7 +169,7 @@ const BillPreview: React.FC<BillPreviewProps> = ({ bill }) => {
                          <div className="flex justify-between">
                               <span>{unitDetails?.number ?? 'N/A'}</span>
                               <span className="font-bold mr-1 flex items-center gap-1">
-                                 <Maximize className="h-2 w-2" /> Area (sq.ft): {unitDetails?.areaSqFt?.toFixed(2) ?? 'N/A'}
+                                 <Maximize className="h-2 w-2" /> Area (sq.ft): {numAreaSqFt > 0 ? numAreaSqFt.toFixed(2) : 'N/A'}
                              </span>
                          </div>
                          <div className="font-bold">Name Address:</div>
@@ -179,14 +204,14 @@ const BillPreview: React.FC<BillPreviewProps> = ({ bill }) => {
                 <div className="border-r border-black p-0.5 font-bold">Balance C/F</div>
                 <div className="border-r border-black p-0.5 font-bold">Delayed Payment Charges</div>
                 <div className="p-0.5 font-bold">Current Charges</div>
-                 <div className="border-r border-t border-black p-0.5">{previousDues?.toFixed(2) ?? '0.00'}</div>
-                 <div className="border-r border-t border-black p-0.5">{credits?.toFixed(2) ?? '0.00'}</div>
-                 <div className="border-r border-t border-black p-0.5">{balanceCarriedForward?.toFixed(2) ?? '0.00'}</div>
-                 <div className="border-r border-t border-black p-0.5">{delayedPaymentCharges?.toFixed(2) ?? '0.00'}</div>
-                 <div className="border-t border-black p-0.5">{currentCharges?.toFixed(2) ?? '0.00'}</div>
+                 <div className="border-r border-t border-black p-0.5">{numPreviousDues.toFixed(2)}</div>
+                 <div className="border-r border-t border-black p-0.5">{numCredits.toFixed(2)}</div>
+                 <div className="border-r border-t border-black p-0.5">{numBalanceCarriedForward.toFixed(2)}</div>
+                 <div className="border-r border-t border-black p-0.5">{numDelayedPaymentCharges.toFixed(2)}</div>
+                 <div className="border-t border-black p-0.5">{numCurrentCharges.toFixed(2)}</div>
                  <div className="col-span-4 border-t border-black p-1 text-right font-bold">Total Amount Due</div>
-                 <div className="border-t border-black p-1 text-center font-bold">{amountDue?.toFixed(2) ?? '0.00'}</div>
-                 <div className="col-span-5 border-t border-black p-1 text-left font-bold text-[9px]">Amount Due in Words : {numberToWords(amountDue) ?? 'N/A'}</div>
+                 <div className="border-t border-black p-1 text-center font-bold">{numAmountDue.toFixed(2)}</div>
+                 <div className="col-span-5 border-t border-black p-1 text-left font-bold text-[9px]">Amount Due in Words : {numberToWords(numAmountDue) ?? 'N/A'}</div>
              </div>
 
             {/* Details Table */}
@@ -204,37 +229,43 @@ const BillPreview: React.FC<BillPreviewProps> = ({ bill }) => {
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {details?.map((item) => (
-                            <TableRow key={item.id || item.description} className="border-b border-black">
-                                <TableCell className="p-0.5 border-r border-black">{item.description}</TableCell>
-                                <TableCell className="p-0.5 border-r border-black text-center">{item.rate?.toFixed(4) ?? '-'}</TableCell>
-                                <TableCell className="p-0.5 border-r border-black text-center">{item.rateUnit ?? '-'}</TableCell>
-                                <TableCell className="p-0.5 border-r border-black text-right">{item.taxableAmount?.toFixed(2) ?? '0.00'}</TableCell>
-                                <TableCell className="p-0.5 border-r border-black text-right">{item.nonTaxableAmount?.toFixed(2) ?? '0.00'}</TableCell>
-                                <TableCell className="p-0.5 text-right">{item.total?.toFixed(2) ?? '0.00'}</TableCell>
-                            </TableRow>
-                        ))}
+                        {details?.map((item: BillDetailsLineItemDto) => {
+                           const numRate = safeParseFloat(item.rate);
+                           const numTaxableAmount = safeParseFloat(item.taxableAmount);
+                           const numNonTaxableAmount = safeParseFloat(item.nonTaxableAmount);
+                           const numTotal = safeParseFloat(item.total);
+                           return (
+                               <TableRow key={item.id || item.description} className="border-b border-black">
+                                   <TableCell className="p-0.5 border-r border-black">{item.description}</TableCell>
+                                   <TableCell className="p-0.5 border-r border-black text-center">{numRate > 0 ? numRate.toFixed(4) : '-'}</TableCell>
+                                   <TableCell className="p-0.5 border-r border-black text-center">{item.rateUnit ?? '-'}</TableCell>
+                                   <TableCell className="p-0.5 border-r border-black text-right">{numTaxableAmount.toFixed(2)}</TableCell>
+                                   <TableCell className="p-0.5 border-r border-black text-right">{numNonTaxableAmount.toFixed(2)}</TableCell>
+                                   <TableCell className="p-0.5 text-right">{numTotal.toFixed(2)}</TableCell>
+                               </TableRow>
+                            );
+                        })}
                          <TableRow className="border-b border-black font-bold">
                              <TableCell colSpan={3} className="p-0.5 border-r border-black"></TableCell>
-                              <TableCell className="p-0.5 border-r border-black text-right">{taxableAmountTotal?.toFixed(2) ?? '0.00'}</TableCell>
-                              <TableCell className="p-0.5 border-r border-black text-right">{nonTaxableAmountTotal?.toFixed(2) ?? '0.00'}</TableCell>
-                              <TableCell className="p-0.5 text-right">{(taxableAmountTotal + nonTaxableAmountTotal).toFixed(2)}</TableCell>
+                              <TableCell className="p-0.5 border-r border-black text-right">{numTaxableAmountTotal.toFixed(2)}</TableCell>
+                              <TableCell className="p-0.5 border-r border-black text-right">{numNonTaxableAmountTotal.toFixed(2)}</TableCell>
+                              <TableCell className="p-0.5 text-right">{(numTaxableAmountTotal + numNonTaxableAmountTotal).toFixed(2)}</TableCell>
                          </TableRow>
-                          {taxableAmountTotal > 0 && (
+                          {numTaxableAmountTotal > 0 && (
                               <>
                                  <TableRow className="border-b border-black">
-                                      <TableCell colSpan={5} className="p-0.5 border-r border-black text-right font-bold">CGST @ {cgstRate?.toFixed(2) ?? 0}%</TableCell>
-                                      <TableCell className="p-0.5 text-right">{cgstAmount?.toFixed(2) ?? '0.00'}</TableCell>
+                                      <TableCell colSpan={5} className="p-0.5 border-r border-black text-right font-bold">CGST @ {numCgstRate.toFixed(2)}%</TableCell>
+                                      <TableCell className="p-0.5 text-right">{numCgstAmount.toFixed(2)}</TableCell>
                                   </TableRow>
                                  <TableRow className="border-b border-black">
-                                      <TableCell colSpan={5} className="p-0.5 border-r border-black text-right font-bold">SGST @ {sgstRate?.toFixed(2) ?? 0}%</TableCell>
-                                      <TableCell className="p-0.5 text-right">{sgstAmount?.toFixed(2) ?? '0.00'}</TableCell>
+                                      <TableCell colSpan={5} className="p-0.5 border-r border-black text-right font-bold">SGST @ {numSgstRate.toFixed(2)}%</TableCell>
+                                      <TableCell className="p-0.5 text-right">{numSgstAmount.toFixed(2)}</TableCell>
                                   </TableRow>
                               </>
                           )}
                          <TableRow className="font-bold">
                               <TableCell colSpan={5} className="p-0.5 border-r border-black text-right">Total</TableCell>
-                              <TableCell className="p-0.5 text-right">{currentCharges?.toFixed(2) ?? '0.00'}</TableCell>
+                              <TableCell className="p-0.5 text-right">{numCurrentCharges.toFixed(2)}</TableCell>
                           </TableRow>
                     </TableBody>
                 </Table>
@@ -288,7 +319,7 @@ const BillPreview: React.FC<BillPreviewProps> = ({ bill }) => {
                  <p className="font-bold mb-0.5">Please Note:</p>
                   <ol className="list-decimal list-inside space-y-0">
                       <li>Always make a payment by a Local A/c Payee Cheque or Draft made in the name of "{companyDetails?.name ?? 'Maintenance Company'}"</li>
-                      <li>Please note that GST on the delay payment charges is being computed for communication purposes. The liability to pay GST {cgstRate && sgstRate ? (cgstRate + sgstRate).toFixed(2) : 18}% on such delay charges will arise at the time of receipt of such charges.</li>
+                      <li>Please note that GST on the delay payment charges is being computed for communication purposes. The liability to pay GST {(numCgstRate + numSgstRate).toFixed(2)}% on such delay charges will arise at the time of receipt of such charges.</li>
                       <li>Payments are accepted at the Cheque Drop Boxes / Maintenance Office in your Complex.</li>
                       <li>Always clear your dues before the due date to avoid incurring a penalty charge.</li>
                       <li>Whether tax is payable on reverse charge basis or not : No.</li>
@@ -333,32 +364,24 @@ const months = [
 // --- React Query Functions ---
 
 const fetchComplexes = async (): Promise<ComplexLookupDto[]> => {
-    log.info("Fetching complexes...");
     const { data } = await api.get<ComplexLookupDto[]>('/lookup/complexes');
-    log.info(`Fetched ${data.length} complexes.`);
     return data;
 };
 
 const fetchBuildings = async (complexId: string | null): Promise<BuildingLookupDto[]> => {
     if (!complexId) return [];
-    log.info(`Fetching buildings for complex ${complexId}...`);
     const { data } = await api.get<BuildingLookupDto[]>(`/lookup/complexes/${complexId}/buildings`);
-     log.info(`Fetched ${data.length} buildings.`);
     return data;
 };
 
 const fetchUnits = async (buildingId: string | null): Promise<UnitLookupDto[]> => {
     if (!buildingId) return [];
-    log.info(`Fetching units for building ${buildingId}...`);
     const { data } = await api.get<UnitLookupDto[]>(`/lookup/buildings/${buildingId}/units`);
-    log.info(`Fetched ${data.length} units.`);
     return data;
 };
 
 const generateBillMutationFn = async (params: { unitId: string; year: number; month: number }): Promise<BillDto> => {
-    log.info("Calling generate bill API with params:", params);
     const { data } = await api.post<BillDto>(`/billing/generate`, null, { params });
-    log.info("Bill generated successfully:", data);
     return data;
 };
 
@@ -377,20 +400,20 @@ export default function StaffGenerateBillPage() {
 
   // --- React Query Data Fetching ---
    const { data: complexes = [], isLoading: isLoadingComplexes } = useQuery<ComplexLookupDto[]>({
-       queryKey: ['complexes'],
+       queryKey: ['complexesLookup'], // Use lookup key
        queryFn: fetchComplexes,
        staleTime: Infinity, // Complexes rarely change
    });
 
    const { data: buildings = [], isLoading: isLoadingBuildings } = useQuery<BuildingLookupDto[]>({
-       queryKey: ['buildings', selectedComplexId],
+       queryKey: ['buildingsLookup', selectedComplexId], // Use lookup key, depend on complex
        queryFn: () => fetchBuildings(selectedComplexId || null),
        enabled: !!selectedComplexId, // Only fetch when complex is selected
        staleTime: 1000 * 60 * 5, // Cache for 5 mins
    });
 
    const { data: units = [], isLoading: isLoadingUnits } = useQuery<UnitLookupDto[]>({
-       queryKey: ['units', selectedBuildingId],
+       queryKey: ['unitsLookup', selectedBuildingId], // Use lookup key, depend on building
        queryFn: () => fetchUnits(selectedBuildingId || null),
        enabled: !!selectedBuildingId, // Only fetch when building is selected
        staleTime: 1000 * 60, // Cache for 1 min
@@ -435,9 +458,7 @@ export default function StaffGenerateBillPage() {
 
 
   const handleGenerateBillPreview = () => {
-    console.log("Initiating bill preview generation...");
     if (!selectedUnitId || !selectedMonth || !selectedYear) {
-      console.error("Validation failed: Missing selections.");
       toast({ title: "Selection Required", description: "Please select a complex, building, unit, month, and year.", variant: "destructive" });
       return;
     }
@@ -554,7 +575,7 @@ export default function StaffGenerateBillPage() {
                      <SelectContent>
                          {units.length > 0 ? units.map(unit => (
                              <SelectItem key={unit.id} value={unit.id}>
-                                 {unit.number} ({unit.residentName})
+                                 {unit.number} {unit.residentName ? `(${unit.residentName})` : '(Vacant?)'}
                              </SelectItem>
                          )) : <SelectItem value="-" disabled>No units found</SelectItem>}
                      </SelectContent>

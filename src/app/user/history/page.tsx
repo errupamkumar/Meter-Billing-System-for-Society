@@ -31,18 +31,27 @@ interface ProcessedReadingHistoryEntry extends MeterReadingDto {
   daysSinceLast?: number; // Calculated days
 }
 
+// Interface for the Page object from backend
+interface Page<T> {
+    content: T[];
+    totalPages: number;
+    totalElements: number;
+    // ... other pagination fields
+}
+
+
 // --- React Query Function ---
 const fetchUserReadingHistory = async (): Promise<MeterReadingDto[]> => {
     console.log("Fetching user reading history...");
-    // Assuming an endpoint like /api/meter-readings/my-history
-    // Backend filters based on the logged-in user's associated meter(s)
-    const { data } = await api.get<MeterReadingDto[]>('/meter-readings/my-history');
-    console.log(`Fetched ${data.length} reading history entries.`);
-    return data;
+    // Expect Page<MeterReadingDto> from the backend
+    const { data } = await api.get<Page<MeterReadingDto>>('/meter-readings/my-history');
+    console.log(`Fetched ${data.content.length} reading history entries.`);
+    return data.content; // Return only the content array
 };
 
 // Function to calculate usage (can be done on backend or frontend)
-function calculateUsage(history: MeterReadingDto[]): ProcessedReadingHistoryEntry[] {
+function calculateUsage(history: MeterReadingDto[] | undefined): ProcessedReadingHistoryEntry[] {
+  if (!history) return [];
   // Ensure history is sorted by date descending before calculating
   const sortedHistory = [...history].sort((a, b) => parseISO(b.readingDate).getTime() - parseISO(a.readingDate).getTime());
 
@@ -78,7 +87,7 @@ const chartConfig = {
 
 export default function UserHistoryPage() {
   // Fetch raw history data
-  const { data: rawHistory = [], isLoading, error } = useQuery<MeterReadingDto[]>({
+  const { data: rawHistory, isLoading, error } = useQuery<MeterReadingDto[]>({
     queryKey: ['userReadingHistory'],
     queryFn: fetchUserReadingHistory,
   });
@@ -87,7 +96,7 @@ export default function UserHistoryPage() {
   const historyData = useMemo(() => calculateUsage(rawHistory), [rawHistory]);
 
   const chartData = useMemo(() => {
-    return historyData
+    return historyData // Use historyData which has usageSinceLast
       .filter(entry => entry.usageSinceLast !== undefined && entry.usageSinceLast >= 0) // Only show entries with valid calculated usage
       .map(entry => ({
         // Use readingMonth and readingYear if available for grouping
@@ -119,7 +128,7 @@ export default function UserHistoryPage() {
           <CardHeader><CardTitle className="text-destructive">Error Loading History</CardTitle></CardHeader>
           <CardContent>
             <p>Could not load your reading history. Please try again later.</p>
-            <p className="text-sm text-destructive/80 mt-2">Error: {error.message}</p>
+            <p className="text-sm text-destructive/80 mt-2">Error: {(error as Error).message}</p>
           </CardContent>
         </Card>
       </div>
@@ -194,7 +203,7 @@ export default function UserHistoryPage() {
                 </TableRow>
                 </TableHeader>
                 <TableBody>
-                {historyData.length > 0 ? (
+                {(historyData || []).length > 0 ? (
                     historyData.map((entry) => {
                        const readingValueNum = typeof entry.readingValue === 'string' ? parseFloat(entry.readingValue) : entry.readingValue;
                        return (

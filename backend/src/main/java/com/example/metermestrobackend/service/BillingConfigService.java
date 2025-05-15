@@ -6,11 +6,15 @@ import com.example.metermestrobackend.mapper.BillItemConfigMapper;
 import com.example.metermestrobackend.model.BillItemConfig;
 import com.example.metermestrobackend.model.HousingComplex;
 import com.example.metermestrobackend.repository.BillItemConfigRepository;
+import com.example.metermestrobackend.repository.BillDetailsLineItemRepository; // Import repository
 import com.example.metermestrobackend.repository.HousingComplexRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 
 import java.util.List;
 import java.util.Optional;
@@ -18,8 +22,14 @@ import java.util.Optional;
 @Service
 public class BillingConfigService {
 
+    private static final Logger log = LoggerFactory.getLogger(BillingConfigService.class);
+
+
     @Autowired
     private BillItemConfigRepository billItemConfigRepository;
+
+    @Autowired
+    private BillDetailsLineItemRepository billDetailsLineItemRepository; // Inject repository
 
     @Autowired
     private HousingComplexRepository housingComplexRepository; // Needed to link complex ID
@@ -59,11 +69,11 @@ public class BillingConfigService {
 
             // Handle HousingComplex relationship update
             if (updateDto.getHousingComplexId() != null) {
-                 if (existingConfig.getHousingComplex() == null || !updateDto.getHousingComplexId().equals(existingConfig.getHousingComplex().getId())) {
+                if (existingConfig.getHousingComplex() == null || !updateDto.getHousingComplexId().equals(existingConfig.getHousingComplex().getId())) {
                     HousingComplex complex = housingComplexRepository.findById(updateDto.getHousingComplexId())
                             .orElseThrow(() -> new EntityNotFoundException("HousingComplex not found with ID: " + updateDto.getHousingComplexId()));
                     existingConfig.setHousingComplex(complex);
-                 }
+                }
             } else {
                 existingConfig.setHousingComplex(null); // Set to null if ID is removed
             }
@@ -74,10 +84,18 @@ public class BillingConfigService {
 
     @Transactional
     public boolean deleteConfig(String id) {
+        log.info("Attempting to delete Billing Config with ID: {}", id);
         if (billItemConfigRepository.existsById(id)) {
+            // Check if this config is referenced by any BillDetailsLineItem
+            if (billDetailsLineItemRepository.existsByBillItemConfigId(id)) {
+                log.warn("Attempted to delete BillItemConfig ID: {} which is currently referenced by BillDetailsLineItems.", id);
+                throw new IllegalStateException("Cannot delete configuration: It is currently used in existing bills.");
+            }
             billItemConfigRepository.deleteById(id);
+            log.info("Billing Config deleted successfully: {}", id);
             return true;
         }
+        log.warn("Billing Config not found for deletion with ID: {}", id);
         return false;
     }
 }

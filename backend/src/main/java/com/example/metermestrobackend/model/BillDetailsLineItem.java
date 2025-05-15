@@ -1,15 +1,22 @@
 package com.example.metermestrobackend.model;
 
 import jakarta.persistence.*;
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
+import lombok.EqualsAndHashCode;
+
 
 import java.math.BigDecimal;
 
 @Entity
 @Table(name = "BillDetailsLineItem")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
+@ToString(exclude = {"bill", "billItemConfig"}) // Exclude problematic fields from toString
+@EqualsAndHashCode(exclude = {"bill", "billItemConfig"}) // Exclude problematic fields from equals/hashCode
 public class BillDetailsLineItem {
 
     @Id

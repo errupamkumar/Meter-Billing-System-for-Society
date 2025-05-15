@@ -15,4 +15,6 @@ public interface UnitResidentRepository extends JpaRepository<UnitResident, Stri
     Optional<UnitResident> findByUnitIdAndUserId(String unitId, String userId);
     // Find primary resident (owner) for a unit
     Optional<UnitResident> findByUnitIdAndRelationshipType(String unitId, UnitResident.RelationshipType relationshipType);
+    // Find the first association for a user (useful for getting primary residence details)
+    Optional<UnitResident> findFirstByUserId(String userId);
 }

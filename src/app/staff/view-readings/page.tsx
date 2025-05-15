@@ -1,5 +1,5 @@
-{// @ts-nocheck
 'use client';
+// @ts-nocheck
 
 import { useState, useMemo, useEffect } from 'react';
 import {
@@ -108,7 +108,7 @@ export default function StaffViewReadingsPage() {
    const { data: pageData, isLoading: isLoadingReadings, error: readingsError, refetch } = useQuery<Page<MeterReadingDto>>({
         queryKey: ['readings', queryParams], // Query key includes filters
         queryFn: () => fetchReadings(queryParams),
-        keepPreviousData: true, // Keep previous data while loading new page/filters
+        // keepPreviousData: true, // Keep previous data while loading new page/filters
     });
 
    // Extract readings and pagination info from pageData

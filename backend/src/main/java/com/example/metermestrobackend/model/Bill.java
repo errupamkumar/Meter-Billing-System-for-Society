@@ -1,8 +1,12 @@
 package com.example.metermestrobackend.model;
 
 import jakarta.persistence.*;
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
+import lombok.EqualsAndHashCode;
+
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -12,8 +16,11 @@ import java.util.List;
 
 @Entity
 @Table(name = "Bill")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
+@ToString(exclude = {"details", "payments", "unit", "startReading", "endReading"}) // Exclude problematic fields from toString
+@EqualsAndHashCode(exclude = {"details", "payments", "unit", "startReading", "endReading"}) // Exclude problematic fields from equals/hashCode
 public class Bill {
 
     @Id
@@ -100,11 +107,11 @@ public class Bill {
 
     private LocalDateTime generatedAt;
 
-    @OneToMany(mappedBy = "bill", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "bill", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER) // Changed to EAGER for simplicity, consider LAZY with DTO projection for performance
     @OrderBy("displayOrder ASC") // Ensure details are ordered
-    private List<BillDetailsLineItem> details;
+    private List<BillDetailsLineItem> details = new ArrayList<>(); // Initialize to avoid null
 
-    @OneToMany(mappedBy = "bill", cascade = CascadeType.ALL) // cascade maybe too aggressive?
+    @OneToMany(mappedBy = "bill", cascade = CascadeType.ALL, fetch = FetchType.LAZY) // cascade maybe too aggressive?
     @OrderBy("paymentDate DESC") // Show recent payments first
     private List<Payment> payments = new ArrayList<>(); // Initialize to avoid null
 

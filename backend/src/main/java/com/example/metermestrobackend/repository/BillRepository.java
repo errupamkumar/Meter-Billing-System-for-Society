@@ -18,4 +18,12 @@ public interface BillRepository extends JpaRepository<Bill, String> {
     List<Bill> findByBillYearAndBillMonth(int year, int month);
     List<Bill> findByStatus(Bill.BillStatus status);
     List<Bill> findByDueDateBeforeAndStatusNotIn(LocalDate date, List<Bill.BillStatus> excludedStatuses);
+    /**
+     * Finds bills with specific statuses and due date falling within a given range.
+     * @param statuses List of BillStatus to include.
+     * @param startDate The start of the due date range (inclusive).
+     * @param endDate The end of the due date range (inclusive).
+     * @return A list of matching bills.
+     */
+    List<Bill> findByStatusInAndDueDateBetween(List<Bill.BillStatus> statuses, LocalDate startDate, LocalDate endDate);
 }

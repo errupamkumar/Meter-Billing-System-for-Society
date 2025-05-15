@@ -2,9 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Remove Geist font variable */
+/*
 body {
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
+*/
 
 @layer base {
   :root {

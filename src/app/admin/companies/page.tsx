@@ -35,7 +35,17 @@ import { MoreHorizontal, PlusCircle, Trash2, Edit, Landmark, Loader2 } from "luc
  } from "@/components/ui/alert-dialog";
  import { toast } from '@/hooks/use-toast';
  import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-
+ import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import {zodResolver} from "@hookform/resolvers/zod";
+import {useForm} from "react-hook-form";
+import * as z from "zod";
  // Interface matching backend DTO (adjust if necessary)
  interface RealEstateCompanyDto {
     id: string;
@@ -64,17 +74,58 @@ const deleteCompany = async (companyId: string): Promise<void> => {
     console.log(`Company ${companyId} deleted successfully.`);
 };
 
-// Add mutation functions for create/update if a modal is implemented
+const createCompany = async (companyData: RealEstateCompanyDto): Promise<RealEstateCompanyDto> => {
+    console.log("Creating new company:", companyData);
+    const { data } = await api.post<RealEstateCompanyDto>('/companies', companyData);
+    console.log("Company created:", data);
+    return data;
+};
+
+const updateCompany = async (companyData: RealEstateCompanyDto): Promise<RealEstateCompanyDto> => {
+    console.log(`Updating company ${companyData.id}:`, companyData);
+    const { data } = await api.put<RealEstateCompanyDto>(`/companies/${companyData.id}`, companyData);
+    console.log("Company updated:", data);
+    return data;
+};
+
+const companyFormSchema = z.object({
+    id: z.string().optional(),
+    name: z.string().min(3, {message: "Name must be at least 3 characters."}),
+    regnNo: z.string().optional(),
+    address: z.string().optional(),
+    pan: z.string().optional(),
+    gstin: z.string().optional(),
+    sac: z.string().optional(),
+    logoUrl: z.string().optional(),
+});
+
+type CompanyFormValues = z.infer<typeof companyFormSchema>;
 
 export default function AdminCompaniesPage() {
   const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState('');
+    const [open, setOpen] = useState(false);
+    const [editCompany, setEditCompany] = useState<RealEstateCompanyDto | null>(null);
 
   // --- Data Fetching ---
   const { data: companies = [], isLoading, error } = useQuery<RealEstateCompanyDto[]>({
     queryKey: ['companies'],
     queryFn: fetchCompanies,
   });
+
+    const form = useForm<CompanyFormValues>({
+        resolver: zodResolver(companyFormSchema),
+        defaultValues: {
+            id: "",
+            name: "",
+            regnNo: "",
+            address: "",
+            pan: "",
+            gstin: "",
+            sac: "",
+            logoUrl: "",
+        },
+    });
 
   // --- Mutations ---
   const deleteMutation = useMutation({
@@ -93,9 +144,73 @@ export default function AdminCompaniesPage() {
     },
   });
 
+    const createMutation = useMutation({
+        mutationFn: createCompany,
+        onSuccess: () => {
+            toast({title: 'Company Created'});
+            queryClient.invalidateQueries({queryKey: ['companies']});
+            setOpen(false);
+            form.reset();
+        },
+        onError: (error: any) => {
+            toast({
+                title: 'Error Creating Company',
+                description: error.response?.data?.message || error.message,
+                variant: 'destructive'
+            });
+        },
+    });
+
+    const updateMutation = useMutation({
+        mutationFn: updateCompany,
+        onSuccess: () => {
+            toast({title: 'Company Updated'});
+            queryClient.invalidateQueries({queryKey: ['companies']});
+            setOpen(false);
+            form.reset();
+        },
+        onError: (error: any) => {
+            toast({
+                title: 'Error Updating Company',
+                description: error.response?.data?.message || error.message,
+                variant: 'destructive'
+            });
+        },
+    });
+
+
   const filteredCompanies = companies.filter(comp =>
      comp.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
+
+   const handleAddCompany = () => {
+       setEditCompany(null);
+       form.reset();
+       setOpen(true);
+   };
+
+   const handleEditCompany = (company: RealEstateCompanyDto) => {
+        setEditCompany(company);
+        form.setValue("id", company.id);
+        form.setValue("name", company.name);
+        form.setValue("regnNo", company.regnNo || "");
+        form.setValue("address", company.address || "");
+        form.setValue("pan", company.pan || "");
+        form.setValue("gstin", company.gstin || "");
+        form.setValue("sac", company.sac || "");
+        form.setValue("logoUrl", company.logoUrl || "");
+        setOpen(true);
+   }
+
+   const onSubmit = async (values: CompanyFormValues) => {
+         if (editCompany) {
+            // If editing, update the company
+            updateMutation.mutate(values);
+         } else {
+             // If not editing, create a new company
+             createMutation.mutate(values);
+         }
+   }
 
   // --- Loading and Error States ---
   if (isLoading) {
@@ -132,7 +247,7 @@ export default function AdminCompaniesPage() {
       <div className="flex flex-col md:flex-row items-center justify-between gap-4">
         <h1 className="text-3xl font-bold flex items-center gap-2"><Landmark /> Manage Real Estate Companies</h1>
          <div className="flex gap-2">
-           <Button disabled> {/* TODO: Implement Add Company Modal */}
+           <Button onClick={handleAddCompany}>
              <PlusCircle className="mr-2 h-4 w-4" /> Add New Company
            </Button>
          </div>
@@ -174,8 +289,7 @@ export default function AdminCompaniesPage() {
                          <DropdownMenuContent align="end">
                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
                            <DropdownMenuItem
-                              onClick={() => console.log(`Editing company ${comp.id}`)} // Trigger edit modal
-                              disabled // TODO: Implement Edit Modal
+                              onClick={() => handleEditCompany(comp)} // Trigger edit modal
                            >
                              <Edit className="mr-2 h-4 w-4" />
                              Edit Details
@@ -226,6 +340,137 @@ export default function AdminCompaniesPage() {
         </Table>
       </div>
        {/* Add Pagination component here if needed */}
+
+        <AlertDialog open={open} onOpenChange={setOpen}>
+            <AlertDialogContent>
+                <AlertDialogHeader>
+                    <AlertDialogTitle>{editCompany ? "Edit Company" : "Add Company"}</AlertDialogTitle>
+                    <AlertDialogDescription>
+                        {editCompany ? "Update the company details here." : "Create a new company record."}
+                    </AlertDialogDescription>
+                </AlertDialogHeader>
+                <CardContent>
+                    <Form {...form}>
+                        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                            <FormField
+                                control={form.control}
+                                name="id"
+                                render={({field}) => (
+                                    <FormItem>
+                                        <FormLabel>ID</FormLabel>
+                                        <FormControl>
+                                            <Input placeholder="Id" {...field} readOnly={!!editCompany}/>
+                                        </FormControl>
+                                        <FormMessage/>
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={form.control}
+                                name="name"
+                                render={({field}) => (
+                                    <FormItem>
+                                        <FormLabel>Name</FormLabel>
+                                        <FormControl>
+                                            <Input placeholder="Name" {...field} />
+                                        </FormControl>
+                                        <FormMessage/>
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={form.control}
+                                name="regnNo"
+                                render={({field}) => (
+                                    <FormItem>
+                                        <FormLabel>Registration Number</FormLabel>
+                                        <FormControl>
+                                            <Input placeholder="Registration Number" {...field} />
+                                        </FormControl>
+                                        <FormMessage/>
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={form.control}
+                                name="address"
+                                render={({field}) => (
+                                    <FormItem>
+                                        <FormLabel>Address</FormLabel>
+                                        <FormControl>
+                                            <Input placeholder="Address" {...field} />
+                                        </FormControl>
+                                        <FormMessage/>
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={form.control}
+                                name="pan"
+                                render={({field}) => (
+                                    <FormItem>
+                                        <FormLabel>PAN</FormLabel>
+                                        <FormControl>
+                                            <Input placeholder="PAN" {...field} />
+                                        </FormControl>
+                                        <FormMessage/>
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={form.control}
+                                name="gstin"
+                                render={({field}) => (
+                                    <FormItem>
+                                        <FormLabel>GSTIN</FormLabel>
+                                        <FormControl>
+                                            <Input placeholder="GSTIN" {...field} />
+                                        </FormControl>
+                                        <FormMessage/>
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={form.control}
+                                name="sac"
+                                render={({field}) => (
+                                    <FormItem>
+                                        <FormLabel>SAC</FormLabel>
+                                        <FormControl>
+                                            <Input placeholder="SAC" {...field} />
+                                        </FormControl>
+                                        <FormMessage/>
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={form.control}
+                                name="logoUrl"
+                                render={({field}) => (
+                                    <FormItem>
+                                        <FormLabel>Logo URL</FormLabel>
+                                        <FormControl>
+                                            <Input placeholder="Logo URL" {...field} />
+                                        </FormControl>
+                                        <FormMessage/>
+                                    </FormItem>
+                                )}
+                            />
+                            <AlertDialogFooter>
+                                <AlertDialogCancel onClick={() => setOpen(false)}>Cancel</AlertDialogCancel>
+                                <Button type="submit" disabled={createMutation.isPending || updateMutation.isPending}>
+                                    {createMutation.isPending || updateMutation.isPending ? (
+                                        <Loader2 className="mr-2 h-4 w-4 animate-spin"/>
+                                    ) : (
+                                        "Submit"
+                                    )}
+                                </Button>
+                            </AlertDialogFooter>
+                        </form>
+                    </Form>
+                </CardContent>
+            </AlertDialogContent>
+        </AlertDialog>
     </div>
   );
 }

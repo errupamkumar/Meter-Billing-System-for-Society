@@ -1,11 +1,13 @@
 package com.example.metermestrobackend.controller;
 
 import com.example.metermestrobackend.dto.BillDto;
+import com.example.metermestrobackend.model.User;
 import com.example.metermestrobackend.mapper.BillMapper;
 import com.example.metermestrobackend.model.Bill;
 import com.example.metermestrobackend.service.BillingService;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import org.springframework.security.core.Authentication;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -62,5 +64,23 @@ public class BillingController {
                    .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
+    @GetMapping("/my-bills")
+    public ResponseEntity<List<BillDto>> getMyBills(Authentication authentication) {
+        if (authentication == null || !authentication.isAuthenticated()) {
+            log.warn("Unauthenticated attempt to access /my-bills");
+            return ResponseEntity.status(401).build();
+        }
+        User currentUser = (User) authentication.getPrincipal();
+        String userEmail = currentUser.getEmail();
+        log.info("GET /api/billing/my-bills called for user: {}", userEmail);
+        try {
+            List<Bill> bills = billingService.getBillsForUser(userEmail);
+            log.info("Found {} bills for user {}", bills.size(), userEmail);
+            return ResponseEntity.ok(billMapper.toDto(bills));
+        } catch (Exception e) {
+            log.error("Error fetching bills for user {}: {}", userEmail, e.getMessage(), e);
+            return ResponseEntity.internalServerError().build();
+        }
+    }
     // Add endpoints for getting Bill PDF, marking as paid, etc.
 }

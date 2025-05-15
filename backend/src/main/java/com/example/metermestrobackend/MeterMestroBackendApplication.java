@@ -6,8 +6,11 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.core.env.Environment;
+import org.springframework.scheduling.annotation.EnableScheduling; // Import @EnableScheduling
+
 
 @SpringBootApplication
+@EnableScheduling // Enable Spring's scheduled task execution
 public class MeterMestroBackendApplication {
 
 	private static final Logger log = LoggerFactory.getLogger(MeterMestroBackendApplication.class);

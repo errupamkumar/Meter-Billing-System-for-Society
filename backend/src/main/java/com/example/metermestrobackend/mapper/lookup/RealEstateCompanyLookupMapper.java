@@ -10,4 +10,6 @@ import java.util.List;
 public interface RealEstateCompanyLookupMapper {
     RealEstateCompanyLookupDto toDto(RealEstateCompany company);
     List<RealEstateCompanyLookupDto> toDto(List<RealEstateCompany> companies);
+
+    RealEstateCompany toEntity(RealEstateCompanyLookupDto companyDto);
 }

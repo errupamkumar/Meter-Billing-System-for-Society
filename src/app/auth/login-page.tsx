@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -57,7 +58,7 @@ export function LoginPage() {
   const onSubmit = async (values: LoginFormValues) => {
     setIsLoading(true);
     try {
-      const response = await api.post('/api/auth/login', {
+      const response = await api.post('/auth/login', {
         email: values.email,
         password: values.password,
       });
@@ -67,9 +68,13 @@ export function LoginPage() {
         const userRole = userData.role?.toLowerCase(); // Ensure lowercase for comparison
         const token = userData.token;
 
-        // --- Store the token ---
+        // Store user information in localStorage
         localStorage.setItem('authToken', token);
-        // --- --- --- --- --- ---
+        localStorage.setItem('userId', userData.userId);
+        localStorage.setItem('userName', userData.name); // Ensure name is stored
+        localStorage.setItem('userEmail', userData.email); // Ensure email is stored
+        localStorage.setItem('userRole', userRole);
+
 
         toast({
           title: 'Login Successful',
@@ -92,7 +97,6 @@ export function LoginPage() {
             router.push('/'); // Fallback redirect
         }
       } else {
-         // Handle cases where backend returns 200 but no token (e.g., validation errors not caught by 4xx)
          toast({
           title: 'Login Failed',
           description: response.data.message || 'An issue occurred during login.',
@@ -105,12 +109,12 @@ export function LoginPage() {
       if (error.response) {
         console.error("Error response data:", error.response.data);
         console.error("Error response status:", error.response.status);
-        if (error.response.status === 401 || error.response.status === 403) { // Handle 401 Unauthorized and 403 Forbidden
+        if (error.response.status === 401 || error.response.status === 403) { 
           errorMessage = 'Invalid email or password.';
         } else if (error.response.data?.message) {
             errorMessage = error.response.data.message;
         } else if (typeof error.response.data === 'string' && error.response.data.includes("Bad credentials")) {
-             errorMessage = 'Invalid email or password.'; // Handle Spring Security's default message
+             errorMessage = 'Invalid email or password.'; 
         }
       } else if (error.request) {
         errorMessage = 'Could not connect to the server. Please check your network connection and ensure the backend is running.';
@@ -132,19 +136,18 @@ export function LoginPage() {
       <div className="flex w-full max-w-4xl overflow-hidden rounded-lg bg-card shadow-xl">
         {/* Left Column */}
         <div className="hidden md:flex flex-col justify-center items-center w-1/2 bg-primary/90 text-primary-foreground p-8 lg:p-12 relative">
-           {/* Decorative background elements (optional) */}
            <div className="absolute inset-0 opacity-10 bg-[linear-gradient(45deg,rgba(255,255,255,0.1)_25%,transparent_25%,transparent_50%,rgba(255,255,255,0.1)_50%,rgba(255,255,255,0.1)_75%,transparent_75%,transparent)] bg-[size:50px_50px]"></div>
 
            <div className="relative z-10 flex flex-col items-center">
               <div className="flex items-center gap-3 mb-4">
-                 {/* SRM Logo */}
                  <Image
                     src="https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=412,fit=crop,q=95/dOq7o9ZveWIBEK2k/logo-3-mk3ybPO4GgU4n42Q.png"
                     alt="SRM ECO Tech Logo"
-                    width={120} // Increased size
-                    height={120} // Increased size
-                    className="rounded-full shadow-md" // Added shadow for prominence
-                    priority // Add priority if it's above the fold
+                    width={120} 
+                    height={120} 
+                    className="rounded-full shadow-md" 
+                    priority 
+                    data-ai-hint="company logo"
                  />
               </div>
               <p className="text-lg mt-4 opacity-80 text-center">
@@ -152,20 +155,16 @@ export function LoginPage() {
               </p>
            </div>
            <div className="relative z-10 mt-auto">
-               {/* "Get Started" button (can be decorative or link elsewhere) */}
-               {/* <Button variant="secondary" className="w-full">Get Started</Button> */}
                <p className="text-xs opacity-60 mt-4 text-center">© {new Date().getFullYear()} SRM ECO Tech</p>
            </div>
         </div>
 
         {/* Right Column - Login Form */}
         <div className="w-full md:w-1/2 p-8 lg:p-12 bg-card text-card-foreground">
-           {/* MeterMaestro Icon and Name */}
            <div className="flex items-center justify-center gap-2 mb-6">
                 <Gauge className="h-8 w-8 text-primary" />
                 <span className="text-2xl font-semibold text-primary">MeterMaestro</span>
            </div>
-           {/* Removed h1 "Log in" */}
            <p className="text-muted-foreground mb-6 text-center">
              Enter your details below to access your account.
            </p>
@@ -177,7 +176,6 @@ export function LoginPage() {
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    {/* <FormLabel>Email</FormLabel> */}
                     <FormControl>
                       <div className="relative">
                           <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -193,7 +191,6 @@ export function LoginPage() {
                 name="password"
                 render={({ field }) => (
                   <FormItem>
-                    {/* <FormLabel>Password</FormLabel> */}
                     <FormControl>
                       <div className="relative">
                          <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -227,7 +224,6 @@ export function LoginPage() {
                  <Link href="#" className="text-sm text-primary hover:underline">
                    Forgot Password?
                  </Link>
-                 {/* TODO: Implement Forgot Password link */}
                </div>
 
 
@@ -250,7 +246,6 @@ export function LoginPage() {
                  <Link href="#" className="font-semibold text-primary hover:underline">
                    Register
                  </Link>
-                 {/* TODO: Implement Register link */}
                </div>
 
                <p className="text-center text-xs text-muted-foreground pt-4">
@@ -264,4 +259,3 @@ export function LoginPage() {
     </div>
   );
 }
-

@@ -9,6 +9,7 @@ public class ComplexLookupDto {
     private String address;
     private String state;
     private String stateCode;
+    private String realEstateCompanyId; // Added missing field
     // Include company details if needed
     // private RealEstateCompanyLookupDto company;
 }

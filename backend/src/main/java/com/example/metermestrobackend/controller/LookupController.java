@@ -48,10 +48,24 @@ public class LookupController {
         return ResponseEntity.ok(buildings);
     }
 
+    @GetMapping("/buildings") // Added endpoint to get all buildings for lookup
+    public ResponseEntity<List<BuildingLookupDto>> getAllBuildings() {
+        log.info("GET /api/lookup/buildings called");
+        List<BuildingLookupDto> buildings = buildingLookupMapper.toDto(lookupService.getAllBuildings());
+        return ResponseEntity.ok(buildings);
+    }
+
     @GetMapping("/buildings/{buildingId}/units")
     public ResponseEntity<List<UnitLookupDto>> getUnitsInBuilding(@PathVariable String buildingId) {
         log.info("GET /api/lookup/buildings/{}/units called", buildingId);
         List<UnitLookupDto> units = unitLookupMapper.toDto(lookupService.getUnitsInBuildingWithResident(buildingId));
+        return ResponseEntity.ok(units);
+    }
+
+    @GetMapping("/units") // Added endpoint to get all units for lookup
+    public ResponseEntity<List<UnitLookupDto>> getAllUnitsWithResidents() {
+        log.info("GET /api/lookup/units called");
+        List<UnitLookupDto> units = unitLookupMapper.toDto(lookupService.getAllUnitsWithResident());
         return ResponseEntity.ok(units);
     }
 }

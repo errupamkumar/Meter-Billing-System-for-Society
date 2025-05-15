@@ -24,6 +24,7 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  swcMinify: false, // Disable SWC minification
 };
 
 export default nextConfig;

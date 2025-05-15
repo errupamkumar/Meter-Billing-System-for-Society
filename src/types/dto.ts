@@ -5,13 +5,57 @@
 import type { Meter, Bill } from '@/types/meter'; // Import base types if needed for enums
 
 // --- User ---
+// Ensure this interface is exported
 export interface UserDto {
-  id: string;
-  name: string;
-  email: string;
-  role: 'ADMIN' | 'STAFF' | 'RESIDENT'; // Match backend enum casing
-  status: 'ACTIVE' | 'INACTIVE'; // Match backend enum casing
+    id: string;
+    name: string;
+    email: string;
+    role: 'ADMIN' | 'STAFF' | 'RESIDENT'; // Match backend enum casing
+    status: 'ACTIVE' | 'INACTIVE'; // Match backend enum casing
+  }
+  
+  // DTO for creating a new user (requires password)
+  export interface CreateUserDto {
+      name: string;
+      email: string;
+      password: string; // Password is required for creation
+      role: 'ADMIN' | 'STAFF' | 'RESIDENT';
+      status: 'ACTIVE' | 'INACTIVE';
+  }
+  
+  // DTO for updating an existing user (ID required, password excluded)
+  export interface UpdateUserDto {
+      id: string; // ID is required for update
+      name: string;
+      email: string;
+      role: 'ADMIN' | 'STAFF' | 'RESIDENT';
+      status: 'ACTIVE' | 'INACTIVE';
+      // Password should not be included in update payload unless changing it via a separate process
+  }
+  
+  // --- Resident Detail ---
+export interface ResidentDetailDto {
+    userId: string;
+    name: string;
+    email: string;
+    role: string;
+    status: string;
+    unitId?: string;
+    unitNumber?: string;
+    areaSqFt?: number | string; // BigDecimal might be string
+    relationshipType?: string;
+    buildingId?: string;
+    buildingName?: string;
+    buildingType?: string;
+    complexId?: string;
+    complexName?: string;
+    complexAddress?: string;
+    complexState?: string;
+    complexStateCode?: string;
+    companyId?: string;
+    companyName?: string;
 }
+
 
 // --- Meter & Readings ---
 
@@ -78,26 +122,28 @@ export interface CreateBillItemConfigDto extends Omit<BillItemConfigDto, 'id'> {
 export interface UpdateBillItemConfigDto extends BillItemConfigDto {}
 
 
-// --- Bill ---
+/ --- Bill ---
 
 export interface BillDetailsLineItemDto {
     id: string;
+    billId: string; // Added billId for reference if needed
     billItemConfigId?: string | null;
     description: string;
-    rate?: number | string | null; // BigDecimal likely comes as string or null
+    rate?: string | null; // BigDecimal likely comes as string or null
     rateUnit?: string | null;
-    quantity?: number | string | null; // BigDecimal likely comes as string or null
+    quantity?: string | null; // BigDecimal likely comes as string or null
     calculationBasis: 'AREA' | 'FIXED_AMOUNT' | 'USAGE' | 'OTHER';
     isTaxable: boolean;
-    taxableAmount: number | string; // BigDecimal likely comes as string
-    nonTaxableAmount: number | string; // BigDecimal likely comes as string
-    total: number | string; // BigDecimal likely comes as string
+    taxableAmount: string | null; // BigDecimal likely comes as string or null
+    nonTaxableAmount: string | null; // BigDecimal likely comes as string or null
+    total: string | null; // BigDecimal likely comes as string or null
     displayOrder?: number;
     sacCode?: string | null;
 }
 
+
 // Import Lookup DTOs defined in their own file/namespace
-import type { UnitLookupDto, BuildingLookupDto, ComplexLookupDto, RealEstateCompanyLookupDto } from './dto/lookup';
+import type { UnitLookupDto, BuildingLookupDto as BuildingLookupDtoType, ComplexLookupDto, RealEstateCompanyLookupDto } from './dto/lookup';
 
 export interface BillDto {
     id: string;
@@ -145,7 +191,7 @@ export interface BillDto {
 
     // Denormalized Lookups
     unitDetails?: UnitLookupDto | null;
-    buildingDetails?: BuildingLookupDto | null;
+    buildingDetails?: BuildingLookupDtoType | null; // Use alias to avoid name clash
     complexDetails?: ComplexLookupDto | null;
     companyDetails?: RealEstateCompanyLookupDto | null;
 }
@@ -175,4 +221,79 @@ export interface RecordPaymentRequestDto {
     paymentMode: string;
     transactionId?: string | null;
     notes?: string | null;
+}
+
+// --- Building ---
+// Added to match the new BuildingDto in backend
+export interface BuildingDto {
+    id: string;
+    name: string;
+    type?: string;
+    housingComplexId: string;
+    housingComplexName?: string; // Denormalized complex name
+}
+
+// --- Unit ---
+export interface UnitDto {
+    id: string;
+    number: string;
+    buildingId: string;
+    buildingName?: string; // Denormalized
+    complexName?: string; // Denormalized
+    areaSqFt: number | string; // BigDecimal comes as string or number
+    residents?: ResidentInfoDto[]; // List of associated residents
+}
+
+export interface ResidentInfoDto {
+    userId: string;
+    name?: string;
+    relationshipType?: string;
+}
+
+// DTO for creating a new unit
+export interface CreateUnitDto {
+    number: string;
+    buildingId: string;
+    areaSqFt: string; // Send as string for BigDecimal
+    // primaryResidentUserId?: string;
+}
+
+// DTO for updating an existing unit
+export interface UpdateUnitDto {
+    id: string; // ID is required for update
+    number: string;
+    buildingId: string;
+    areaSqFt: string; // Send as string for BigDecimal
+}
+
+// --- Notification ---
+export type NotificationTargetType = 
+  | 'USER' 
+  | 'BUILDING' 
+  | 'COMPLEX' 
+  | 'ROLE' 
+  | 'ALL_RESIDENTS' 
+  | 'ALL_STAFF' 
+  | 'GLOBAL';
+
+export interface NotificationDto {
+    id: string;
+    title: string;
+    message: string;
+    senderName?: string;
+    createdAt: string; // ISO DateTime string
+    read: boolean;
+    targetDescription?: string;
+    targetType?: NotificationTargetType;
+    targetId?: string;
+}
+
+export interface CreateNotificationRequestDto {
+    title: string;
+    message: string;
+    targetType: NotificationTargetType;
+    targetUserId?: string;
+    targetBuildingId?: string;
+    targetComplexId?: string;
+    targetRole?: 'ADMIN' | 'STAFF' | 'RESIDENT';
 }

@@ -216,7 +216,7 @@ const Sidebar = React.forwardRef<
     return (
       <div
         ref={ref}
-        className="group peer md:block text-sidebar-foreground" // Removed 'hidden'
+        className="group peer md:block text-sidebar-foreground" 
         data-state={state}
         data-collapsible={state === "collapsed" ? collapsible : ""}
         data-variant={variant}
@@ -235,7 +235,7 @@ const Sidebar = React.forwardRef<
         />
         <div
           className={cn(
-            "duration-200 fixed inset-y-0 z-10 h-svh w-[--sidebar-width] transition-[left,right,width] ease-linear md:flex", // Removed 'hidden'
+            "duration-200 fixed inset-y-0 z-10 h-svh w-[--sidebar-width] transition-[left,right,width] ease-linear md:flex", 
             side === "left"
               ? "left-0 group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)]"
               : "right-0 group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)]",
@@ -317,10 +317,10 @@ SidebarRail.displayName = "SidebarRail"
 
 const SidebarInset = React.forwardRef<
   HTMLDivElement,
-  React.ComponentProps<"main">
+  React.ComponentProps<"div"> // Changed from "main" to "div"
 >(({ className, ...props }, ref) => {
   return (
-    <main
+    <div // Changed from main to div
       ref={ref}
       className={cn(
         "relative flex min-h-svh flex-1 flex-col bg-background",
@@ -535,8 +535,10 @@ const sidebarMenuButtonVariants = cva(
 )
 
 const SidebarMenuButton = React.forwardRef<
-  HTMLButtonElement,
-  React.ComponentProps<"button"> & {
+  // Allow button or anchor element depending on usage (with Next.js Link)
+  HTMLButtonElement | HTMLAnchorElement,
+  // Combine button props, anchor props, and custom props
+  (React.ButtonHTMLAttributes<HTMLButtonElement> & React.AnchorHTMLAttributes<HTMLAnchorElement>) & {
     asChild?: boolean
     isActive?: boolean
     tooltip?: string | React.ComponentProps<typeof TooltipContent>
@@ -550,20 +552,25 @@ const SidebarMenuButton = React.forwardRef<
       size = "default",
       tooltip,
       className,
+      href, // Check if href is passed (indicates usage with Link)
       ...props
     },
     ref
   ) => {
-    const Comp = asChild ? Slot : "button"
+    // If href is provided, render as 'a', otherwise 'button'
+    const Comp = href ? 'a' : (asChild ? Slot : 'button');
     const { isMobile, state } = useSidebar()
 
     const button = (
       <Comp
+        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+        // @ts-ignore - ForwardRef requires specific type, handle button/anchor diff
         ref={ref}
         data-sidebar="menu-button"
         data-size={size}
         data-active={isActive}
         className={cn(sidebarMenuButtonVariants({ variant, size }), className)}
+        href={href} // Pass href if it exists
         {...props}
       />
     )

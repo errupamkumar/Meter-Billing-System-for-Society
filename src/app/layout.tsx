@@ -1,24 +1,22 @@
-import type {Metadata} from 'next';
-import {Geist, Geist_Mono} from 'next/font/google';
+import type { Metadata } from 'next';
+// Removed Geist font imports
+// import { GeistSans } from 'geist/font/sans';
+// import { GeistMono } from 'geist/font/mono';
 import './globals.css';
-import {Toaster} from '@/components/ui/toaster';
-import { Providers } from './providers'; // Import the Providers component
-
-const geistSans = Geist({
-  variable: '--font-geist-sans',
-  subsets: ['latin'],
-});
-
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
-  subsets: ['latin'],
-});
+import { Toaster } from '@/components/ui/toaster';
+import { Providers } from './providers'; // Import Providers
 
 export const metadata: Metadata = {
   title: 'MeterMaestro',
-  description: 'Electric meter reading collection app',
+  description: 'Apartment Meter Reading & Billing Application',
 };
 
+// Removed font variables
+// const geistSans = GeistSans;
+// const geistMono = GeistMono;
+
+// Add suppressHydrationWarning to the html tag
+// Add suppressHydrationWarning to the body tag as well
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -26,7 +24,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning={true}>
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased font-sans`}>
+      {/* Use default Tailwind font class */}
+      <body
+        className={`antialiased font-sans`}
+        suppressHydrationWarning={true}
+      >
         <Providers> {/* Wrap children with Providers */}
           {children}
           <Toaster />

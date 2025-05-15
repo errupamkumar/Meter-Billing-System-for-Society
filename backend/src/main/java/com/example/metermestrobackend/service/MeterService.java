@@ -1,3 +1,4 @@
+
 package com.example.metermestrobackend.service;
 
 import com.example.metermestrobackend.dto.CreateMeterRequestDto;
@@ -7,22 +8,25 @@ import com.example.metermestrobackend.mapper.MeterReadingMapper;
 import com.example.metermestrobackend.model.*;
 import com.example.metermestrobackend.repository.*;
 import jakarta.persistence.EntityNotFoundException;
-import jakarta.persistence.criteria.Predicate;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.domain.Specification; // Import Specification
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
-import org.springframework.util.StringUtils; // Import StringUtils
+import org.springframework.util.StringUtils;
+import jakarta.persistence.criteria.Predicate;
+
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections; // Import Collections
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class MeterService {
@@ -37,10 +41,10 @@ public class MeterService {
     private MeterReadingRepository meterReadingRepository;
 
     @Autowired
-    private UserRepository userRepository; // To fetch the user entering the reading
+    private UserRepository userRepository;
 
     @Autowired
-    private MeterReadingMapper meterReadingMapper; // Inject Mapper
+    private MeterReadingMapper meterReadingMapper;
 
     @Autowired
     private UnitRepository unitRepository;
@@ -58,6 +62,25 @@ public class MeterService {
         return meterRepository.findById(meterId);
     }
 
+    /**
+     * Illustrative method to fetch a meter by ID and return it as a List.
+     * This demonstrates how to correctly convert an Optional<Meter> to a List<Meter>.
+     * An incorrect direct return of findById would cause the "incompatible types" error
+     * if the method signature was List<Meter>.
+     * @param meterId The ID of the meter to fetch.
+     * @return A list containing the meter if found, or an empty list otherwise.
+     */
+    public List<Meter> getMeterByIdAsList(String meterId) {
+        // Incorrect way that would cause "Optional<Meter> cannot be converted to List<Meter>":
+        // return meterRepository.findById(meterId);
+
+        // Correct way:
+        return meterRepository.findById(meterId)
+                .map(Collections::singletonList) // If present, wrap it in a list
+                .orElse(Collections.emptyList()); // If not present, return an empty list
+    }
+
+
     public List<Meter> getMetersByType(Meter.MeterType type) {
         return meterRepository.findByType(type);
     }
@@ -66,8 +89,8 @@ public class MeterService {
         return meterRepository.findByLocationDescriptionContainingIgnoreCase(description);
     }
 
-    public List<Meter> getMetersForUnit(String unitId) {
-        return meterRepository.findByUnitIdAndType(unitId, Meter.MeterType.UNIT).stream().toList();
+    public Optional<Meter> getMetersForUnit(String unitId) {
+        return meterRepository.findByUnitIdAndType(unitId, Meter.MeterType.UNIT);
     }
 
     public List<Meter> getCommonMetersForBuilding(String buildingId) {
@@ -75,7 +98,22 @@ public class MeterService {
     }
 
     public List<Meter> getCommonMetersForComplex(String complexId) {
-        return meterRepository.findByComplexIdAndType(complexId, Meter.MeterType.COMPLEX_COMMON);
+        HousingComplex complex = complexRepository.findById(complexId)
+                .orElseThrow(() -> new EntityNotFoundException("Complex not found with ID: " + complexId));
+
+        List<Meter> complexCommonMeters = meterRepository.findByComplexIdAndType(complexId, Meter.MeterType.COMPLEX_COMMON);
+
+        List<Meter> buildingCommonMetersInComplex = complex.getBuildings().stream()
+                .flatMap(building -> meterRepository.findByBuildingIdAndType(building.getId(), Meter.MeterType.BUILDING_COMMON).stream())
+                .collect(Collectors.toList());
+
+        List<Meter> allCommonMeters = new ArrayList<>(complexCommonMeters);
+        allCommonMeters.addAll(buildingCommonMetersInComplex);
+
+        log.debug("Found {} common meters for complex {}: {} direct complex, {} building common.",
+                allCommonMeters.size(), complexId, complexCommonMeters.size(), buildingCommonMetersInComplex.size());
+
+        return allCommonMeters.stream().distinct().collect(Collectors.toList());
     }
 
     @Transactional
@@ -175,6 +213,10 @@ public class MeterService {
                 log.trace("Adding flagged predicate: {}", flagged);
                 predicates.add(criteriaBuilder.equal(root.get("flagged"), flagged));
             }
+
+            if (pageable.getSort().isUnsorted()) {
+                query.orderBy(criteriaBuilder.desc(root.get("readingDate")));
+            }
             return criteriaBuilder.and(predicates.toArray(new Predicate[0]));
         };
 
@@ -184,7 +226,7 @@ public class MeterService {
         return readingPage.map(meterReadingMapper::toDto);
     }
 
-    // Method to get meter readings by user ID
+
     public Page<MeterReading> getMeterReadingsByUserId(String userId, Pageable pageable) {
         return meterReadingRepository.findByEnteredByUserId(userId, pageable);
     }
@@ -196,7 +238,7 @@ public class MeterService {
             throw new IllegalArgumentException("Meter with ID " + dto.getId() + " already exists.");
         }
         Meter meter = new Meter();
-        meter.setId(dto.getId()); // Serial number as ID
+        meter.setId(dto.getId());
         meter.setType(dto.getType());
         meter.setLocationDescription(dto.getLocationDescription());
 
@@ -214,13 +256,13 @@ public class MeterService {
 
             setMeterOwnerAndDenormalizedFields(existingMeter, dto.getType(), dto.getUnitId(), dto.getBuildingId(), dto.getComplexId());
 
-            // Last reading details are updated via saveMeterReading, not here directly.
+
             return meterRepository.save(existingMeter);
         });
     }
 
     private void setMeterOwnerAndDenormalizedFields(Meter meter, Meter.MeterType type, String unitId, String buildingId, String complexId) {
-        // Clear existing associations first
+
         meter.setUnit(null);
         meter.setBuilding(null);
         meter.setComplex(null);
@@ -233,8 +275,8 @@ public class MeterService {
                 Unit unit = unitRepository.findById(unitId)
                         .orElseThrow(() -> new EntityNotFoundException("Unit not found with ID: " + unitId));
                 meter.setUnit(unit);
-                meter.setBuilding(unit.getBuilding()); // Denormalize building
-                meter.setComplex(unit.getBuilding().getHousingComplex()); // Denormalize complex
+                meter.setBuilding(unit.getBuilding());
+                meter.setComplex(unit.getBuilding().getHousingComplex());
                 break;
             case BUILDING_COMMON:
                 if (!StringUtils.hasText(buildingId)) {
@@ -243,7 +285,7 @@ public class MeterService {
                 Building building = buildingRepository.findById(buildingId)
                         .orElseThrow(() -> new EntityNotFoundException("Building not found with ID: " + buildingId));
                 meter.setBuilding(building);
-                meter.setComplex(building.getHousingComplex()); // Denormalize complex
+                meter.setComplex(building.getHousingComplex());
                 break;
             case COMPLEX_COMMON:
                 if (!StringUtils.hasText(complexId)) {
@@ -263,11 +305,7 @@ public class MeterService {
     public boolean deleteMeter(String id) {
         log.info("Attempting to delete meter with ID: {}", id);
         if (meterRepository.existsById(id)) {
-            // Consider implications for existing MeterReadings.
-            // Option 1: Delete readings (cascade delete in Meter entity for meterReadings list).
-            // Option 2: Prevent deletion if readings exist.
-            // Option 3: Mark meter as INACTIVE instead of deleting.
-            // Current setup will delete readings due to CascadeType.ALL in Meter.meterReadings
+
             meterRepository.deleteById(id);
             log.info("Meter deleted successfully: {}", id);
             return true;
@@ -276,3 +314,4 @@ public class MeterService {
         return false;
     }
 }
+

@@ -26,6 +26,12 @@ public class Building {
      * Type of building structure, e.g., 'Flats', 'Bungalow', 'Duplex', 'Villa'.
      */
     private String type;
+    /**
+     * Meter capacity of the building in Watts.
+     * Example: 750, 1000, 2000
+     */
+    private Integer meterCapacityWatts; // Added new attribute
+
 
     @OneToMany(mappedBy = "building", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Unit> units;

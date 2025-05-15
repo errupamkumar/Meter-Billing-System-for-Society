@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -21,7 +22,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, PlusCircle, Trash2, Edit, Building as BuildingIcon, Home, Loader2 } from "lucide-react";
+import { MoreHorizontal, PlusCircle, Trash2, Edit, Building as BuildingIcon, Home, Loader2, Zap } from "lucide-react";
  import {
    AlertDialog,
    AlertDialogAction,
@@ -31,7 +32,7 @@ import { MoreHorizontal, PlusCircle, Trash2, Edit, Building as BuildingIcon, Hom
    AlertDialogFooter,
    AlertDialogHeader,
    AlertDialogTitle,
-   AlertDialogTrigger,
+   AlertDialogTrigger
  } from "@/components/ui/alert-dialog";
  import {
    Dialog,
@@ -40,7 +41,6 @@ import { MoreHorizontal, PlusCircle, Trash2, Edit, Building as BuildingIcon, Hom
    DialogFooter,
    DialogHeader,
    DialogTitle,
-   DialogTrigger,
    DialogClose
  } from "@/components/ui/dialog";
  import {
@@ -64,28 +64,27 @@ import { MoreHorizontal, PlusCircle, Trash2, Edit, Building as BuildingIcon, Hom
  import { toast } from '@/hooks/use-toast';
  import { Badge } from '@/components/ui/badge';
  import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
- // Use the more detailed DTO from backend
  import type { BuildingDto as BackendBuildingDto } from '@/types/dto';
- import type { ComplexLookupDto as BackendComplexDto } from '@/types/dto/lookup'; // Use lookup for complexes
+ import type { ComplexLookupDto as BackendComplexDto } from '@/types/dto/lookup';
 
 // --- Form Schema ---
 const buildingFormSchema = z.object({
     id: z.string().optional(),
     name: z.string().min(2, { message: "Building name must be at least 2 characters." }),
-    type: z.string().optional(), // Type is optional
+    type: z.string().optional().nullable(), // Allow type to be null for 'None' option
     housingComplexId: z.string({ required_error: "Please select a Housing Complex." }).min(1, { message: "Housing Complex is required." }),
+    meterCapacityWatts: z.coerce.number().int().positive({ message: "Meter capacity must be a positive integer." }).optional().nullable(),
 });
 
 type BuildingFormValues = z.infer<typeof buildingFormSchema>;
 
 // --- DTOs for Backend Interaction ---
-// DTO for creating a new building
 interface CreateBuildingDto {
     name: string;
     type?: string | null;
     housingComplexId: string;
+    meterCapacityWatts?: number | null;
 }
-// DTO for updating an existing building
 interface UpdateBuildingDto extends CreateBuildingDto {
     id: string;
 }
@@ -95,7 +94,6 @@ interface UpdateBuildingDto extends CreateBuildingDto {
 
 const fetchBuildings = async (): Promise<BackendBuildingDto[]> => {
     console.log("Fetching buildings...");
-    // Use the correct endpoint for all buildings
     const { data } = await api.get<BackendBuildingDto[]>('/buildings');
     console.log(`Fetched ${data.length} buildings.`);
     return data;
@@ -110,41 +108,28 @@ const fetchComplexes = async (): Promise<BackendComplexDto[]> => {
 
 const deleteBuilding = async (buildingId: string): Promise<void> => {
     console.log(`Deleting building ${buildingId} via API...`);
-    // Use the correct endpoint for deleting a specific building
     await api.delete(`/buildings/${buildingId}`);
     console.log(`Building ${buildingId} deleted successfully.`);
 };
 
-const createBuilding = async (buildingData: BuildingFormValues): Promise<BackendBuildingDto> => {
+const createBuilding = async (buildingData: CreateBuildingDto): Promise<BackendBuildingDto> => {
     console.log("Creating new building:", buildingData);
-    const payload: CreateBuildingDto = {
-        name: buildingData.name,
-        type: buildingData.type || null, // Send null if empty
-        housingComplexId: buildingData.housingComplexId!,
-    };
-    const { data } = await api.post<BackendBuildingDto>('/buildings', payload);
+    const { data } = await api.post<BackendBuildingDto>('/buildings', buildingData);
     console.log("Building created:", data);
     return data;
 };
 
-const updateBuilding = async (buildingData: BuildingFormValues): Promise<BackendBuildingDto> => {
+const updateBuilding = async (buildingData: UpdateBuildingDto): Promise<BackendBuildingDto> => {
     console.log(`Updating building ${buildingData.id}:`, buildingData);
     if (!buildingData.id) {
         throw new Error("Cannot update building without an ID.");
     }
-    const payload: UpdateBuildingDto = {
-        id: buildingData.id,
-        name: buildingData.name,
-        type: buildingData.type || null, // Send null if empty
-        housingComplexId: buildingData.housingComplexId!,
-    };
-    const { data } = await api.put<BackendBuildingDto>(`/buildings/${buildingData.id}`, payload);
+    const { data } = await api.put<BackendBuildingDto>(`/buildings/${buildingData.id}`, buildingData);
     console.log("Building updated:", data);
     return data;
 };
 
 
-// Available building types for the dropdown
 const buildingTypes = ['Flats', 'Bungalow', 'Duplex', 'Villa', 'Commercial', 'Other'];
 
 
@@ -155,18 +140,17 @@ export default function AdminBuildingsPage() {
   const [editingBuilding, setEditingBuilding] = useState<BackendBuildingDto | null>(null);
 
 
-   // --- Form ---
    const form = useForm<BuildingFormValues>({
      resolver: zodResolver(buildingFormSchema),
      defaultValues: {
        id: undefined,
        name: '',
-       type: '',
+       type: null,
        housingComplexId: undefined,
+       meterCapacityWatts: null,
      },
    });
 
-  // --- Data Fetching ---
   const { data: buildings = [], isLoading: isLoadingBuildings, error: buildingsError } = useQuery<BackendBuildingDto[]>({
     queryKey: ['buildings'],
     queryFn: fetchBuildings,
@@ -175,15 +159,14 @@ export default function AdminBuildingsPage() {
   const { data: complexes = [], isLoading: isLoadingComplexes } = useQuery<BackendComplexDto[]>({
      queryKey: ['complexesLookup'],
      queryFn: fetchComplexes,
-     staleTime: Infinity, // Complexes don't change often
+     staleTime: Infinity,
    });
 
-   // --- Mutations ---
    const deleteMutation = useMutation({
      mutationFn: deleteBuilding,
      onSuccess: (_, buildingId) => {
        toast({ title: "Building Deleted", description: "The building record has been removed." });
-       queryClient.invalidateQueries({ queryKey: ['buildings'] }); // Refetch buildings list
+       queryClient.invalidateQueries({ queryKey: ['buildings'] });
      },
      onError: (error: any, buildingId) => {
        console.error(`Error deleting building ${buildingId}:`, error);
@@ -195,37 +178,33 @@ export default function AdminBuildingsPage() {
      },
    });
 
-   const createMutation = useMutation({
-        mutationFn: createBuilding,
-        onSuccess: () => {
-            toast({ title: 'Building Created Successfully' });
-            queryClient.invalidateQueries({ queryKey: ['buildings'] });
-            setIsModalOpen(false);
-            form.reset();
+   const createOrUpdateMutation = useMutation({
+        mutationFn: (data: BuildingFormValues) => {
+            const payload: CreateBuildingDto | UpdateBuildingDto = {
+                name: data.name,
+                type: data.type || null,
+                housingComplexId: data.housingComplexId!,
+                meterCapacityWatts: data.meterCapacityWatts || null,
+            };
+            if (data.id) {
+                (payload as UpdateBuildingDto).id = data.id;
+                return updateBuilding(payload as UpdateBuildingDto);
+            }
+            return createBuilding(payload as CreateBuildingDto);
         },
-        onError: (error: any) => {
-            console.error("Error creating building:", error);
-            toast({
-                title: 'Error Creating Building',
-                description: error.response?.data?.message || error.message || 'Please check the details and try again.',
-                variant: 'destructive',
-            });
-        },
-    });
-
-    const updateMutation = useMutation({
-        mutationFn: updateBuilding,
         onSuccess: () => {
-            toast({ title: 'Building Updated Successfully' });
+            const action = editingBuilding ? 'Updated' : 'Created';
+            toast({ title: `Building ${action} Successfully` });
             queryClient.invalidateQueries({ queryKey: ['buildings'] });
             setIsModalOpen(false);
             form.reset();
             setEditingBuilding(null);
         },
         onError: (error: any) => {
-            console.error("Error updating building:", error);
+            const action = editingBuilding ? 'Updating' : 'Creating';
+            console.error(`Error ${action.toLowerCase()} building:`, error);
             toast({
-                title: 'Error Updating Building',
+                title: `Error ${action} Building`,
                 description: error.response?.data?.message || error.message || 'Please check the details and try again.',
                 variant: 'destructive',
             });
@@ -239,14 +218,14 @@ export default function AdminBuildingsPage() {
      (bldg.type && bldg.type.toLowerCase().includes(searchTerm.toLowerCase()))
   );
 
-   // --- Event Handlers ---
    const handleAddBuilding = () => {
        setEditingBuilding(null);
        form.reset({
            id: undefined,
            name: '',
-           type: '',
+           type: null,
            housingComplexId: undefined,
+           meterCapacityWatts: null,
        });
        setIsModalOpen(true);
    };
@@ -256,24 +235,19 @@ export default function AdminBuildingsPage() {
        form.reset({
             id: building.id,
             name: building.name,
-            type: building.type ?? '',
+            type: building.type ?? null,
             housingComplexId: building.housingComplexId,
+            meterCapacityWatts: building.meterCapacityWatts ?? null,
        });
        setIsModalOpen(true);
    };
 
     const onSubmit = (values: BuildingFormValues) => {
       console.log("Form submitted:", values);
-       if (editingBuilding && values.id) { // Ensure ID is present for update
-           updateMutation.mutate(values);
-       } else {
-           // Create new building
-           createMutation.mutate(values);
-       }
+      createOrUpdateMutation.mutate(values);
    };
 
 
-   // --- Loading and Error States ---
    if (isLoadingBuildings || isLoadingComplexes) {
       return (
         <div className="space-y-6">
@@ -327,6 +301,7 @@ export default function AdminBuildingsPage() {
               <TableHead>Building Name</TableHead>
               <TableHead>Housing Complex</TableHead>
               <TableHead>Building Type</TableHead>
+              <TableHead>Meter Capacity (Watts)</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -338,12 +313,21 @@ export default function AdminBuildingsPage() {
                   <TableCell>
                      <div className="flex items-center gap-2">
                         <Home className="h-4 w-4 text-muted-foreground"/>
-                        {/* Use the denormalized name from BuildingDto */}
                         {bldg.housingComplexName || <span className="text-muted-foreground italic">Unknown Complex</span>}
                      </div>
                   </TableCell>
                    <TableCell>
                       {bldg.type ? <Badge variant="secondary">{bldg.type}</Badge> : <span className="text-muted-foreground">N/A</span>}
+                   </TableCell>
+                   <TableCell>
+                     {bldg.meterCapacityWatts ? (
+                        <span className="flex items-center gap-1">
+                            <Zap className="h-3 w-3 text-amber-500"/>
+                            {bldg.meterCapacityWatts.toLocaleString()} W
+                        </span>
+                     ) : (
+                        <span className="text-muted-foreground">N/A</span>
+                     )}
                    </TableCell>
                   <TableCell className="text-right">
                     <AlertDialog>
@@ -357,7 +341,7 @@ export default function AdminBuildingsPage() {
                          <DropdownMenuContent align="end">
                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
                            <DropdownMenuItem
-                              onClick={() => handleEditBuilding(bldg)} // Trigger edit modal
+                              onClick={() => handleEditBuilding(bldg)}
                            >
                              <Edit className="mr-2 h-4 w-4" />
                              Edit Details
@@ -372,7 +356,6 @@ export default function AdminBuildingsPage() {
                          </DropdownMenuContent>
                        </DropdownMenu>
 
-                       {/* Delete Confirmation Dialog */}
                        <AlertDialogContent>
                          <AlertDialogHeader>
                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
@@ -386,9 +369,9 @@ export default function AdminBuildingsPage() {
                            <AlertDialogAction
                               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                               onClick={() => deleteMutation.mutate(bldg.id)}
-                              disabled={deleteMutation.isPending}
+                              disabled={deleteMutation.isPending && deleteMutation.variables === bldg.id}
                             >
-                             {deleteMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                             {deleteMutation.isPending && deleteMutation.variables === bldg.id ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                              Delete Building
                            </AlertDialogAction>
                          </AlertDialogFooter>
@@ -399,7 +382,7 @@ export default function AdminBuildingsPage() {
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={4} className="h-24 text-center">
+                <TableCell colSpan={5} className="h-24 text-center">
                   No buildings found matching your criteria.
                 </TableCell>
               </TableRow>
@@ -407,9 +390,7 @@ export default function AdminBuildingsPage() {
           </TableBody>
         </Table>
       </div>
-       {/* TODO: Add Pagination component here if needed */}
 
-       {/* Add/Edit Modal */}
        <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
           <DialogContent className="sm:max-w-[425px]">
              <DialogHeader>
@@ -420,7 +401,6 @@ export default function AdminBuildingsPage() {
              </DialogHeader>
              <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4">
-                   {/* ID is hidden and only included for updates */}
                    <input type="hidden" {...form.register("id")} />
 
                    <FormField
@@ -466,7 +446,7 @@ export default function AdminBuildingsPage() {
                       render={({ field }) => (
                         <FormItem>
                             <FormLabel>Building Type (Optional)</FormLabel>
-                             <Select onValueChange={(value) => field.onChange(value === 'NONE' ? null : value)} value={field.value || 'NONE'}>
+                             <Select onValueChange={(value) => field.onChange(value === 'NONE' ? null : value)} value={field.value ?? 'NONE'}>
                             <FormControl><SelectTrigger><SelectValue placeholder="Select Building Type..." /></SelectTrigger></FormControl>
                             <SelectContent>
                                  <SelectItem value="NONE">None</SelectItem>
@@ -479,14 +459,36 @@ export default function AdminBuildingsPage() {
                         </FormItem>
                       )}
                    />
+                   <FormField
+                      control={form.control}
+                      name="meterCapacityWatts"
+                      render={({ field: {value, onChange, ...restField} }) => ( // Destructure value from field for proper handling
+                         <FormItem>
+                            <FormLabel>Meter Capacity (Watts - Optional)</FormLabel>
+                            <FormControl>
+                               <Input 
+                                type="number" 
+                                placeholder="e.g., 750, 1000, 2000" 
+                                value={value === null || value === undefined ? '' : String(value)} // Handle null/undefined for input
+                                onChange={e => {
+                                    const numVal = e.target.value === '' ? null : parseInt(e.target.value, 10);
+                                    onChange(numVal);
+                                }}
+                                {...restField}
+                               />
+                            </FormControl>
+                            <FormMessage />
+                         </FormItem>
+                      )}
+                   />
 
 
                    <DialogFooter>
                       <DialogClose asChild>
                          <Button type="button" variant="outline">Cancel</Button>
                       </DialogClose>
-                      <Button type="submit" disabled={createMutation.isPending || updateMutation.isPending}>
-                         {(createMutation.isPending || updateMutation.isPending) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                      <Button type="submit" disabled={createOrUpdateMutation.isPending}>
+                         {createOrUpdateMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                          {editingBuilding ? 'Save Changes' : 'Create Building'}
                       </Button>
                    </DialogFooter>
@@ -497,3 +499,4 @@ export default function AdminBuildingsPage() {
     </div>
   );
 }
+

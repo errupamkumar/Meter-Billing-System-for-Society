@@ -120,10 +120,10 @@ public class MeterController {
     // Endpoint to get meters for a specific unit
     @GetMapping("/unit/{unitId}")
     @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<List<MeterDto>> getMetersForUnit(@PathVariable String unitId) {
+    public ResponseEntity<MeterDto> getMetersForUnit(@PathVariable String unitId) {
         log.info("GET /api/meters/unit/{} called", unitId);
-        List<Meter> meters = meterService.getMetersForUnit(unitId);
-        return ResponseEntity.ok(meterMapper.toDto(meters));
+        Optional<Meter> meters = meterService.getMetersForUnit(unitId);
+        return ResponseEntity.ok(meterMapper.toDto(meters.orElseGet(null)));
     }
 
     // Add endpoints for getting common building/complex meters if needed

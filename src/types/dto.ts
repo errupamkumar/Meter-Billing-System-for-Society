@@ -1,39 +1,51 @@
+
 /**
  * @fileOverview Data Transfer Object (DTO) type definitions mirroring backend DTOs.
  */
 
 import type { Meter, Bill } from '@/types/meter'; // Import base types if needed for enums
 
+// --- Auth ---
+export interface AuthResponseDto {
+  token: string;
+  userId: string;
+  name: string;
+  email: string;
+  role: 'ADMIN' | 'STAFF' | 'RESIDENT';
+  status: 'ACTIVE' | 'INACTIVE';
+}
+
+
 // --- User ---
 // Ensure this interface is exported
 export interface UserDto {
-    id: string;
+  id: string;
+  name: string;
+  email: string;
+  role: 'ADMIN' | 'STAFF' | 'RESIDENT'; // Match backend enum casing
+  status: 'ACTIVE' | 'INACTIVE'; // Match backend enum casing
+}
+
+// DTO for creating a new user (requires password)
+export interface CreateUserDto {
     name: string;
     email: string;
-    role: 'ADMIN' | 'STAFF' | 'RESIDENT'; // Match backend enum casing
-    status: 'ACTIVE' | 'INACTIVE'; // Match backend enum casing
-  }
-  
-  // DTO for creating a new user (requires password)
-  export interface CreateUserDto {
-      name: string;
-      email: string;
-      password: string; // Password is required for creation
-      role: 'ADMIN' | 'STAFF' | 'RESIDENT';
-      status: 'ACTIVE' | 'INACTIVE';
-  }
-  
-  // DTO for updating an existing user (ID required, password excluded)
-  export interface UpdateUserDto {
-      id: string; // ID is required for update
-      name: string;
-      email: string;
-      role: 'ADMIN' | 'STAFF' | 'RESIDENT';
-      status: 'ACTIVE' | 'INACTIVE';
-      // Password should not be included in update payload unless changing it via a separate process
-  }
-  
-  // --- Resident Detail ---
+    password: string; // Password is required for creation
+    role: 'ADMIN' | 'STAFF' | 'RESIDENT';
+    status: 'ACTIVE' | 'INACTIVE';
+}
+
+// DTO for updating an existing user (ID required, password excluded)
+export interface UpdateUserDto {
+    id: string; // ID is required for update
+    name: string;
+    email: string;
+    role: 'ADMIN' | 'STAFF' | 'RESIDENT';
+    status: 'ACTIVE' | 'INACTIVE';
+    // Password should not be included in update payload unless changing it via a separate process
+}
+
+// --- Resident Detail ---
 export interface ResidentDetailDto {
     userId: string;
     name: string;
@@ -56,13 +68,12 @@ export interface ResidentDetailDto {
     companyName?: string;
 }
 
-
 // --- Meter & Readings ---
 
 export interface MeterDto {
     id: string;
     type: 'UNIT' | 'BUILDING_COMMON' | 'COMPLEX_COMMON'; // Match backend enum names
-    ownerId: string;
+    ownerId: string; // This is the ID of Unit, Building or Complex.
     locationDescription: string;
     lastReading?: number | string | null; // Backend might send BigDecimal as string or null
     lastReadingDate?: string | null; // ISO string or null
@@ -70,10 +81,31 @@ export interface MeterDto {
     lastReadingMonth?: number | null;
     buildingId?: string;
     complexId?: string;
-    unitNumber?: string;
-    buildingName?: string;
-    complexName?: string;
+    unitNumber?: string; // Denormalized from Unit if type is UNIT
+    buildingName?: string; // Denormalized from Building
+    complexName?: string; // Denormalized from Complex
 }
+
+// DTO for creating a new Meter
+export interface CreateMeterRequestDto {
+    id: string; // This is the Meter's serial number and will be its primary key
+    type: 'UNIT' | 'BUILDING_COMMON' | 'COMPLEX_COMMON';
+    locationDescription: string;
+    unitId?: string; // Required if type is UNIT
+    buildingId?: string; // Required if type is BUILDING_COMMON
+    complexId?: string; // Required if type is COMPLEX_COMMON
+}
+
+// DTO for updating an existing Meter
+export interface UpdateMeterRequestDto {
+    // ID is passed in URL, not body for PUT
+    type: 'UNIT' | 'BUILDING_COMMON' | 'COMPLEX_COMMON';
+    locationDescription: string;
+    unitId?: string;
+    buildingId?: string;
+    complexId?: string;
+}
+
 
 export interface MeterReadingDto {
     id: string;
@@ -107,7 +139,7 @@ export interface BillItemConfigDto {
   buildingType?: string | null;
   rate: string; // BigDecimal likely comes as string
   rateUnit: string;
-  calculationBasis: 'AREA' | 'FIXED_AMOUNT' | 'USAGE' | 'OTHER'; // Match backend enum
+  calculationBasis: 'AREA' | 'FIXED_AMOUNT' | 'USAGE' | 'COMPLEX_WEIGHTED_CAPACITY' | 'OTHER'; // Match backend enum
   isTaxable: boolean;
   validFrom: string; // ISO Date string (LocalDate -> yyyy-MM-dd)
   validUntil?: string | null; // ISO Date string (LocalDate -> yyyy-MM-dd)
@@ -122,7 +154,7 @@ export interface CreateBillItemConfigDto extends Omit<BillItemConfigDto, 'id'> {
 export interface UpdateBillItemConfigDto extends BillItemConfigDto {}
 
 
-/ --- Bill ---
+// --- Bill ---
 
 export interface BillDetailsLineItemDto {
     id: string;
@@ -132,7 +164,7 @@ export interface BillDetailsLineItemDto {
     rate?: string | null; // BigDecimal likely comes as string or null
     rateUnit?: string | null;
     quantity?: string | null; // BigDecimal likely comes as string or null
-    calculationBasis: 'AREA' | 'FIXED_AMOUNT' | 'USAGE' | 'OTHER';
+    calculationBasis: 'AREA' | 'FIXED_AMOUNT' | 'COMPLEX_WEIGHTED_CAPACITY ' | 'USAGE' | 'OTHER';
     isTaxable: boolean;
     taxableAmount: string | null; // BigDecimal likely comes as string or null
     nonTaxableAmount: string | null; // BigDecimal likely comes as string or null
@@ -140,7 +172,6 @@ export interface BillDetailsLineItemDto {
     displayOrder?: number;
     sacCode?: string | null;
 }
-
 
 // Import Lookup DTOs defined in their own file/namespace
 import type { UnitLookupDto, BuildingLookupDto as BuildingLookupDtoType, ComplexLookupDto, RealEstateCompanyLookupDto } from './dto/lookup';
@@ -162,7 +193,7 @@ export interface BillDto {
     balanceCarriedForward: number | string; // BigDecimal
     delayedPaymentCharges: number | string; // BigDecimal
     currentCharges: number | string; // BigDecimal
-    amountDue: number | string; // BigDecimal
+    amountDue: number | string; // BigDecimal - ensure frontend handles string or number
     amountDueInWords?: string | null;
 
     // Details & Tax
@@ -224,14 +255,26 @@ export interface RecordPaymentRequestDto {
 }
 
 // --- Building ---
-// Added to match the new BuildingDto in backend
 export interface BuildingDto {
     id: string;
     name: string;
-    type?: string;
+    type?: string | null; // Made nullable to match form
     housingComplexId: string;
-    housingComplexName?: string; // Denormalized complex name
+    housingComplexName?: string;
+    meterCapacityWatts?: number | null;
 }
+
+export interface CreateBuildingDto {
+    name: string;
+    type?: string | null;
+    housingComplexId: string;
+    meterCapacityWatts?: number | null;
+}
+
+export interface UpdateBuildingDto extends CreateBuildingDto {
+    id: string;
+}
+
 
 // --- Unit ---
 export interface UnitDto {
@@ -242,6 +285,11 @@ export interface UnitDto {
     complexName?: string; // Denormalized
     areaSqFt: number | string; // BigDecimal comes as string or number
     residents?: ResidentInfoDto[]; // List of associated residents
+    // Added for Ledger page to access complex info directly from unit if possible
+    housingComplex?: {
+        name: string;
+        address?: string;
+    };
 }
 
 export interface ResidentInfoDto {
@@ -282,7 +330,7 @@ export interface NotificationDto {
     message: string;
     senderName?: string;
     createdAt: string; // ISO DateTime string
-    read: boolean;
+    read: boolean; // Changed from isRead
     targetDescription?: string;
     targetType?: NotificationTargetType;
     targetId?: string;
@@ -296,4 +344,154 @@ export interface CreateNotificationRequestDto {
     targetBuildingId?: string;
     targetComplexId?: string;
     targetRole?: 'ADMIN' | 'STAFF' | 'RESIDENT';
+}
+
+
+// --- API Key DTOs ---
+export interface ApiKeyDetailsDto {
+    id: string;
+    name: string;
+    keyPrefix: string;
+    scopes: string[];
+    userId: string; 
+    userName: string; 
+    createdAt: string; // ISO DateTime string
+    lastUsedAt?: string | null; // ISO DateTime string
+    expiresAt?: string | null; // ISO DateTime string
+    isActive: boolean;
+}
+
+export interface CreateApiKeyRequestDto {
+    name: string;
+    scopes: string[];
+}
+
+export interface CreateApiKeyResponseDto {
+    fullApiKey: string; 
+    apiKeyDetails: ApiKeyDetailsDto; 
+}
+
+// --- Salesforce Config DTO ---
+export interface SalesforceConfigDto {
+    id?: string;
+    clientId: string;
+    clientSecret: string;
+    instanceUrl: string;
+    isEnabled: boolean;
+    lastValidatedAt?: string; // ISO DateTime string
+}
+
+
+// --- Dashboard Stats DTOs ---
+export interface AdminDashboardStatsDto {
+    totalUsers: number;
+    totalUnits: number;
+    totalBuildings: number;
+    totalComplexes: number;
+    metersWithRecentReadings: number;
+    flaggedReadingsCount: number;
+}
+
+export interface StaffDashboardStatsDto {
+    readingsDue: number;
+    readingsEnteredToday: number;
+    flaggedReadings: number;
+}
+
+export interface UserDashboardDto {
+    currentReadingValue?: number | string | null; // BigDecimal
+    currentReadingDate?: string | null; // ISO DateTime string
+    lastMonthUsageKwh?: number | string | null; // BigDecimal
+    currentBillAmountDue?: number | string | null; // BigDecimal
+    currentBillDueDate?: string | null; // ISO Date string
+    currentBillStatus?: 'DRAFT' | 'GENERATED' | 'SENT' | 'PAID' | 'PARTIALLY_PAID' | 'OVERDUE' | 'CANCELLED' | null;
+    currentBillId?: string | null;
+    unitNumber?: string | null;
+    buildingName?: string | null;
+    complexName?: string | null;
+}
+
+// --- Support Ticket DTOs ---
+export interface SupportTicketDto {
+    id: string;
+    residentUserId: string;
+    residentName: string;
+    assignedStaffUserId?: string | null;
+    assignedStaffName?: string | null;
+    title: string;
+    description: string;
+    category: 'PLUMBING' | 'ELECTRICAL' | 'GENERAL_MAINTENANCE' | 'BILLING_QUERY' | 'OTHER';
+    status: 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED';
+    priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
+    createdAt: string; // ISO DateTime string
+    updatedAt: string; // ISO DateTime string
+    resolvedAt?: string | null; // ISO DateTime string
+    comments?: SupportTicketCommentDto[];
+}
+
+export interface CreateSupportTicketDto {
+    title: string;
+    description: string;
+    category: SupportTicketDto['category'];
+    priority?: SupportTicketDto['priority']; // Optional in DTO, backend might default
+}
+
+export interface SupportTicketCommentDto {
+    id: string;
+    supportTicketId: string;
+    commenterUserId: string;
+    commenterName: string;
+    text: string;
+    createdAt: string; // ISO DateTime string
+}
+
+export interface CreateSupportTicketCommentDto {
+    text: string;
+}
+
+export interface UpdateSupportTicketStatusDto {
+    status: SupportTicketDto['status'];
+}
+
+export interface AssignSupportTicketDto {
+    staffUserId: string;
+}
+
+// --- Unit Billing Status DTO ---
+export interface UnitBillingStatusDto {
+    unitId: string;
+    unitNumber: string;
+    residentName?: string;
+    buildingName?: string;
+    complexName?: string;
+    currentBillStatus?: 'NOT_GENERATED' | 'GENERATED' | 'SENT' | 'PAID' | 'PARTIALLY_PAID' | 'OVERDUE' | 'CANCELLED';
+    existingBillId?: string;
+    areaSqFt?: number | string; // BigDecimal
+}
+
+// --- Ledger DTOs ---
+export type LedgerEntryType = 'DEBIT' | 'CREDIT' | 'OPENING_BALANCE';
+
+export interface LedgerEntryDto {
+    id?: string; // Might not be needed on frontend if just displaying
+    userId: string;
+    userName?: string; // Denormalized
+    unitId: string;
+    unitNumber?: string; // Denormalized
+    entryDate: string; // ISO Date string (LocalDate)
+    documentNumber?: string;
+    narration: string;
+    entryType: LedgerEntryType;
+    debitAmount?: number | string | null; // BigDecimal
+    creditAmount?: number | string | null; // BigDecimal
+    balanceAfterTransaction: number | string; // BigDecimal
+    relatedBillId?: string | null;
+    relatedPaymentId?: string | null;
+}
+
+export interface LedgerRequestDto {
+    userId: string;
+    unitId: string;
+    fromDate: string; // yyyy-MM-dd
+    toDate: string;   // yyyy-MM-dd
 }

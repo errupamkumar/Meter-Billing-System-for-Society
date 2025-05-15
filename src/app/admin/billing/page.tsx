@@ -87,7 +87,7 @@ const fetchComplexesLookup = async (): Promise<ComplexLookupDto[]> => {
 
 // Static data, assuming backend provides these types if dynamic, otherwise define here
 const buildingTypes = ['Flats', 'Bungalow', 'Duplex', 'Villa', 'Commercial', 'Other']; // Added more types
-const calculationBasisOptions = ['AREA', 'FIXED_AMOUNT', 'USAGE', 'OTHER']; // Match enum casing from backend
+const calculationBasisOptions = ['AREA', 'FIXED_AMOUNT', 'USAGE', 'COMPLEX_WEIGHTED_CAPACITY','OTHER']; // Match enum casing from backend
 const rateUnitOptions = ['sq.ft.', 'fixed', 'kWh', 'Month', 'Year', 'Unit', 'Other']; // Added more options
 
 // --- Mutations (React Query) ---
@@ -142,7 +142,7 @@ const billItemConfigFormSchema = z.object({
     buildingType: z.string().nullable().optional(), // Allow null or undefined (represents "All Types")
     rate: z.coerce.number().min(0, { message: "Rate cannot be negative." }), // Coerce string input to number, allow 0
     rateUnit: z.string().min(1, { message: "Rate unit is required." }),
-    calculationBasis: z.enum(['AREA', 'FIXED_AMOUNT', 'USAGE', 'OTHER'], { required_error: "Calculation basis is required." }), // Use enum based on backend
+    calculationBasis: z.enum(['AREA', 'FIXED_AMOUNT', 'USAGE', 'COMPLEX_WEIGHTED_CAPACITY', 'OTHER'], { required_error: "Calculation basis is required." }), // Use enum based on backend
     isTaxable: z.boolean().default(true),
     validFrom: z.date({ required_error: "Valid From date is required." }),
     validUntil: z.date().nullable().optional(),

@@ -12,6 +12,7 @@ public interface BuildingMapper {
 
     @Mapping(target = "housingComplexId", source = "housingComplex.id")
     @Mapping(target = "housingComplexName", source = "housingComplex.name")
+    @Mapping(target = "meterCapacityWatts", source = "meterCapacityWatts") // Added mapping
     BuildingDto toDto(Building building);
 
     List<BuildingDto> toDto(List<Building> buildings);
@@ -20,5 +21,6 @@ public interface BuildingMapper {
     @Mapping(target = "housingComplex", ignore = true) // Handle linking in service
     @Mapping(target = "units", ignore = true) // Ignore collections
     @Mapping(target = "commonMeters", ignore = true) // Ignore collections
+    @Mapping(target = "meterCapacityWatts", source = "meterCapacityWatts") // Added mapping
     Building toEntity(BuildingDto dto);
 }

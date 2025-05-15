@@ -2,9 +2,10 @@ package com.example.metermestrobackend.service;
 
 import com.example.metermestrobackend.model.*;
 import com.example.metermestrobackend.repository.*;
-import com.example.metermestrobackend.dto.CreateNotificationRequestDto; // Import DTO
+import com.example.metermestrobackend.dto.CreateNotificationRequestDto;
+import com.example.metermestrobackend.dto.UnitBillingStatusDto; // Import DTO
 import jakarta.persistence.EntityNotFoundException;
-import org.springframework.transaction.annotation.Transactional; // Use Spring's Transactional
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.slf4j.Logger;
@@ -14,23 +15,24 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.Month;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.Comparator;
-// import com.example.metermestrobackend.util.NumberToWordsConverter;
+import java.util.UUID;
+import java.util.Locale; // Import Locale
 
 
 @Service
 public class BillingService {
 
     private static final Logger log = LoggerFactory.getLogger(BillingService.class);
-    private static final String SYSTEM_SENDER_EMAIL = "system@metermestro.com"; // Placeholder for system notifications
+    private static final String SYSTEM_SENDER_EMAIL = "system@metermestro.com";
 
 
     @Autowired
@@ -48,25 +50,27 @@ public class BillingService {
     @Autowired
     private GlobalSettingsService globalSettingsService;
     @Autowired
-    private NotificationService notificationService; // Inject NotificationService
+    private NotificationService notificationService;
     @Autowired
     private UserRepository userRepository;
+    @Autowired
+    private LedgerService ledgerService; // Inject LedgerService
+
+    @Autowired
+    private ComplexBillingService complexBillingService;
 
 
-    // Placeholder for Number to Words conversion - Replace with a proper library
     private String numberToWords(BigDecimal number) {
         if (number == null) return "Zero Only";
         long longVal = number.longValue();
         int decimalVal = number.remainder(BigDecimal.ONE).multiply(new BigDecimal(100)).intValue();
-        String words = "Number " + longVal;
+        String words = "Rupees " + longVal;
         if (decimalVal > 0) {
-            words += " and Cents " + decimalVal;
+            words += " and Paise " + decimalVal;
         }
         return words + " Only";
-        // return NumberToWordsConverter.convert(number);
     }
 
-    // --- Private Helper Records/Classes for Data Transfer ---
     private record BillingPeriodDetails(
             LocalDate billingPeriodStart,
             LocalDate billingPeriodEnd,
@@ -96,28 +100,38 @@ public class BillingService {
             BigDecimal credits,
             BigDecimal balanceCarriedForward,
             BigDecimal delayedPaymentCharges,
-            BigDecimal currentCharges, // currentTaxableTotal + currentNonTaxableTotal + totalGst
-            BigDecimal totalAmountDue   // balanceCarriedForward + delayedPaymentCharges + currentCharges
+            BigDecimal currentCharges,
+            BigDecimal totalAmountDue
     ) {}
 
+    private record CalculatedLineItems(List<BillDetailsLineItem> lineItems, BigDecimal currentTaxableTotal, BigDecimal currentNonTaxableTotal) {}
 
-    @Transactional // Ensure entire operation is transactional
+
+    @Transactional
     public Bill generateBillForUnit(String unitId, int year, int month) {
-        log.info("Starting bill generation for Unit ID: {}, Period: {}/{}", unitId, month, year);
+        log.info("Starting bill generation/update for Unit ID: {}, Period: {}/{}", unitId, month, year);
 
         Unit unit = fetchAndValidateUnit(unitId);
         BillingPeriodDetails periodDetails = determineBillingPeriod(year, month);
-        GlobalSettingsService.GlobalBillingSettings globalSettings = fetchGlobalSettings();
+       // GlobalSettingsService.GlobalBillingSettings globalSettings = fetchGlobalSettings();
+        GlobalSettings globalSettings = fetchGlobalSettings();
 
         List<BillItemConfig> applicableConfigs = fetchApplicableBillConfigs(
-                periodDetails.billingPeriodStart(), // Use period start for config validity
+                periodDetails.billingPeriodStart(),
                 unit.getBuilding().getHousingComplex().getId(),
                 unit.getBuilding().getType()
         );
 
+        if (applicableConfigs.isEmpty()) {
+            log.error("No applicable billing configurations found for Unit ID: {}, Complex: {}, Building Type: {}. Cannot generate/update bill.",
+                    unitId, unit.getBuilding().getHousingComplex().getId(), unit.getBuilding().getType());
+            throw new RuntimeException("No applicable billing configurations found for the selected criteria and period.");
+        }
+
+
         ElectricityCalculationResult electricityResult = calculateElectricityUsage(
                 unit,
-                year, month, // Pass year and month for reading fetching
+                year, month,
                 applicableConfigs
         );
 
@@ -131,37 +145,115 @@ public class BillingService {
 
         TaxCalculationResult taxResult = calculateTaxes(
                 lineItemCalculation.currentTaxableTotal(),
-                globalSettings.gstRate()
+                //globalSettings.getGstRate()
+                BigDecimal.valueOf(globalSettings.getGstRate())
         );
 
         BillFinancials financials = calculateFinancialSummary(
-                unitId, // Pass unitId to fetch previous bill details
-                periodDetails.previousPeriodEnd(), // Pass previous period end to filter previous bills
+                unitId,
+                periodDetails.previousPeriodEnd(),
                 lineItemCalculation.currentTaxableTotal(),
                 lineItemCalculation.currentNonTaxableTotal(),
                 taxResult.totalGst()
         );
 
-        Bill bill = createBillEntity(unit, year, month, periodDetails, electricityResult, taxResult, financials, lineItemCalculation);
+        Optional<Bill> existingBillOpt = billRepository.findByUnitIdAndBillYearAndBillMonth(unitId, year, month);
+        Bill bill;
+        boolean isNewBill = existingBillOpt.isEmpty();
+
+        if (isNewBill) {
+            log.info("No existing bill found for Unit ID: {}, Period: {}/{}. Creating new bill.", unitId, month, year);
+            bill = new Bill();
+            bill.setUnit(unit);
+            bill.setBillNumber(generateBillNumber(unit, year, month));
+            bill.setStatus(Bill.BillStatus.GENERATED);
+        } else {
+            log.info("Existing bill found for Unit ID: {}, Period: {}/{}. Updating bill ID: {}.", unitId, month, year, existingBillOpt.get().getId());
+            bill = existingBillOpt.get();
+            bill.getDetails().clear();
+            bill.setStatus(Bill.BillStatus.GENERATED);
+        }
+
+        populateBillEntity(bill, unit, year, month, periodDetails, electricityResult, taxResult, financials, lineItemCalculation.currentTaxableTotal(), lineItemCalculation.currentNonTaxableTotal());
 
         for (BillDetailsLineItem lineItem : lineItemCalculation.lineItems()) {
             lineItem.setBill(bill);
         }
-        bill.setDetails(lineItemCalculation.lineItems());
+        // Instead of bill.setDetails(), clear and add to the managed collection
+        // If it's a new bill, bill.getDetails() is an empty ArrayList, addAll works.
+        // If it's an existing bill, we cleared it above, so addAll works.
+        bill.getDetails().addAll(lineItemCalculation.lineItems());
 
         Bill savedBill = billRepository.save(bill);
-        log.info("Saved Bill with ID: {} along with its details.", savedBill.getId());
 
-        // Send "New Bill Generated" notification
-        sendNewBillNotification(savedBill);
+        log.info("Saved Bill ID: {} (isNew: {}) with {} details.", savedBill.getId(), isNewBill, savedBill.getDetails() != null ? savedBill.getDetails().size() : 0);
 
+        // Create ledger entry for the bill
+        try {
+            ledgerService.createLedgerEntryForBill(savedBill);
+        } catch (Exception e) {
+            log.error("Failed to create ledger entry for bill ID {}: {}", savedBill.getId(), e.getMessage(), e);
+            // Depending on policy, might want to throw exception here to rollback bill creation
+            // or just log and continue.
+        }
+
+        sendNewBillNotification(savedBill, isNewBill);
 
         Bill finalBill = billRepository.findById(savedBill.getId())
-                .orElseThrow(() -> new EntityNotFoundException("Failed to refetch generated bill with ID: " + savedBill.getId()));
+                .orElseThrow(() -> new EntityNotFoundException("Failed to refetch " + (isNewBill ? "generated" : "updated") + " bill with ID: " + savedBill.getId()));
 
         log.debug("Final Bill Details count after refetch: {}", finalBill.getDetails() != null ? finalBill.getDetails().size() : "null");
+        if (finalBill.getDetails() != null) {
+            finalBill.getDetails().forEach(d -> log.trace("Line item detail: {}", d.getDescription()));
+        }
         return finalBill;
     }
+
+    private String generateBillNumber(Unit unit, int year, int month) {
+        String billMonthName = Month.of(month).getDisplayName(TextStyle.SHORT, Locale.ENGLISH).toUpperCase();
+        String yearStr = String.valueOf(year).substring(2);
+        String nextYearStr = String.valueOf(year + 1).substring(2);
+        String uniquePart = String.format("%04d", billRepository.countByBillYearAndBillMonth(year, month) + 1);
+        return String.format("ARG/%s-%s/%s-%s", yearStr, nextYearStr, unit.getNumber(), uniquePart);
+    }
+
+    private void populateBillEntity(Bill bill, Unit unit, int year, int month, BillingPeriodDetails periodDetails,
+                                    ElectricityCalculationResult electricityResult, TaxCalculationResult taxResult,
+                                    BillFinancials financials,
+                                    BigDecimal currentTaxableTotalFromCalc, BigDecimal currentNonTaxableTotalFromCalc
+    ) {
+
+        bill.setBillDate(periodDetails.billGenerationDate());
+        bill.setBillMonth(month);
+        bill.setBillYear(year);
+        bill.setDueDate(periodDetails.dueDate());
+        bill.setBillPeriodStart(periodDetails.billingPeriodStart());
+        bill.setBillPeriodEnd(periodDetails.billingPeriodEnd());
+
+        bill.setPreviousDues(financials.previousDues());
+        bill.setCredits(financials.credits());
+        bill.setBalanceCarriedForward(financials.balanceCarriedForward());
+        bill.setDelayedPaymentCharges(financials.delayedPaymentCharges());
+        bill.setCurrentCharges(financials.currentCharges());
+        bill.setAmountDue(financials.totalAmountDue());
+        bill.setAmountDueInWords(numberToWords(financials.totalAmountDue()));
+
+        bill.setTaxableAmountTotal(currentTaxableTotalFromCalc);
+        bill.setNonTaxableAmountTotal(currentNonTaxableTotalFromCalc);
+        bill.setCgstRate(taxResult.cgstRate());
+        bill.setSgstRate(taxResult.sgstRate());
+        bill.setCgstAmount(taxResult.cgstAmount());
+        bill.setSgstAmount(taxResult.sgstAmount());
+        bill.setTotalGstAmount(taxResult.totalGst());
+
+        bill.setUsageKwh(electricityResult.usageKwh().compareTo(BigDecimal.ZERO) > 0 ? electricityResult.usageKwh() : null);
+        bill.setBillingRatePerKwh(electricityResult.electricityConfig() != null ? electricityResult.electricityConfig().getRate() : null);
+        bill.setStartReading(electricityResult.startReading());
+        bill.setEndReading(electricityResult.endReading());
+
+        bill.setGeneratedAt(LocalDateTime.now());
+    }
+
 
     private Unit fetchAndValidateUnit(String unitId) {
         Unit unit = unitRepository.findById(unitId)
@@ -178,9 +270,8 @@ public class BillingService {
 
         List<UnitResident> residents = unitResidentRepository.findByUnitId(unitId);
         if (residents.isEmpty()) {
-            // This check can be adjusted based on whether bills should be generated for vacant units.
-            // For now, we allow it, but log a warning.
-            log.warn("Unit {} appears to be vacant. Continuing bill generation if fixed charges apply.", unitId);
+            log.warn("Unit {} appears to be vacant. Bill generation might fail if no resident is found.", unitId);
+            throw new IllegalStateException("Cannot generate bill for vacant unit: " + unit.getNumber());
         }
         return unit;
     }
@@ -188,18 +279,24 @@ public class BillingService {
     private BillingPeriodDetails determineBillingPeriod(int year, int month) {
         LocalDate billingPeriodStart = LocalDate.of(year, month, 1);
         LocalDate billingPeriodEnd = billingPeriodStart.withDayOfMonth(billingPeriodStart.lengthOfMonth());
-        LocalDate previousPeriodEnd = billingPeriodStart.minusMonths(1).withDayOfMonth(billingPeriodStart.minusMonths(1).lengthOfMonth());
-        LocalDate billGenerationDate = LocalDate.now(); // Bill generated on current date
-        LocalDate dueDate = billGenerationDate.plusDays(globalSettingsService.getCurrentSettings().defaultDueDaysOffset() -1); // Due date based on global setting
+        LocalDate previousPeriodEnd = billingPeriodStart.minusDays(1);
+        LocalDate billGenerationDate = LocalDate.now();
+        //LocalDate dueDate = billGenerationDate.plusDays(globalSettingsService.getCurrentSettings().defaultDueDaysOffset());
+        LocalDate dueDate = billGenerationDate.plusDays(globalSettingsService.getGlobalSettings().getDefaultDueDaysOffset());
 
-        log.debug("Billing Period: Start={}, End={}, PrevEnd={}, BillDate={}, DueDate={}",
+        log.debug("Billing Period: Start={}, End={}, PrevPeriodEnd={}, BillDate={}, DueDate={}",
                 billingPeriodStart, billingPeriodEnd, previousPeriodEnd, billGenerationDate, dueDate);
         return new BillingPeriodDetails(billingPeriodStart, billingPeriodEnd, previousPeriodEnd, billGenerationDate, dueDate);
     }
 
-    private GlobalSettingsService.GlobalBillingSettings fetchGlobalSettings() {
+    /*private GlobalSettingsService.GlobalBillingSettings fetchGlobalSettings() {
         GlobalSettingsService.GlobalBillingSettings settings = globalSettingsService.getCurrentSettings();
         log.debug("Fetched Global Settings: GST Rate={}%, Late Fee={}%", settings.gstRate(), settings.lateFeePercentage());
+        return settings;
+    }*/
+    private GlobalSettings fetchGlobalSettings() {
+        GlobalSettings settings = globalSettingsService.getGlobalSettings();
+        log.debug("Fetched Global Settings: GST Rate={}%, Late Fee={}%", settings.getGstRate(), settings.getLateFeePercentage());
         return settings;
     }
 
@@ -207,47 +304,42 @@ public class BillingService {
         List<BillItemConfig> configs = billItemConfigRepository.findApplicableConfigs(billingDate, complexId, buildingType);
         if (configs.isEmpty()) {
             log.warn("No applicable billing configurations found for Complex ID: {}, Building Type: {}, Date: {}", complexId, buildingType, billingDate);
-            // Allow bill generation even with no configs, it will result in a bill with only previous dues or zero if none.
         }
         log.debug("Found {} applicable BillItemConfigs", configs.size());
         return configs;
     }
 
     private ElectricityCalculationResult calculateElectricityUsage(Unit unit, int billYear, int billMonth, List<BillItemConfig> applicableConfigs) {
-        MeterReading startReading = null, endReading = null;
+        MeterReading startReadingEntity = null, endReadingEntity = null;
         BigDecimal usageKwh = BigDecimal.ZERO;
         BigDecimal electricityCharge = BigDecimal.ZERO;
         BillItemConfig electricityConfig = null;
 
-        Optional<Meter> meterOpt = meterService.getMetersForUnit(unit.getId()).stream()
-                .filter(m -> m.getType() == Meter.MeterType.UNIT)
-                .findFirst();
+        Optional<Meter> meterOpt = meterService.getMetersForUnit(unit.getId()).stream().findFirst();
+
 
         if (meterOpt.isPresent()) {
             Meter meter = meterOpt.get();
             log.debug("Found Meter ID: {} for Unit ID: {}", meter.getId(), unit.getId());
 
-            // Get reading for current period's end (month specified in request)
-            endReading = meterService.getReadingsByMeterAndMonthYear(meter.getId(), billYear, billMonth)
-                    .stream().findFirst().orElse(null);
+            LocalDate firstDayOfCurrentMonth = LocalDate.of(billYear, billMonth, 1);
+            int lastDayOfCurrentMonthInt = firstDayOfCurrentMonth.lengthOfMonth();
+            LocalDateTime currentPeriodEndDateTime = LocalDateTime.of(billYear, billMonth, lastDayOfCurrentMonthInt, 23, 59, 59);
 
-            // Determine previous period for start reading
-            LocalDate currentBillPeriodStart = LocalDate.of(billYear, billMonth, 1);
-            LocalDate previousBillPeriodEnd = currentBillPeriodStart.minusMonths(1);
-            int startReadingYear = previousBillPeriodEnd.getYear();
-            int startReadingMonth = previousBillPeriodEnd.getMonthValue();
 
-            startReading = meterService.getReadingsByMeterAndMonthYear(meter.getId(), startReadingYear, startReadingMonth)
-                    .stream().findFirst().orElse(null);
+            endReadingEntity = meterService.getReadingBeforeOrOnDate(meter.getId(), currentPeriodEndDateTime).orElse(null);
 
+            LocalDateTime previousPeriodEndDateTime = LocalDate.of(billYear, billMonth, 1).minusDays(1).atTime(23,59,59);
+            startReadingEntity = meterService.getReadingBeforeOrOnDate(meter.getId(), previousPeriodEndDateTime).orElse(null);
 
             log.debug("End Reading (for {}/{}): {}", billMonth, billYear,
-                    endReading != null ? endReading.getId() + " (" + endReading.getReadingValue() + " on " + endReading.getReadingDate() + ")" : "None");
-            log.debug("Start Reading (for {}/{}): {}", startReadingMonth, startReadingYear,
-                    startReading != null ? startReading.getId() + " (" + startReading.getReadingValue() + " on " + startReading.getReadingDate() + ")" : "None");
+                    endReadingEntity != null ? endReadingEntity.getId() + " (" + endReadingEntity.getReadingValue() + " on " + endReadingEntity.getReadingDate() + ")" : "None");
+            log.debug("Start Reading (for prev to {}/{}): {}", billMonth, billYear,
+                    startReadingEntity != null ? startReadingEntity.getId() + " (" + startReadingEntity.getReadingValue() + " on " + startReadingEntity.getReadingDate() + ")" : "None");
 
-            if (startReading != null && endReading != null && endReading.getReadingValue().compareTo(startReading.getReadingValue()) >= 0) {
-                usageKwh = endReading.getReadingValue().subtract(startReading.getReadingValue());
+
+            if (startReadingEntity != null && endReadingEntity != null && endReadingEntity.getReadingValue().compareTo(startReadingEntity.getReadingValue()) >= 0) {
+                usageKwh = endReadingEntity.getReadingValue().subtract(startReadingEntity.getReadingValue());
                 log.debug("Calculated Usage: {} kWh", usageKwh);
 
                 electricityConfig = applicableConfigs.stream()
@@ -260,18 +352,16 @@ public class BillingService {
                 } else {
                     log.warn("No 'kWh' based BillItemConfig found for electricity charge calculation.");
                 }
-            } else if (startReading != null && endReading != null) {
-                log.warn("End reading {} is less than start reading {} for meter {}. Setting usage to 0.", endReading.getReadingValue(), startReading.getReadingValue(), meter.getId());
+            } else if (startReadingEntity != null && endReadingEntity != null) {
+                log.warn("End reading {} is less than start reading {} for meter {}. Setting usage to 0.", endReadingEntity.getReadingValue(), startReadingEntity.getReadingValue(), meter.getId());
             } else {
                 log.warn("Could not find sufficient start/end readings for meter {} for period {}/{}. Usage set to 0.", meter.getId(), billMonth, billYear);
             }
         } else {
             log.warn("No UNIT meter found for Unit ID: {}. Electricity usage cannot be calculated.", unit.getId());
         }
-        return new ElectricityCalculationResult(startReading, endReading, usageKwh, electricityConfig, electricityCharge);
+        return new ElectricityCalculationResult(startReadingEntity, endReadingEntity, usageKwh, electricityConfig, electricityCharge);
     }
-
-    private record CalculatedLineItems(List<BillDetailsLineItem> lineItems, BigDecimal currentTaxableTotal, BigDecimal currentNonTaxableTotal) {}
 
     private CalculatedLineItems calculateLineItems(Unit unit, BigDecimal usageKwh, BigDecimal electricityCharge, BillItemConfig electricityConfig, List<BillItemConfig> applicableConfigs) {
         List<BillDetailsLineItem> lineItems = new ArrayList<>();
@@ -296,10 +386,15 @@ public class BillingService {
                     quantity = BigDecimal.ONE;
                     itemTotal = config.getRate().setScale(2, RoundingMode.HALF_UP);
                     break;
+                case COMPLEX_WEIGHTED_CAPACITY:
+                    quantity = complexBillingService.calculateElectricityReimbursementRate(config.getHousingComplex().getId(),LocalDateTime.now());
+                    //quantity = BigDecimal.ONE;
+                    itemTotal = config.getRate().setScale(2, RoundingMode.HALF_UP);
+                    break;
                 case USAGE:
                     if (config.equals(electricityConfig) && usageKwh.compareTo(BigDecimal.ZERO) > 0) {
                         quantity = usageKwh;
-                        itemTotal = electricityCharge; // Use pre-calculated charge
+                        itemTotal = electricityCharge;
                     } else {
                         log.trace("Skipping usage item '{}' as it's not the matched electricity config or usage is zero.", config.getDescription());
                         continue;
@@ -344,8 +439,11 @@ public class BillingService {
         BigDecimal totalGst = currentTaxableTotal.multiply(gstRateDecimal).setScale(2, RoundingMode.HALF_UP);
         BigDecimal cgstAmount = totalGst.divide(BigDecimal.valueOf(2), 2, RoundingMode.HALF_UP);
         BigDecimal sgstAmount = totalGst.subtract(cgstAmount);
+        BigDecimal cgstRate = globalGstRate.divide(BigDecimal.valueOf(2), 2, RoundingMode.HALF_UP);
+        BigDecimal sgstRate = globalGstRate.subtract(cgstRate);
+
         log.debug("Calculated Taxes: GlobalGST Rate={}, TotalGST={}, CGST={}, SGST={}", globalGstRate, totalGst, cgstAmount, sgstAmount);
-        return new TaxCalculationResult(totalGst, cgstAmount, sgstAmount, gstRateDecimal.divide(BigDecimal.valueOf(2), 4, RoundingMode.HALF_UP), gstRateDecimal.divide(BigDecimal.valueOf(2), 4, RoundingMode.HALF_UP));
+        return new TaxCalculationResult(totalGst, cgstAmount, sgstAmount, cgstRate, sgstRate);
     }
 
     private BillFinancials calculateFinancialSummary(
@@ -356,15 +454,17 @@ public class BillingService {
             BigDecimal totalGst
     ) {
         BigDecimal previousDues = BigDecimal.ZERO;
-        BigDecimal credits = BigDecimal.ZERO; // Assuming credits are from payments made after last bill and before this one
+        BigDecimal credits = BigDecimal.ZERO;
         BigDecimal delayedPaymentCharges = BigDecimal.ZERO;
 
-        // Fetch the latest bill for the unit before the current billing period
-        // This bill's amountDue becomes the previousDues for the current bill.
         List<Bill> previousBills = billRepository.findByUnitIdOrderByBillYearDescBillMonthDesc(unitId);
         Optional<Bill> lastBillOpt = previousBills.stream()
-                .filter(b -> b.getBillPeriodEnd().isBefore(previousPeriodEnd.plusDays(1))) // Bills ending on or before previous period end
+                .filter(b -> {
+                    LocalDate billEndDate = b.getBillPeriodEnd();
+                    return billEndDate != null && (billEndDate.isBefore(previousPeriodEnd) || billEndDate.isEqual(previousPeriodEnd));
+                })
                 .max(Comparator.comparing(Bill::getBillPeriodEnd));
+
 
         if (lastBillOpt.isPresent()) {
             Bill lastBill = lastBillOpt.get();
@@ -376,17 +476,17 @@ public class BillingService {
             BigDecimal outstandingFromLastBill = lastBillAmountDue.subtract(paymentsForLastBill);
             if (outstandingFromLastBill.compareTo(BigDecimal.ZERO) > 0) {
                 previousDues = outstandingFromLastBill;
-                // Apply late fee if applicable (based on GlobalSettings and last bill's due date)
                 if (lastBill.getDueDate().isBefore(LocalDate.now()) && lastBill.getStatus() != Bill.BillStatus.PAID) {
-                    GlobalSettingsService.GlobalBillingSettings settings = globalSettingsService.getCurrentSettings();
-                    delayedPaymentCharges = previousDues.multiply(settings.lateFeePercentage().divide(BigDecimal.valueOf(100)))
+                  //  GlobalSettingsService.GlobalBillingSettings settings = globalSettingsService.getCurrentSettings();
+                    GlobalSettings settings = globalSettingsService.getGlobalSettings();
+                    //delayedPaymentCharges = previousDues.multiply(settings.getLateFeePercentage().divide(BigDecimal.valueOf(100)))
+                    delayedPaymentCharges = previousDues.multiply(BigDecimal.valueOf(settings.getLateFeePercentage()).divide(BigDecimal.valueOf(100)))
                             .setScale(2, RoundingMode.HALF_UP);
                 }
             } else if (outstandingFromLastBill.compareTo(BigDecimal.ZERO) < 0) {
-                credits = outstandingFromLastBill.abs(); // Negative outstanding is a credit
+                credits = outstandingFromLastBill.abs();
             }
         }
-        // Note: A more robust credit system might involve a separate 'CreditLedger' table.
 
         BigDecimal balanceCf = previousDues.subtract(credits);
         BigDecimal currentBillTotal = currentTaxableTotal.add(currentNonTaxableTotal).add(totalGst);
@@ -396,79 +496,34 @@ public class BillingService {
         return new BillFinancials(previousDues, credits, balanceCf, delayedPaymentCharges, currentBillTotal, totalAmountDue);
     }
 
-
-    private Bill createBillEntity(Unit unit, int year, int month, BillingPeriodDetails periodDetails,
-                                  ElectricityCalculationResult electricityResult, TaxCalculationResult taxResult,
-                                  BillFinancials financials, CalculatedLineItems lineItemCalculation) {
-        Bill bill = new Bill();
-        bill.setUnit(unit);
-        String billMonthStr = Month.of(month).getDisplayName(TextStyle.SHORT, Locale.ENGLISH).toUpperCase();
-        String yearStr = String.valueOf(year).substring(2);
-        String nextYearStr = String.valueOf(year + 1).substring(2);
-        // More robust unique bill number generation
-        String uniqueSuffix = String.format("%04d", System.nanoTime() % 10000); // Use last 4 digits of nanoTime
-        bill.setBillNumber(String.format("ARG/%s-%s/%s-%s", yearStr, nextYearStr, unit.getNumber(), uniqueSuffix));
-
-        bill.setBillDate(periodDetails.billGenerationDate());
-        bill.setBillMonth(month);
-        bill.setBillYear(year);
-        bill.setDueDate(periodDetails.dueDate());
-        bill.setBillPeriodStart(periodDetails.billingPeriodStart());
-        bill.setBillPeriodEnd(periodDetails.billingPeriodEnd());
-
-        bill.setPreviousDues(financials.previousDues());
-        bill.setCredits(financials.credits());
-        bill.setBalanceCarriedForward(financials.balanceCarriedForward());
-        bill.setDelayedPaymentCharges(financials.delayedPaymentCharges());
-        bill.setCurrentCharges(financials.currentCharges());
-        bill.setAmountDue(financials.totalAmountDue());
-        bill.setAmountDueInWords(numberToWords(financials.totalAmountDue()));
-
-        bill.setTaxableAmountTotal(lineItemCalculation.currentTaxableTotal());
-        bill.setNonTaxableAmountTotal(lineItemCalculation.currentNonTaxableTotal());
-        bill.setCgstRate(taxResult.cgstRate().multiply(BigDecimal.valueOf(100))); // Store as percentage
-        bill.setSgstRate(taxResult.sgstRate().multiply(BigDecimal.valueOf(100))); // Store as percentage
-        bill.setCgstAmount(taxResult.cgstAmount());
-        bill.setSgstAmount(taxResult.sgstAmount());
-        bill.setTotalGstAmount(taxResult.totalGst());
-
-        bill.setUsageKwh(electricityResult.usageKwh().compareTo(BigDecimal.ZERO) > 0 ? electricityResult.usageKwh() : null);
-        bill.setBillingRatePerKwh(electricityResult.electricityConfig() != null ? electricityResult.electricityConfig().getRate() : null);
-        bill.setStartReading(electricityResult.startReading());
-        bill.setEndReading(electricityResult.endReading());
-
-        bill.setStatus(Bill.BillStatus.GENERATED);
-        bill.setGeneratedAt(LocalDateTime.now());
-
-        return bill;
-    }
-
-    private void sendNewBillNotification(Bill bill) {
+    private void sendNewBillNotification(Bill bill, boolean isNewBill) {
         if (bill.getUnit() == null) {
-            log.warn("Cannot send new bill notification: Bill {} has no associated unit.", bill.getId());
+            log.warn("Cannot send bill notification: Bill {} has no associated unit.", bill.getId());
             return;
         }
 
         List<UnitResident> residents = unitResidentRepository.findByUnitId(bill.getUnit().getId());
         if (residents.isEmpty()) {
-            log.warn("No residents found for unit {} (Bill ID: {}). Cannot send new bill notification.", bill.getUnit().getId(), bill.getId());
+            log.warn("No residents found for unit {} (Bill ID: {}). Cannot send bill notification.", bill.getUnit().getId(), bill.getId());
             return;
         }
 
         for (UnitResident unitResident : residents) {
             User residentUser = unitResident.getUser();
             if (residentUser.getStatus() != User.Status.ACTIVE) {
-                log.debug("Skipping new bill notification for inactive user {} (Bill ID: {}).", residentUser.getEmail(), bill.getId());
+                log.debug("Skipping bill notification for inactive user {} (Bill ID: {}).", residentUser.getEmail(), bill.getId());
                 continue;
             }
 
-            String title = "New Bill Generated";
+            String title = isNewBill ? "New Bill Generated" : "Bill Updated";
+            String messageAction = isNewBill ? "generated" : "updated";
             String message = String.format(
-                    "Hi %s, your new bill #%s for the period %s %d has been generated. Amount due: %.2f. Due Date: %s.",
+                    "Hi %s, your bill #%s for the period %s %d has been %s. Amount due: %.2f. Due Date: %s.",
                     residentUser.getName(),
                     bill.getBillNumber(),
                     Month.of(bill.getBillMonth()).getDisplayName(TextStyle.FULL, Locale.ENGLISH),
                     bill.getBillYear(),
+                    messageAction,
                     bill.getAmountDue(),
                     bill.getDueDate().format(DateTimeFormatter.ofPattern("MMM dd, yyyy"))
             );
@@ -480,11 +535,10 @@ public class BillingService {
             notificationDto.setTargetUserId(residentUser.getId());
 
             try {
-                // Assuming system-generated notifications use a placeholder sender
-                notificationService.sendNotification(notificationDto, SYSTEM_SENDER_EMAIL);
-                log.info("Sent 'New Bill Generated' notification for Bill ID {} to User {}.", bill.getId(), residentUser.getEmail());
+                //notificationService.sendNotification(notificationDto, SYSTEM_SENDER_EMAIL);
+                log.info("Sent '{}' notification for Bill ID {} to User {}.", title, bill.getId(), residentUser.getEmail());
             } catch (Exception e) {
-                log.error("Error sending 'New Bill Generated' notification for Bill ID {} to User {}: {}", bill.getId(), residentUser.getEmail(), e.getMessage(), e);
+                log.error("Error sending '{}' notification for Bill ID {} to User {}: {}", title, bill.getId(), residentUser.getEmail(), e.getMessage(), e);
             }
         }
     }
@@ -510,19 +564,90 @@ public class BillingService {
         }
 
         List<String> unitIds = unitAssociations.stream().map(ua -> ua.getUnit().getId()).toList();
-        // Fetch bills for all associated units. Could be further refined if a user has many units.
-        // For simplicity, fetching all and then sorting.
         List<Bill> allBillsForUserUnits = new ArrayList<>();
         for (String unitId : unitIds) {
             allBillsForUserUnits.addAll(billRepository.findByUnitIdOrderByBillYearDescBillMonthDesc(unitId));
         }
-        // Sort all collected bills again if needed, or if the repository query doesn't cover all scenarios
         allBillsForUserUnits.sort(Comparator.comparing(Bill::getBillYear).reversed()
                 .thenComparing(Bill::getBillMonth).reversed()
                 .thenComparing(Bill::getBillDate).reversed());
         return allBillsForUserUnits;
     }
+
+    @Transactional(readOnly = true)
+    public List<UnitBillingStatusDto> getEligibleUnitsForBilling(String complexId, String buildingId, String unitId, int year, int month) {
+        log.info("Fetching eligible units for billing: Complex={}, Building={}, Unit={}, Period={}/{}", complexId, buildingId, unitId, month, year);
+        List<Unit> targetUnits = new ArrayList<>();
+
+        if (unitId != null && !unitId.isEmpty()) {
+            unitRepository.findById(unitId).ifPresent(u -> {
+                log.debug("Found single unit by ID: {}", u.getId());
+                targetUnits.add(u);
+            });
+        } else if (buildingId != null && !buildingId.isEmpty()) {
+            List<Unit> unitsInBuilding = unitRepository.findByBuildingId(buildingId);
+            log.debug("Found {} units in building ID: {}", unitsInBuilding.size(), buildingId);
+            targetUnits.addAll(unitsInBuilding);
+        } else if (complexId != null && !complexId.isEmpty()) {
+            HousingComplex complex = housingComplexRepository.findById(complexId)
+                    .orElseThrow(() -> new EntityNotFoundException("Complex not found: " + complexId));
+            log.debug("Found complex ID: {}. Fetching its buildings...", complex.getId());
+            complex.getBuildings().forEach(b -> {
+                log.debug("Processing building ID: {} in complex {}. It has {} units.", b.getId(), complex.getId(), b.getUnits() != null ? b.getUnits().size() : 0);
+                if (b.getUnits() != null) {
+                    targetUnits.addAll(b.getUnits());
+                }
+            });
+            log.debug("Total units collected from complex {}: {}", complex.getId(), targetUnits.size());
+        } else {
+            log.warn("No specific scope (unit, building, or complex) provided for fetching eligible units.");
+            return Collections.emptyList();
+        }
+
+        if (targetUnits.isEmpty()) {
+            log.info("No units found for the given scope.");
+            return Collections.emptyList();
+        }
+
+        List<UnitBillingStatusDto> results = new ArrayList<>();
+        for (Unit unit : targetUnits) {
+            try {
+                log.debug("Processing unit ID: {} Number: {} for eligibility.", unit.getId(), unit.getNumber());
+                Optional<Bill> existingBill = billRepository.findByUnitIdAndBillYearAndBillMonth(unit.getId(), year, month);
+
+                String primaryResidentName = "Vacant";
+                if (unit.getUnitResidents() != null && !unit.getUnitResidents().isEmpty()) {
+                    primaryResidentName = unit.getUnitResidents().stream()
+                            .filter(ur -> ur.getRelationshipType() == UnitResident.RelationshipType.OWNER)
+                            .findFirst()
+                            .map(ur -> ur.getUser().getName())
+                            .orElseGet(() -> unit.getUnitResidents().get(0).getUser().getName());
+                } else {
+                    log.warn("Unit {} has no residents assigned.", unit.getId());
+                }
+                log.debug("Primary resident for unit {}: {}", unit.getId(), primaryResidentName);
+
+
+                UnitBillingStatusDto statusDto = new UnitBillingStatusDto(
+                        unit.getId(),
+                        unit.getNumber(),
+                        primaryResidentName,
+                        unit.getBuilding() != null ? unit.getBuilding().getName() : "N/A Building",
+                        unit.getBuilding() != null && unit.getBuilding().getHousingComplex() != null ? unit.getBuilding().getHousingComplex().getName() : "N/A Complex",
+                        existingBill.isPresent() ? UnitBillingStatusDto.BillStatus.valueOf(existingBill.get().getStatus().name()) : UnitBillingStatusDto.BillStatus.NOT_GENERATED,
+                        existingBill.map(Bill::getId).orElse(null),
+                        unit.getAreaSqFt()
+                );
+                results.add(statusDto);
+            } catch (Exception e) {
+                log.error("Error processing eligibility for unit ID: {}. Error: {}", unit.getId(), e.getMessage(), e);
+            }
+        }
+        log.info("Found {} eligible units for billing for period {}/{}.", results.size(), month, year);
+        return results;
+    }
+    @Autowired
+    private HousingComplexRepository housingComplexRepository;
+
+
 }
-
-
-

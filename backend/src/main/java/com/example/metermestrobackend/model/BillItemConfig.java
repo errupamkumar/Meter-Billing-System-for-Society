@@ -49,6 +49,6 @@ public class BillItemConfig {
     private String sacCode; // Service Accounting Code
 
     public enum CalculationBasis {
-        AREA, FIXED_AMOUNT, USAGE, OTHER
+        AREA, FIXED_AMOUNT, USAGE, OTHER, COMPLEX_WEIGHTED_CAPACITY
     }
 }

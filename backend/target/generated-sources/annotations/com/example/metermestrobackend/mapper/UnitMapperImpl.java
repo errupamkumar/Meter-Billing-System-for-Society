@@ -13,8 +13,8 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2025-05-07T14:34:46+0530",
-    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 17.0.10 (OpenLogic)"
+    date = "2025-05-13T15:25:42+0530",
+    comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 3.42.0.z20250331-1358, environment: Java 21.0.6 (Eclipse Adoptium)"
 )
 @Component
 public class UnitMapperImpl implements UnitMapper {
@@ -30,9 +30,9 @@ public class UnitMapperImpl implements UnitMapper {
         unitDto.setBuildingId( unitBuildingId( unit ) );
         unitDto.setBuildingName( unitBuildingName( unit ) );
         unitDto.setComplexName( unitBuildingHousingComplexName( unit ) );
+        unitDto.setAreaSqFt( unit.getAreaSqFt() );
         unitDto.setId( unit.getId() );
         unitDto.setNumber( unit.getNumber() );
-        unitDto.setAreaSqFt( unit.getAreaSqFt() );
 
         mapResidentsToDto( unit, unitDto );
 
@@ -61,8 +61,8 @@ public class UnitMapperImpl implements UnitMapper {
 
         Unit unit = new Unit();
 
-        unit.setNumber( dto.getNumber() );
         unit.setAreaSqFt( dto.getAreaSqFt() );
+        unit.setNumber( dto.getNumber() );
 
         return unit;
     }
@@ -73,9 +73,9 @@ public class UnitMapperImpl implements UnitMapper {
             return;
         }
 
+        entity.setAreaSqFt( dto.getAreaSqFt() );
         entity.setId( dto.getId() );
         entity.setNumber( dto.getNumber() );
-        entity.setAreaSqFt( dto.getAreaSqFt() );
     }
 
     private String unitBuildingId(Unit unit) {

@@ -11,8 +11,8 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2025-05-07T14:34:45+0530",
-    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 17.0.10 (OpenLogic)"
+    date = "2025-05-13T15:25:43+0530",
+    comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 3.42.0.z20250331-1358, environment: Java 21.0.6 (Eclipse Adoptium)"
 )
 @Component
 public class MeterReadingMapperImpl implements MeterReadingMapper {
@@ -32,11 +32,11 @@ public class MeterReadingMapperImpl implements MeterReadingMapper {
         meterReadingDto.setEnteredByUserName( meterReadingEnteredByUserName( meterReading ) );
         meterReadingDto.setReadingMonth( meterReading.getReadingMonth() );
         meterReadingDto.setReadingYear( meterReading.getReadingYear() );
-        meterReadingDto.setId( meterReading.getId() );
-        meterReadingDto.setReadingValue( meterReading.getReadingValue() );
-        meterReadingDto.setReadingDate( meterReading.getReadingDate() );
-        meterReadingDto.setNotes( meterReading.getNotes() );
         meterReadingDto.setFlagged( meterReading.getFlagged() );
+        meterReadingDto.setId( meterReading.getId() );
+        meterReadingDto.setNotes( meterReading.getNotes() );
+        meterReadingDto.setReadingDate( meterReading.getReadingDate() );
+        meterReadingDto.setReadingValue( meterReading.getReadingValue() );
 
         return meterReadingDto;
     }
@@ -63,11 +63,11 @@ public class MeterReadingMapperImpl implements MeterReadingMapper {
 
         MeterReading meterReading = new MeterReading();
 
-        meterReading.setId( dto.getId() );
-        meterReading.setReadingValue( dto.getReadingValue() );
-        meterReading.setReadingDate( dto.getReadingDate() );
-        meterReading.setNotes( dto.getNotes() );
         meterReading.setFlagged( dto.getFlagged() );
+        meterReading.setId( dto.getId() );
+        meterReading.setNotes( dto.getNotes() );
+        meterReading.setReadingDate( dto.getReadingDate() );
+        meterReading.setReadingValue( dto.getReadingValue() );
 
         return meterReading;
     }

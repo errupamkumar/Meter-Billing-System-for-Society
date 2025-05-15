@@ -132,7 +132,7 @@ export function LoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-background to-secondary/50 p-4">
       <div className="flex w-full max-w-4xl overflow-hidden rounded-lg bg-card shadow-xl">
         {/* Left Column */}
-        <div className="hidden md:flex flex-col justify-between w-1/2 bg-primary/90 text-primary-foreground p-8 lg:p-12 relative">
+        <div className="md:flex flex-col justify-between w-1/2 bg-primary/90 text-primary-foreground p-8 lg:p-12 relative">
            {/* Decorative background elements (optional) */}
            <div className="absolute inset-0 opacity-10 bg-[linear-gradient(45deg,rgba(255,255,255,0.1)_25%,transparent_25%,transparent_50%,rgba(255,255,255,0.1)_50%,rgba(255,255,255,0.1)_75%,transparent_75%,transparent)] bg-[size:50px_50px]"></div>
 

@@ -88,9 +88,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/notifications", "/api/notifications/**").authenticated()
                         .requestMatchers(HttpMethod.PUT, "/api/notifications/**").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/notifications/stream").authenticated() // SSE Stream
-
-
-
+                        .requestMatchers("/api/integrations/salesforce/**").hasRole("ADMIN")
+                        .requestMatchers("/api/admin/api-keys/**").hasRole("ADMIN") // Secure API key management endpoints
+                        .requestMatchers(HttpMethod.GET, "/api/ledger").authenticated() // Ledger endpoint
                         .requestMatchers("/api/**").authenticated() // Secure all other API endpoints by default
 
                         // Allow other requests (like frontend static files if served by backend - adjust if needed)

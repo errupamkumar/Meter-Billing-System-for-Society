@@ -52,6 +52,7 @@ public class BuildingService {
                     return new EntityNotFoundException("HousingComplex not found with ID: " + buildingDto.getHousingComplexId());
                 });
         building.setHousingComplex(complex);
+        building.setMeterCapacityWatts(buildingDto.getMeterCapacityWatts());
         log.debug("Linked building to complex: {}", complex.getName());
 
         Building savedBuilding = buildingRepository.save(building);
@@ -67,6 +68,7 @@ public class BuildingService {
             // Update fields from DTO
             existingBuilding.setName(buildingDto.getName());
             existingBuilding.setType(buildingDto.getType());
+            existingBuilding.setMeterCapacityWatts(buildingDto.getMeterCapacityWatts());
 
             // Check if HousingComplex needs updating
             if (!existingBuilding.getHousingComplex().getId().equals(buildingDto.getHousingComplexId())) {

@@ -12,8 +12,8 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2025-05-07T14:34:46+0530",
-    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 17.0.10 (OpenLogic)"
+    date = "2025-05-13T15:25:43+0530",
+    comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 3.42.0.z20250331-1358, environment: Java 21.0.6 (Eclipse Adoptium)"
 )
 @Component
 public class SupportTicketMapperImpl implements SupportTicketMapper {
@@ -33,16 +33,16 @@ public class SupportTicketMapperImpl implements SupportTicketMapper {
         supportTicketDto.setResidentName( supportTicketResidentName( supportTicket ) );
         supportTicketDto.setAssignedStaffUserId( supportTicketAssignedStaffId( supportTicket ) );
         supportTicketDto.setAssignedStaffName( supportTicketAssignedStaffName( supportTicket ) );
-        supportTicketDto.setId( supportTicket.getId() );
-        supportTicketDto.setTitle( supportTicket.getTitle() );
-        supportTicketDto.setDescription( supportTicket.getDescription() );
         supportTicketDto.setCategory( supportTicket.getCategory() );
-        supportTicketDto.setStatus( supportTicket.getStatus() );
-        supportTicketDto.setPriority( supportTicket.getPriority() );
-        supportTicketDto.setCreatedAt( supportTicket.getCreatedAt() );
-        supportTicketDto.setUpdatedAt( supportTicket.getUpdatedAt() );
-        supportTicketDto.setResolvedAt( supportTicket.getResolvedAt() );
         supportTicketDto.setComments( supportTicketCommentMapper.toDto( supportTicket.getComments() ) );
+        supportTicketDto.setCreatedAt( supportTicket.getCreatedAt() );
+        supportTicketDto.setDescription( supportTicket.getDescription() );
+        supportTicketDto.setId( supportTicket.getId() );
+        supportTicketDto.setPriority( supportTicket.getPriority() );
+        supportTicketDto.setResolvedAt( supportTicket.getResolvedAt() );
+        supportTicketDto.setStatus( supportTicket.getStatus() );
+        supportTicketDto.setTitle( supportTicket.getTitle() );
+        supportTicketDto.setUpdatedAt( supportTicket.getUpdatedAt() );
 
         return supportTicketDto;
     }
@@ -69,10 +69,10 @@ public class SupportTicketMapperImpl implements SupportTicketMapper {
 
         SupportTicket supportTicket = new SupportTicket();
 
-        supportTicket.setTitle( createDto.getTitle() );
-        supportTicket.setDescription( createDto.getDescription() );
         supportTicket.setCategory( createDto.getCategory() );
+        supportTicket.setDescription( createDto.getDescription() );
         supportTicket.setPriority( createDto.getPriority() );
+        supportTicket.setTitle( createDto.getTitle() );
 
         return supportTicket;
     }

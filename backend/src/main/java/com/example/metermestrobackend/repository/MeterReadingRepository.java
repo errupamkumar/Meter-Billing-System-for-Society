@@ -22,6 +22,8 @@ public interface MeterReadingRepository extends JpaRepository<MeterReading, Stri
 
     Optional<MeterReading> findFirstByMeterIdAndReadingDateLessThanEqualOrderByReadingDateDesc(String meterId, LocalDateTime date);
 
+    //Optional<MeterReading> findFirstByMeterIdAndReadingDateTimeBeforeOrderByReadingDateTimeDesc(String meterId, LocalDateTime date);
+
     List<MeterReading> findByReadingDateBetween(LocalDateTime startDate, LocalDateTime endDate);
 
     List<MeterReading> findByMeterIdAndReadingDateBetweenOrderByReadingDateDesc(String meterId, LocalDateTime startDate, LocalDateTime endDate);

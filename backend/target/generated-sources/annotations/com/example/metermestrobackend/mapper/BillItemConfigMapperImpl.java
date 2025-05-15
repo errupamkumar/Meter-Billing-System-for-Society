@@ -12,8 +12,8 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2025-05-07T14:34:45+0530",
-    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 17.0.10 (OpenLogic)"
+    date = "2025-05-13T15:25:44+0530",
+    comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 3.42.0.z20250331-1358, environment: Java 21.0.6 (Eclipse Adoptium)"
 )
 @Component
 public class BillItemConfigMapperImpl implements BillItemConfigMapper {
@@ -27,19 +27,19 @@ public class BillItemConfigMapperImpl implements BillItemConfigMapper {
         BillItemConfigDto billItemConfigDto = new BillItemConfigDto();
 
         billItemConfigDto.setHousingComplexId( configHousingComplexId( config ) );
-        billItemConfigDto.setId( config.getId() );
-        billItemConfigDto.setDescription( config.getDescription() );
         billItemConfigDto.setBuildingType( config.getBuildingType() );
-        billItemConfigDto.setRate( config.getRate() );
-        billItemConfigDto.setRateUnit( config.getRateUnit() );
         if ( config.getCalculationBasis() != null ) {
             billItemConfigDto.setCalculationBasis( config.getCalculationBasis().name() );
         }
+        billItemConfigDto.setDescription( config.getDescription() );
+        billItemConfigDto.setDisplayOrder( config.getDisplayOrder() );
+        billItemConfigDto.setId( config.getId() );
+        billItemConfigDto.setRate( config.getRate() );
+        billItemConfigDto.setRateUnit( config.getRateUnit() );
+        billItemConfigDto.setSacCode( config.getSacCode() );
         billItemConfigDto.setTaxable( config.isTaxable() );
         billItemConfigDto.setValidFrom( config.getValidFrom() );
         billItemConfigDto.setValidUntil( config.getValidUntil() );
-        billItemConfigDto.setDisplayOrder( config.getDisplayOrder() );
-        billItemConfigDto.setSacCode( config.getSacCode() );
 
         return billItemConfigDto;
     }
@@ -66,18 +66,18 @@ public class BillItemConfigMapperImpl implements BillItemConfigMapper {
 
         BillItemConfig billItemConfig = new BillItemConfig();
 
-        billItemConfig.setDescription( dto.getDescription() );
         billItemConfig.setBuildingType( dto.getBuildingType() );
-        billItemConfig.setRate( dto.getRate() );
-        billItemConfig.setRateUnit( dto.getRateUnit() );
         if ( dto.getCalculationBasis() != null ) {
             billItemConfig.setCalculationBasis( Enum.valueOf( BillItemConfig.CalculationBasis.class, dto.getCalculationBasis() ) );
         }
+        billItemConfig.setDescription( dto.getDescription() );
+        billItemConfig.setDisplayOrder( dto.getDisplayOrder() );
+        billItemConfig.setRate( dto.getRate() );
+        billItemConfig.setRateUnit( dto.getRateUnit() );
+        billItemConfig.setSacCode( dto.getSacCode() );
         billItemConfig.setTaxable( dto.isTaxable() );
         billItemConfig.setValidFrom( dto.getValidFrom() );
         billItemConfig.setValidUntil( dto.getValidUntil() );
-        billItemConfig.setDisplayOrder( dto.getDisplayOrder() );
-        billItemConfig.setSacCode( dto.getSacCode() );
 
         return billItemConfig;
     }
@@ -88,14 +88,20 @@ public class BillItemConfigMapperImpl implements BillItemConfigMapper {
             return;
         }
 
-        if ( dto.getId() != null ) {
-            entity.setId( dto.getId() );
+        if ( dto.getBuildingType() != null ) {
+            entity.setBuildingType( dto.getBuildingType() );
+        }
+        if ( dto.getCalculationBasis() != null ) {
+            entity.setCalculationBasis( Enum.valueOf( BillItemConfig.CalculationBasis.class, dto.getCalculationBasis() ) );
         }
         if ( dto.getDescription() != null ) {
             entity.setDescription( dto.getDescription() );
         }
-        if ( dto.getBuildingType() != null ) {
-            entity.setBuildingType( dto.getBuildingType() );
+        if ( dto.getDisplayOrder() != null ) {
+            entity.setDisplayOrder( dto.getDisplayOrder() );
+        }
+        if ( dto.getId() != null ) {
+            entity.setId( dto.getId() );
         }
         if ( dto.getRate() != null ) {
             entity.setRate( dto.getRate() );
@@ -103,8 +109,8 @@ public class BillItemConfigMapperImpl implements BillItemConfigMapper {
         if ( dto.getRateUnit() != null ) {
             entity.setRateUnit( dto.getRateUnit() );
         }
-        if ( dto.getCalculationBasis() != null ) {
-            entity.setCalculationBasis( Enum.valueOf( BillItemConfig.CalculationBasis.class, dto.getCalculationBasis() ) );
+        if ( dto.getSacCode() != null ) {
+            entity.setSacCode( dto.getSacCode() );
         }
         entity.setTaxable( dto.isTaxable() );
         if ( dto.getValidFrom() != null ) {
@@ -112,12 +118,6 @@ public class BillItemConfigMapperImpl implements BillItemConfigMapper {
         }
         if ( dto.getValidUntil() != null ) {
             entity.setValidUntil( dto.getValidUntil() );
-        }
-        if ( dto.getDisplayOrder() != null ) {
-            entity.setDisplayOrder( dto.getDisplayOrder() );
-        }
-        if ( dto.getSacCode() != null ) {
-            entity.setSacCode( dto.getSacCode() );
         }
     }
 

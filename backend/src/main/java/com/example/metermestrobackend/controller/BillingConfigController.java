@@ -8,6 +8,7 @@ import com.example.metermestrobackend.model.BillItemConfig;
 import com.example.metermestrobackend.service.BillingConfigService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize; // Import PreAuthorize
@@ -16,6 +17,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -91,5 +93,19 @@ public class BillingConfigController {
             log.warn("Billing config not found for deletion with ID: {}", id);
             return ResponseEntity.notFound().build();
         }
+    }
+
+    @GetMapping("/complex/{complexId}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
+    public ResponseEntity<List<BillItemConfigDto>> getConfigsForComplexMonthly(
+            @PathVariable String complexId,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate billingDate) {
+        log.info("GET /api/billing-config/complex/{}?billingDate={} called", complexId, billingDate);
+        List<BillItemConfig> configs = billingConfigService.getBillItemConfigsForComplexMonthlyGeneration(complexId, billingDate);
+        if (configs.isEmpty()) {
+            log.info("No specific or global bill item configs found for complex {} on date {}", complexId, billingDate);
+            // Return empty list, it's a valid scenario.
+        }
+        return ResponseEntity.ok(billItemConfigMapper.toDto(configs));
     }
 }

@@ -1,6 +1,6 @@
 // @ts-nocheck
 'use client';
-
+import { api } from '@/lib/api';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
@@ -25,7 +25,7 @@ import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { toast } from '@/hooks/use-toast';
 import { useState, useEffect } from 'react'; // Import useEffect
-import { Save, ArrowLeft, Loader2, Settings, Percent, Ban } from 'lucide-react';
+import { Save, ArrowLeft, Loader2, Settings, Percent, Ban, Zap } from 'lucide-react';
 import Link from 'next/link';
 
 // Schema for Global Billing Settings
@@ -34,6 +34,11 @@ const globalSettingsSchema = z.object({
     .number()
     .min(0, { message: 'GST rate cannot be negative.' })
     .max(100, { message: 'GST rate cannot exceed 100%.' }),
+  
+  electricityRate: z.coerce
+    .number()
+    .min(0, { message: 'Electricity rate cannot be negative.' }),
+
   lateFeePercentage: z.coerce
     .number()
     .min(0, { message: 'Late fee cannot be negative.' })
@@ -52,26 +57,40 @@ interface GlobalBillingSettings {
   gstRate: number;
   lateFeePercentage: number;
   paymentGatewayEnabled: boolean;
+  electricityRate: number;
   // other settings...
 }
 
 // Mock function to save global settings
-const saveGlobalSettings = async (values: GlobalSettingsFormValues): Promise<boolean> => {
-  console.log('Saving global settings:', values);
-  await new Promise(resolve => setTimeout(resolve, 1500)); // Simulate API delay
-  return true; // Assume success
+// const saveGlobalSettings = async (values: GlobalSettingsFormValues): Promise<boolean> => {
+//   console.log('Saving global settings:', values);
+//   await new Promise(resolve => setTimeout(resolve, 1500)); // Simulate API delay
+//   return true; // Assume success
+// }
+
+const fetchCurrentGlobalSettings = async (): Promise<GlobalBillingSettings> => {
+  console.log('Fetching global settings...');
+  const { data } = await api.get<GlobalBillingSettings>('/settings/global');
+  return data;
 }
 
+
 // Mock function to fetch current global settings
-const fetchCurrentGlobalSettings = async (): Promise<GlobalBillingSettings> => {
-   console.log('Fetching global settings...');
-   await new Promise(resolve => setTimeout(resolve, 1000));
-   // Return mock data consistent with the interface
-   return {
-     gstRate: 18, // Example GST Rate
-     lateFeePercentage: 5,
-     paymentGatewayEnabled: true,
-   };
+// const fetchCurrentGlobalSettings = async (): Promise<GlobalBillingSettings> => {
+//    console.log('Fetching global settings...');
+//    await new Promise(resolve => setTimeout(resolve, 1000));
+//    // Return mock data consistent with the interface
+//    return {
+//      gstRate: 18, // Example GST Rate
+//      lateFeePercentage: 5,
+//      paymentGatewayEnabled: true,
+//      electricityRate: 7.5, // Example Electricity Rate
+//    };
+// }
+
+const saveGlobalSettings = async (values: GlobalSettingsFormValues): Promise<void> => {
+  console.log('Saving global settings:', values);
+  await api.put('/settings/global', values);
 }
 
 
@@ -114,22 +133,22 @@ export default function AdminSettingsPage() {
   const onSubmit = async (values: GlobalSettingsFormValues) => {
     setIsLoading(true);
     try {
-      const success = await saveGlobalSettings(values);
-      if (success) {
-        toast({
-          title: 'Global Settings Saved',
-          description: 'Application-wide settings have been updated.',
-        });
-      } else {
-         throw new Error("Failed to save settings");
-      }
-    } catch (error) {
-      console.error("Failed to save settings:", error);
-      toast({
-        title: 'Error Saving Settings',
-        description: 'Could not update settings. Please try again.',
-        variant: 'destructive',
-      });
+      // const success = await saveGlobalSettings(values);
+      // if (success) {
+      //   toast({
+      //     title: 'Global Settings Saved',
+      //     description: 'Application-wide settings have been updated.',
+      //   });
+      // } else {
+        await saveGlobalSettings(values);
+        toast({ title: 'Global Settings Saved', description: 'Application-wide settings have been updated.', });
+      } catch (error: any) { // Use 'any' or a more specific error type if available
+          console.error("Failed to save settings:", error);
+          toast({
+            title: 'Error Saving Settings',
+            description: 'Could not update settings. Please try again.',
+            variant: 'destructive',
+          });
     } finally {
       setIsLoading(false);
     }
@@ -211,10 +230,27 @@ export default function AdminSettingsPage() {
                   </FormItem>
                 )}
               />
+              {/* Electricity Rate */}\n              
+              <FormField
+                control={form.control}
+                name="electricityRate"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="flex items-center gap-1">
+                    <Zap className="h-4 w-4 text-muted-foreground"/> Electricity Rate (per kWh)</FormLabel>
+                    <FormControl>
+                      <Input type="number" step="0.01" placeholder="e.g., 7.5" {...field} />
+                    </FormControl>
+                    <FormDescription>
+                      The rate charged for electricity consumption per kilowatt-hour (kWh).\n                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
             </CardContent>
           </Card>
 
-          <Card>
+          {/* <Card>
             <CardHeader>
               <CardTitle>Payment Gateway</CardTitle>
               <CardDescription>
@@ -249,7 +285,7 @@ export default function AdminSettingsPage() {
                  </div>
               )}
             </CardContent>
-          </Card>
+          </Card> */}
 
           <div className="flex gap-2">
             <Button type="submit" disabled={isLoading}>

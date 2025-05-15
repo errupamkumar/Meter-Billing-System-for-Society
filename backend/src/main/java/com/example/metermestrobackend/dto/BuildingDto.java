@@ -9,4 +9,6 @@ public class BuildingDto {
     private String type;
     private String housingComplexId;
     private String housingComplexName; // Denormalized complex name
+    private Integer meterCapacityWatts; // Added new attribute
+
 }

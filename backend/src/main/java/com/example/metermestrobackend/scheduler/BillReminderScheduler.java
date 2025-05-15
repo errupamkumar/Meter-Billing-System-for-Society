@@ -1,10 +1,7 @@
 package com.example.metermestrobackend.scheduler;
 
 import com.example.metermestrobackend.dto.CreateNotificationRequestDto;
-import com.example.metermestrobackend.model.Bill;
-import com.example.metermestrobackend.model.Notification;
-import com.example.metermestrobackend.model.UnitResident;
-import com.example.metermestrobackend.model.User;
+import com.example.metermestrobackend.model.*;
 import com.example.metermestrobackend.repository.BillRepository;
 import com.example.metermestrobackend.repository.UnitResidentRepository;
 import com.example.metermestrobackend.service.GlobalSettingsService;
@@ -50,8 +47,8 @@ public class BillReminderScheduler {
     public void sendDueDateReminders() {
         log.info("BillReminderScheduler: Starting sendDueDateReminders task.");
 
-        GlobalSettingsService.GlobalBillingSettings settings = globalSettingsService.getCurrentSettings();
-        int reminderDays = settings.reminderDaysBeforeDueDate();
+        GlobalSettings settings = globalSettingsService.getGlobalSettings();
+        int reminderDays = settings.getReminderDaysBeforeDueDate();
 
         if (reminderDays <= 0) {
             log.info("BillReminderScheduler: Due date reminders are disabled (reminderDays <= 0).");

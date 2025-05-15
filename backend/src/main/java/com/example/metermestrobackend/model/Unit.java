@@ -34,9 +34,11 @@ public class Unit {
     @Column(precision = 10, scale = 2)
     private BigDecimal areaSqFt;
 
-    @OneToMany(mappedBy = "unit", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "unit", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY) // Reverted to LAZY
     private List<UnitResident> unitResidents;
 
     @OneToMany(mappedBy = "unit", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Meter> meters; // Unit-specific meters
 }
+
+

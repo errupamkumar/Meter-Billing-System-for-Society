@@ -9,8 +9,8 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2025-05-07T14:34:45+0530",
-    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 17.0.10 (OpenLogic)"
+    date = "2025-05-13T15:25:41+0530",
+    comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 3.42.0.z20250331-1358, environment: Java 21.0.6 (Eclipse Adoptium)"
 )
 @Component
 public class HousingComplexMapperImpl implements HousingComplexMapper {
@@ -23,9 +23,9 @@ public class HousingComplexMapperImpl implements HousingComplexMapper {
 
         ComplexLookupDto complexLookupDto = new ComplexLookupDto();
 
+        complexLookupDto.setAddress( complex.getAddress() );
         complexLookupDto.setId( complex.getId() );
         complexLookupDto.setName( complex.getName() );
-        complexLookupDto.setAddress( complex.getAddress() );
         complexLookupDto.setState( complex.getState() );
         complexLookupDto.setStateCode( complex.getStateCode() );
 

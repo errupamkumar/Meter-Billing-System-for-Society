@@ -7,8 +7,8 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2025-05-08T00:07:54+0530",
-    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 17.0.10 (OpenLogic)"
+    date = "2025-05-13T15:25:41+0530",
+    comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 3.42.0.z20250331-1358, environment: Java 21.0.6 (Eclipse Adoptium)"
 )
 @Component
 public class SalesforceConfigMapperImpl implements SalesforceConfigMapper {
@@ -21,9 +21,9 @@ public class SalesforceConfigMapperImpl implements SalesforceConfigMapper {
 
         SalesforceConfigDto salesforceConfigDto = new SalesforceConfigDto();
 
-        salesforceConfigDto.setId( entity.getId() );
         salesforceConfigDto.setClientId( entity.getClientId() );
         salesforceConfigDto.setClientSecret( entity.getClientSecret() );
+        salesforceConfigDto.setId( entity.getId() );
         salesforceConfigDto.setInstanceUrl( entity.getInstanceUrl() );
         salesforceConfigDto.setLastValidatedAt( entity.getLastValidatedAt() );
 
@@ -38,9 +38,9 @@ public class SalesforceConfigMapperImpl implements SalesforceConfigMapper {
 
         SalesforceConfig salesforceConfig = new SalesforceConfig();
 
-        salesforceConfig.setId( dto.getId() );
         salesforceConfig.setClientId( dto.getClientId() );
         salesforceConfig.setClientSecret( dto.getClientSecret() );
+        salesforceConfig.setId( dto.getId() );
         salesforceConfig.setInstanceUrl( dto.getInstanceUrl() );
         salesforceConfig.setLastValidatedAt( dto.getLastValidatedAt() );
 
@@ -53,14 +53,14 @@ public class SalesforceConfigMapperImpl implements SalesforceConfigMapper {
             return;
         }
 
-        if ( dto.getId() != null ) {
-            entity.setId( dto.getId() );
-        }
         if ( dto.getClientId() != null ) {
             entity.setClientId( dto.getClientId() );
         }
         if ( dto.getClientSecret() != null ) {
             entity.setClientSecret( dto.getClientSecret() );
+        }
+        if ( dto.getId() != null ) {
+            entity.setId( dto.getId() );
         }
         if ( dto.getInstanceUrl() != null ) {
             entity.setInstanceUrl( dto.getInstanceUrl() );

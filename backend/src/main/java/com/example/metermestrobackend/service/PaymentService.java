@@ -32,6 +32,9 @@ public class PaymentService {
     private UserRepository userRepository;
     @Autowired
     private PaymentMapper paymentMapper;
+    @Autowired
+    private LedgerService ledgerService; // Inject LedgerService
+
 
     @Transactional
     public Payment recordPayment(RecordPaymentRequestDto request, String receivedByEmail) {
@@ -41,14 +44,14 @@ public class PaymentService {
                 .orElseThrow(() -> new EntityNotFoundException("Bill not found with ID: " + request.getBillId()));
 
         User receivedByUser = userRepository.findByEmail(receivedByEmail)
-                 .orElseThrow(() -> new EntityNotFoundException("Receiving user not found with email: " + receivedByEmail));
+                .orElseThrow(() -> new EntityNotFoundException("Receiving user not found with email: " + receivedByEmail));
 
         // Assuming the User associated with the Unit on the Bill is the payer
         User payingUser = bill.getUnit().getUnitResidents().stream()
-                             .filter(ur -> ur.getRelationshipType() == ur.getRelationshipType().OWNER)
-                             .findFirst()
-                             .map(ur -> ur.getUser())
-                              .orElseThrow(() -> new IllegalStateException("Could not determine paying user for bill " + bill.getId()));
+                .filter(ur -> ur.getRelationshipType() == ur.getRelationshipType().OWNER)
+                .findFirst()
+                .map(ur -> ur.getUser())
+                .orElseThrow(() -> new IllegalStateException("Could not determine paying user for bill " + bill.getId()));
 
 
         Payment payment = new Payment();
@@ -68,41 +71,50 @@ public class PaymentService {
         // Update Bill Status based on payment
         updateBillStatus(bill.getId());
 
+        // Create ledger entry for the payment
+        try {
+            ledgerService.createLedgerEntryForPayment(savedPayment);
+        } catch (Exception e) {
+            log.error("Failed to create ledger entry for payment ID {}: {}", savedPayment.getId(), e.getMessage(), e);
+            // Consider policy on how to handle this failure
+        }
+
+
         return savedPayment;
     }
 
     @Transactional // Ensure status update is part of the transaction
     public void updateBillStatus(String billId) {
         Bill bill = billRepository.findById(billId)
-            .orElseThrow(() -> new EntityNotFoundException("Bill not found with ID: " + billId));
+                .orElseThrow(() -> new EntityNotFoundException("Bill not found with ID: " + billId));
 
         List<Payment> payments = paymentRepository.findByBillIdOrderByPaymentDateDesc(billId);
         BigDecimal totalPaid = payments.stream()
-                                       .map(Payment::getAmountPaid)
-                                       .reduce(BigDecimal.ZERO, BigDecimal::add);
+                .map(Payment::getAmountPaid)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         log.debug("Updating status for Bill ID: {}. Total Paid: {}, Amount Due: {}", billId, totalPaid, bill.getAmountDue());
 
         if (totalPaid.compareTo(BigDecimal.ZERO) == 0) {
-             // If somehow all payments were deleted, reset status? Or leave as is?
-             // For simplicity, let's assume payments aren't deleted often.
-             // If bill was previously Paid/PartiallyPaid, revert to GENERATED/SENT/OVERDUE?
-             // Current logic: If no payments, don't automatically change status unless it's DRAFT.
-             if (bill.getStatus() == Bill.BillStatus.DRAFT) {
-                 // Do nothing or move to GENERATED? Depends on workflow.
-             }
+            // If somehow all payments were deleted, reset status? Or leave as is?
+            // For simplicity, let's assume payments aren't deleted often.
+            // If bill was previously Paid/PartiallyPaid, revert to GENERATED/SENT/OVERDUE?
+            // Current logic: If no payments, don't automatically change status unless it's DRAFT.
+            if (bill.getStatus() == Bill.BillStatus.DRAFT) {
+                // Do nothing or move to GENERATED? Depends on workflow.
+            }
         } else if (totalPaid.compareTo(bill.getAmountDue()) >= 0) {
             if (bill.getStatus() != Bill.BillStatus.PAID) {
                 bill.setStatus(Bill.BillStatus.PAID);
                 // Set paymentDate on the bill to the date of the latest payment?
-                 bill.setPaymentDate(payments.get(0).getPaymentDate()); // Assuming list is sorted desc
+                bill.setPaymentDate(payments.get(0).getPaymentDate()); // Assuming list is sorted desc
                 billRepository.save(bill);
                 log.info("Bill ID: {} marked as PAID.", billId);
             }
         } else {
             if (bill.getStatus() != Bill.BillStatus.PARTIALLY_PAID) {
                 bill.setStatus(Bill.BillStatus.PARTIALLY_PAID);
-                 bill.setPaymentDate(null); // Clear overall payment date if only partial
+                bill.setPaymentDate(null); // Clear overall payment date if only partial
                 billRepository.save(bill);
                 log.info("Bill ID: {} marked as PARTIALLY_PAID.", billId);
             }
@@ -118,10 +130,11 @@ public class PaymentService {
     }
 
     public List<PaymentDto> getPaymentsByUser(String userId) {
-         log.debug("Fetching payments for User ID: {}", userId);
-         List<Payment> payments = paymentRepository.findByUserIdOrderByPaymentDateDesc(userId);
-         return paymentMapper.toDto(payments);
+        log.debug("Fetching payments for User ID: {}", userId);
+        List<Payment> payments = paymentRepository.findByUserIdOrderByPaymentDateDesc(userId);
+        return paymentMapper.toDto(payments);
     }
 
     // Add methods to get all payments (with pagination), find by transaction ID etc. if needed
 }
+

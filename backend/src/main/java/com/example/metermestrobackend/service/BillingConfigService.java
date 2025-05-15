@@ -16,8 +16,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class BillingConfigService {
@@ -97,5 +99,17 @@ public class BillingConfigService {
         }
         log.warn("Billing Config not found for deletion with ID: {}", id);
         return false;
+    }
+
+  /*  @Transactional(readOnly = true)
+    public List<BillItemConfig> getApplicableBillItemsForUnit(String complexId, String buildingType, LocalDate billingDate) {
+        log.debug("Fetching applicable bill items for unit: complexId={}, buildingType={}, billingDate={}", complexId, buildingType, billingDate);
+        return billItemConfigRepository.findApplicableConfigsForUnit(billingDate, complexId, buildingType);
+    }*/
+
+    @Transactional(readOnly = true)
+    public List<BillItemConfig> getBillItemConfigsForComplexMonthlyGeneration(String complexId, LocalDate billingDate) {
+        log.debug("Fetching bill item configs for complex monthly generation: complexId={}, billingDate={}", complexId, billingDate);
+        return billItemConfigRepository.findForComplexOrGlobalByDate(complexId, billingDate);
     }
 }

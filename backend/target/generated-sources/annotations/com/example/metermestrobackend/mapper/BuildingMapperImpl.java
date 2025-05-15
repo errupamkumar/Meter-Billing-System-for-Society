@@ -10,8 +10,8 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2025-05-07T14:34:46+0530",
-    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 17.0.10 (OpenLogic)"
+    date = "2025-05-13T15:25:43+0530",
+    comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 3.42.0.z20250331-1358, environment: Java 21.0.6 (Eclipse Adoptium)"
 )
 @Component
 public class BuildingMapperImpl implements BuildingMapper {
@@ -26,6 +26,7 @@ public class BuildingMapperImpl implements BuildingMapper {
 
         buildingDto.setHousingComplexId( buildingHousingComplexId( building ) );
         buildingDto.setHousingComplexName( buildingHousingComplexName( building ) );
+        buildingDto.setMeterCapacityWatts( building.getMeterCapacityWatts() );
         buildingDto.setId( building.getId() );
         buildingDto.setName( building.getName() );
         buildingDto.setType( building.getType() );
@@ -55,6 +56,7 @@ public class BuildingMapperImpl implements BuildingMapper {
 
         Building building = new Building();
 
+        building.setMeterCapacityWatts( dto.getMeterCapacityWatts() );
         building.setId( dto.getId() );
         building.setName( dto.getName() );
         building.setType( dto.getType() );

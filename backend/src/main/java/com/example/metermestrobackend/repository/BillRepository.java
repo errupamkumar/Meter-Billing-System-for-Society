@@ -16,8 +16,11 @@ public interface BillRepository extends JpaRepository<Bill, String> {
     Page<Bill> findByUnitIdOrderByBillYearDescBillMonthDesc(String unitId, Pageable pageable);
     Optional<Bill> findByBillNumber(String billNumber);
     List<Bill> findByBillYearAndBillMonth(int year, int month);
+    long countByBillYearAndBillMonth(int year, int month); // Added for bill number generation
+    Optional<Bill> findByUnitIdAndBillYearAndBillMonth(String unitId, int year, int month); // Added to check existing bill
     List<Bill> findByStatus(Bill.BillStatus status);
     List<Bill> findByDueDateBeforeAndStatusNotIn(LocalDate date, List<Bill.BillStatus> excludedStatuses);
+
     /**
      * Finds bills with specific statuses and due date falling within a given range.
      * @param statuses List of BillStatus to include.
@@ -27,3 +30,5 @@ public interface BillRepository extends JpaRepository<Bill, String> {
      */
     List<Bill> findByStatusInAndDueDateBetween(List<Bill.BillStatus> statuses, LocalDate startDate, LocalDate endDate);
 }
+
+

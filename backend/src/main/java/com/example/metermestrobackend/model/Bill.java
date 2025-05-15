@@ -19,29 +19,29 @@ import java.util.List;
 @Getter
 @Setter
 @NoArgsConstructor
-@ToString(exclude = {"details", "payments", "unit", "startReading", "endReading"}) // Exclude problematic fields from toString
-@EqualsAndHashCode(exclude = {"details", "payments", "unit", "startReading", "endReading"}) // Exclude problematic fields from equals/hashCode
+@ToString(exclude = {"details", "payments", "unit", "startReading", "endReading"})
+@EqualsAndHashCode(exclude = {"details", "payments", "unit", "startReading", "endReading"})
 public class Bill {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    private String id; // Unique bill identifier
+    private String id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "unitId", nullable = false)
-    private Unit unit; // ID of the Unit being billed
+    private Unit unit;
 
     @Column(nullable = false, unique = true)
-    private String billNumber; // Unique bill number
+    private String billNumber;
 
     @Column(nullable = false)
-    private LocalDate billDate; // Date when generated
+    private LocalDate billDate;
 
     @Column(nullable = false)
-    private int billMonth; // Month number (1-12)
+    private int billMonth;
 
     @Column(nullable = false)
-    private int billYear; // Year (e.g., 2024)
+    private int billYear;
 
     @Column(nullable = false)
     private LocalDate dueDate;
@@ -91,12 +91,12 @@ public class Bill {
     @Column(nullable = false)
     private BillStatus status = BillStatus.DRAFT;
 
-    private LocalDateTime paymentDate; // Date when the bill was fully paid
+    private LocalDateTime paymentDate;
 
     // Electricity Calculation Context (Optional but useful)
     @Column(precision = 15, scale = 2)
     private BigDecimal usageKwh;
-    @Column(precision = 19, scale = 4) // Match BillItemConfig rate precision
+    @Column(precision = 19, scale = 4)
     private BigDecimal billingRatePerKwh;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "startReadingId")
@@ -107,13 +107,13 @@ public class Bill {
 
     private LocalDateTime generatedAt;
 
-    @OneToMany(mappedBy = "bill", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER) // Changed to EAGER for simplicity, consider LAZY with DTO projection for performance
-    @OrderBy("displayOrder ASC") // Ensure details are ordered
-    private List<BillDetailsLineItem> details = new ArrayList<>(); // Initialize to avoid null
+    @OneToMany(mappedBy = "bill", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @OrderBy("displayOrder ASC")
+    private List<BillDetailsLineItem> details = new ArrayList<>();
 
-    @OneToMany(mappedBy = "bill", cascade = CascadeType.ALL, fetch = FetchType.LAZY) // cascade maybe too aggressive?
-    @OrderBy("paymentDate DESC") // Show recent payments first
-    private List<Payment> payments = new ArrayList<>(); // Initialize to avoid null
+    @OneToMany(mappedBy = "bill", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OrderBy("paymentDate DESC")
+    private List<Payment> payments = new ArrayList<>();
 
 
     public enum BillStatus {

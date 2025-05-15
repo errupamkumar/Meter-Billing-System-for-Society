@@ -7,7 +7,8 @@ import { useForm } from 'react-hook-form';
 import * as z from 'zod';
 import { useRouter } from 'next/navigation';
 import { Gauge, LogIn, Loader2, KeyRound, Mail } from 'lucide-react';
-import Image from 'next/image'; // Import next/image
+import Image from 'next/image'; 
+import axios, { AxiosError } from 'axios';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -32,6 +33,7 @@ import { Label } from '@/components/ui/label';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { api } from '@/lib/api';
+import type { AuthResponseDto } from '@/types/dto'; // Import the DTO
 
 const loginSchema = z.object({
   email: z.string().email({ message: 'Invalid email address.' }),
@@ -58,21 +60,30 @@ export function LoginPage() {
   const onSubmit = async (values: LoginFormValues) => {
     setIsLoading(true);
     try {
-      const response = await api.post('/auth/login', {
+      const response = await api.post<AuthResponseDto>('/auth/login', {
         email: values.email,
         password: values.password,
       });
 
       if (response.status === 200 && response.data.token) {
-        const userData = response.data;
-        const userRole = userData.role?.toLowerCase(); // Ensure lowercase for comparison
+        const userData: AuthResponseDto = response.data;
+        const userRole = userData.role?.toLowerCase(); 
         const token = userData.token;
 
-        // Store user information in localStorage
+        if (!userData.userId || typeof userData.userId !== 'string' || userData.userId.trim() === "") {
+            toast({
+              title: 'Login Failed',
+              description: 'User identification failed after login. Please try again.',
+              variant: 'destructive',
+            });
+            setIsLoading(false);
+            return;
+        }
+
         localStorage.setItem('authToken', token);
         localStorage.setItem('userId', userData.userId);
-        localStorage.setItem('userName', userData.name); // Ensure name is stored
-        localStorage.setItem('userEmail', userData.email); // Ensure email is stored
+        localStorage.setItem('userName', userData.name);
+        localStorage.setItem('userEmail', userData.email);
         localStorage.setItem('userRole', userRole);
 
 
@@ -81,7 +92,6 @@ export function LoginPage() {
           description: `Welcome, ${userData.name}! Redirecting...`,
         });
 
-        // Redirect based on the role confirmed by the backend
         switch (userRole) {
           case 'admin':
             router.push('/admin/dashboard');
@@ -94,33 +104,38 @@ export function LoginPage() {
             break;
           default:
             console.warn("Unknown role received from backend:", userRole);
-            router.push('/'); // Fallback redirect
+            router.push('/'); 
         }
       } else {
          toast({
           title: 'Login Failed',
-          description: response.data.message || 'An issue occurred during login.',
+          description: (response.data as any)?.message || 'An issue occurred during login. No token received.',
           variant: 'destructive',
         });
       }
-    } catch (error: any) {
+    } catch (error) {
       console.error('Login error:', error);
       let errorMessage = 'An unexpected error occurred. Please try again.';
-      if (error.response) {
-        console.error("Error response data:", error.response.data);
-        console.error("Error response status:", error.response.status);
-        if (error.response.status === 401 || error.response.status === 403) { 
-          errorMessage = 'Invalid email or password.';
-        } else if (error.response.data?.message) {
-            errorMessage = error.response.data.message;
-        } else if (typeof error.response.data === 'string' && error.response.data.includes("Bad credentials")) {
-             errorMessage = 'Invalid email or password.'; 
+      
+      if (axios.isAxiosError(error)) {
+        const axiosError = error as AxiosError<any>; // Use generic 'any' for error data type
+        console.error("Error response data:", axiosError.response?.data);
+        console.error("Error response status:", axiosError.response?.status);
+        if (axiosError.response) {
+          if (axiosError.response.status === 401 || axiosError.response.status === 403) {
+            errorMessage = 'Invalid email or password.';
+          } else if (axiosError.response.data?.message) {
+              errorMessage = axiosError.response.data.message;
+          } else if (typeof axiosError.response.data === 'string' && axiosError.response.data.includes("Bad credentials")) {
+               errorMessage = 'Invalid email or password.';
+          }
+        } else if (axiosError.request) {
+             errorMessage = 'Could not connect to the server. Please check your network connection and ensure the backend is running.';
         }
-      } else if (error.request) {
-        errorMessage = 'Could not connect to the server. Please check your network connection and ensure the backend is running.';
-      } else {
+      } else if (error instanceof Error) {
         errorMessage = error.message || errorMessage;
       }
+
       toast({
         title: 'Login Failed',
         description: errorMessage,
@@ -135,22 +150,21 @@ export function LoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-background to-secondary/50 p-4">
       <div className="flex w-full max-w-4xl overflow-hidden rounded-lg bg-card shadow-xl">
         {/* Left Column */}
-        <div className="hidden md:flex flex-col justify-center items-center w-1/2 bg-primary/90 text-primary-foreground p-8 lg:p-12 relative">
+        <div className="hidden md:flex flex-col justify-between w-1/2 bg-primary/90 text-primary-foreground p-8 lg:p-12 relative">
            <div className="absolute inset-0 opacity-10 bg-[linear-gradient(45deg,rgba(255,255,255,0.1)_25%,transparent_25%,transparent_50%,rgba(255,255,255,0.1)_50%,rgba(255,255,255,0.1)_75%,transparent_75%,transparent)] bg-[size:50px_50px]"></div>
 
-           <div className="relative z-10 flex flex-col items-center">
-              <div className="flex items-center gap-3 mb-4">
+           <div className="relative z-10 flex flex-col items-center text-center"> {/* Centering content */}
+              <div className="flex items-center justify-center gap-3 mb-4">
                  <Image
                     src="https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=412,fit=crop,q=95/dOq7o9ZveWIBEK2k/logo-3-mk3ybPO4GgU4n42Q.png"
                     alt="SRM ECO Tech Logo"
-                    width={120} 
-                    height={120} 
-                    className="rounded-full shadow-md" 
+                    width={80} 
+                    height={80} 
+                    className="rounded-sm" 
                     priority 
-                    data-ai-hint="company logo"
                  />
               </div>
-              <p className="text-lg mt-4 opacity-80 text-center">
+              <p className="text-lg mt-4 opacity-80">
                  SRM ECO Tech provides innovative solutions for sustainable resource management, helping businesses and communities thrive responsibly.
               </p>
            </div>

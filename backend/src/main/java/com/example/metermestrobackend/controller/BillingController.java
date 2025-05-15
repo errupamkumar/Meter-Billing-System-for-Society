@@ -1,15 +1,16 @@
 package com.example.metermestrobackend.controller;
 
 import com.example.metermestrobackend.dto.BillDto;
-import com.example.metermestrobackend.model.User;
+import com.example.metermestrobackend.dto.UnitBillingStatusDto; // Import DTO
 import com.example.metermestrobackend.mapper.BillMapper;
 import com.example.metermestrobackend.model.Bill;
+import com.example.metermestrobackend.model.User;
 import com.example.metermestrobackend.service.BillingService;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
-import org.springframework.security.core.Authentication;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.slf4j.Logger;
@@ -43,15 +44,15 @@ public class BillingController {
             log.info("Bill generated successfully for Unit ID: {}, Bill ID: {}", unitId, generatedBill.getId());
             return ResponseEntity.ok(billMapper.toDto(generatedBill));
         } catch (Exception e) {
-             log.error("Error generating bill for Unit ID: {}, Period: {}/{}. Error: {}", unitId, month, year, e.getMessage(), e);
-             // Consider returning a more specific error response based on the exception type
-             return ResponseEntity.internalServerError().body(null); // Avoid sending sensitive error details
+            log.error("Error generating bill for Unit ID: {}, Period: {}/{}. Error: {}", unitId, month, year, e.getMessage(), e);
+            // Consider returning a more specific error response based on the exception type
+            return ResponseEntity.internalServerError().body(null); // Avoid sending sensitive error details
         }
     }
 
     @GetMapping("/unit/{unitId}")
     public ResponseEntity<List<BillDto>> getBillsForUnit(@PathVariable String unitId) {
-         log.info("GET /api/billing/unit/{} called", unitId);
+        log.info("GET /api/billing/unit/{} called", unitId);
         List<Bill> bills = billingService.getBillsForUnit(unitId);
         return ResponseEntity.ok(billMapper.toDto(bills));
     }
@@ -61,7 +62,7 @@ public class BillingController {
         log.info("GET /api/billing/{} called", billId);
         Optional<Bill> bill = billingService.getBillById(billId);
         return bill.map(b -> ResponseEntity.ok(billMapper.toDto(b)))
-                   .orElseGet(() -> ResponseEntity.notFound().build());
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @GetMapping("/my-bills")
@@ -82,5 +83,28 @@ public class BillingController {
             return ResponseEntity.internalServerError().build();
         }
     }
+
+    @GetMapping("/eligible-units")
+    public ResponseEntity<List<UnitBillingStatusDto>> getEligibleUnits(
+            @RequestParam(required = false) String complexId,
+            @RequestParam(required = false) String buildingId,
+            @RequestParam(required = false) String unitId,
+            @RequestParam @Min(2000) @Max(2100) int year,
+            @RequestParam @Min(1) @Max(12) int month
+    ) {
+        log.info("GET /api/billing/eligible-units called with complexId: {}, buildingId: {}, unitId: {}, year: {}, month: {}",
+                complexId, buildingId, unitId, year, month);
+        try {
+            List<UnitBillingStatusDto> eligibleUnits = billingService.getEligibleUnitsForBilling(complexId, buildingId, unitId, year, month);
+            log.info("Found {} eligible units for billing period {}/{}.", eligibleUnits.size(), month, year);
+            return ResponseEntity.ok(eligibleUnits);
+        } catch (Exception e) {
+            log.error("Error fetching eligible units: {}", e.getMessage(), e);
+            return ResponseEntity.internalServerError().build(); // Or a more specific error DTO
+        }
+    }
+
     // Add endpoints for getting Bill PDF, marking as paid, etc.
 }
+
+

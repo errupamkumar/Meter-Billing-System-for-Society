@@ -12,8 +12,8 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2025-05-07T14:34:46+0530",
-    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 17.0.10 (OpenLogic)"
+    date = "2025-05-13T15:25:43+0530",
+    comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 3.42.0.z20250331-1358, environment: Java 21.0.6 (Eclipse Adoptium)"
 )
 @Component
 public class MeterMapperImpl implements MeterMapper {
@@ -34,10 +34,10 @@ public class MeterMapperImpl implements MeterMapper {
         meterDto.setLastReadingMonth( meter.getLastReadingMonth() );
         meterDto.setLastReadingYear( meter.getLastReadingYear() );
         meterDto.setId( meter.getId() );
-        meterDto.setType( meter.getType() );
-        meterDto.setLocationDescription( meter.getLocationDescription() );
         meterDto.setLastReading( meter.getLastReading() );
         meterDto.setLastReadingDate( meter.getLastReadingDate() );
+        meterDto.setLocationDescription( meter.getLocationDescription() );
+        meterDto.setType( meter.getType() );
 
         meterDto.setOwnerId( mapOwnerId(meter) );
 
@@ -67,10 +67,10 @@ public class MeterMapperImpl implements MeterMapper {
         Meter meter = new Meter();
 
         meter.setId( dto.getId() );
-        meter.setType( dto.getType() );
-        meter.setLocationDescription( dto.getLocationDescription() );
         meter.setLastReading( dto.getLastReading() );
         meter.setLastReadingDate( dto.getLastReadingDate() );
+        meter.setLocationDescription( dto.getLocationDescription() );
+        meter.setType( dto.getType() );
 
         return meter;
     }

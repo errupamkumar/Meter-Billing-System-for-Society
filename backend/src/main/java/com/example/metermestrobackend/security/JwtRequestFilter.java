@@ -86,6 +86,9 @@ public class JwtRequestFilter extends OncePerRequestFilter {
                     usernamePasswordAuthenticationToken
                             .setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                     SecurityContextHolder.getContext().setAuthentication(usernamePasswordAuthenticationToken);
+                    // Populate the tenant context for this request from the validated token.
+                    TenantContext.setSocietyId(jwtUtil.extractSocietyId(jwt));
+                    TenantContext.setRole(jwtUtil.extractRole(jwt));
                     if (logger.isTraceEnabled()) {
                         logger.trace("JWT Token validated and security context populated for user: {}", username);
                     }
@@ -98,6 +101,11 @@ public class JwtRequestFilter extends OncePerRequestFilter {
                 SecurityContextHolder.clearContext();
             }
         }
-        chain.doFilter(request, response);
+        try {
+            chain.doFilter(request, response);
+        } finally {
+            // Always clear thread-local tenant state so it never leaks to a pooled thread's next request.
+            TenantContext.clear();
+        }
     }
 }

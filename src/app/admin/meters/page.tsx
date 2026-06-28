@@ -73,6 +73,7 @@ import { Badge } from "@/components/ui/badge";
 const meterFormSchema = z.object({
     id: z.string().min(1, { message: "Meter ID (Serial Number) is required." }), // Meter ID is now the serial number
     type: z.enum(['UNIT', 'BUILDING_COMMON', 'COMPLEX_COMMON'], { required_error: "Meter type is required." }),
+    utilityType: z.enum(['ELECTRICITY', 'WATER', 'GAS', 'BTU', 'OTHER']).optional(),
     locationDescription: z.string().min(3, { message: "Location description must be at least 3 characters." }),
     // Conditional owner fields - one of these must be present based on 'type'
     unitId: z.string().optional(),
@@ -95,6 +96,7 @@ type MeterFormValues = z.infer<typeof meterFormSchema>;
 interface CreateMeterRequestDto {
     id: string; // Serial number
     type: 'UNIT' | 'BUILDING_COMMON' | 'COMPLEX_COMMON';
+    utilityType?: 'ELECTRICITY' | 'WATER' | 'GAS' | 'BTU' | 'OTHER';
     locationDescription: string;
     unitId?: string;
     buildingId?: string;
@@ -104,6 +106,7 @@ interface CreateMeterRequestDto {
 interface UpdateMeterRequestDto {
     // id is path variable
     type: 'UNIT' | 'BUILDING_COMMON' | 'COMPLEX_COMMON';
+    utilityType?: 'ELECTRICITY' | 'WATER' | 'GAS' | 'BTU' | 'OTHER';
     locationDescription: string;
     unitId?: string;
     buildingId?: string;
@@ -162,6 +165,7 @@ export default function AdminMetersPage() {
     defaultValues: {
         id: '',
         type: undefined,
+        utilityType: 'ELECTRICITY',
         locationDescription: '',
         unitId: undefined,
         buildingIdForMeter: undefined,
@@ -238,6 +242,7 @@ export default function AdminMetersPage() {
         form.reset({
             id: '',
             type: undefined,
+            utilityType: 'ELECTRICITY',
             locationDescription: '',
             unitId: undefined,
             buildingIdForMeter: undefined,
@@ -251,6 +256,7 @@ export default function AdminMetersPage() {
         form.reset({
             id: meter.id, // Meter ID (serial)
             type: meter.type,
+            utilityType: meter.utilityType ?? 'ELECTRICITY',
             locationDescription: meter.locationDescription,
             // Set correct ownerId based on meter type for the form
             unitId: meter.type === 'UNIT' ? meter.ownerId : undefined,
@@ -263,6 +269,7 @@ export default function AdminMetersPage() {
    const onSubmit = (values: MeterFormValues) => {
        const commonPayload = {
             type: values.type,
+            utilityType: values.utilityType,
             locationDescription: values.locationDescription,
             unitId: values.type === 'UNIT' ? values.unitId : undefined,
             buildingId: values.type === 'BUILDING_COMMON' ? values.buildingIdForMeter : undefined,
@@ -440,6 +447,28 @@ export default function AdminMetersPage() {
                                   <SelectItem value="UNIT">Unit Specific</SelectItem>
                                   <SelectItem value="BUILDING_COMMON">Building Common Area</SelectItem>
                                   <SelectItem value="COMPLEX_COMMON">Complex Common Area</SelectItem>
+                               </SelectContent>
+                            </Select>
+                            <FormMessage />
+                         </FormItem>
+                      )}
+                   />
+                    <FormField
+                      control={form.control}
+                      name="utilityType"
+                      render={({ field }) => (
+                         <FormItem>
+                            <FormLabel>Utility</FormLabel>
+                            <Select onValueChange={field.onChange} value={field.value || 'ELECTRICITY'}>
+                               <FormControl>
+                                  <SelectTrigger><SelectValue placeholder="Select utility..." /></SelectTrigger>
+                               </FormControl>
+                               <SelectContent>
+                                  <SelectItem value="ELECTRICITY">Electricity</SelectItem>
+                                  <SelectItem value="WATER">Water</SelectItem>
+                                  <SelectItem value="GAS">Gas</SelectItem>
+                                  <SelectItem value="BTU">BTU (Heating/Cooling)</SelectItem>
+                                  <SelectItem value="OTHER">Other</SelectItem>
                                </SelectContent>
                             </Select>
                             <FormMessage />

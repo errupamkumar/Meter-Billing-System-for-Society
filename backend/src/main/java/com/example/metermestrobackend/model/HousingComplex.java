@@ -3,12 +3,15 @@ package com.example.metermestrobackend.model;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.Filter;
 import java.util.List;
 
 @Entity
 @Table(name = "HousingComplex")
 @Data
 @NoArgsConstructor
+// The complex IS the tenant, so it filters on its own id (no separate societyId column needed).
+@Filter(name = "tenantFilter", condition = "id = :societyId")
 public class HousingComplex {
 
     @Id

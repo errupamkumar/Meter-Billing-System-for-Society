@@ -21,6 +21,13 @@ public class GlobalSettings {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    /**
+     * Tenant key: the {@link HousingComplex} (society) these settings belong to.
+     * A row with {@code null} societyId acts as the platform-wide default fallback.
+     */
+    @Column(name = "societyId")
+    private String societyId;
+
     @Column(name = "gst_rate")
     private double gstRate;
 

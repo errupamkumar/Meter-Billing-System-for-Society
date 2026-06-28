@@ -1,9 +1,12 @@
 package com.example.metermestrobackend.model;
 
+import com.example.metermestrobackend.tenancy.TenantEntityListener;
+import com.example.metermestrobackend.tenancy.TenantOwned;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.Filter;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -13,11 +16,17 @@ import java.time.LocalDateTime;
 @Table(name = "LedgerEntry")
 @Data
 @NoArgsConstructor
-public class LedgerEntry {
+@EntityListeners(TenantEntityListener.class)
+@Filter(name = "tenantFilter", condition = "society_id = :societyId")
+public class LedgerEntry implements TenantOwned {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private String id;
+
+    /** Tenant key: the id of the owning HousingComplex (society). */
+    @Column(name = "societyId")
+    private String societyId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "userId", nullable = false)

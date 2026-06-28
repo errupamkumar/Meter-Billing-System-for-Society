@@ -51,6 +51,8 @@ public class SecurityConfig {
                         // Permit OPTIONS requests globally for CORS preflight
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll() // Allow login requests
+                        // Razorpay webhook is called by Razorpay (no JWT); it is authenticated by its signature instead.
+                        .requestMatchers(HttpMethod.POST, "/api/payments/webhook").permitAll()
 
                         // Actuator Endpoints Security:
                         // Require ADMIN role for all actuator endpoints except health and info

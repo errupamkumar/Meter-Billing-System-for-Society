@@ -55,14 +55,22 @@ public class AuthController {
         response.put("userId", user.getId());
         response.put("email", user.getEmail());
         response.put("name", user.getName());
-        // Extract role name without "ROLE_" prefix
-        response.put("role", user.getAuthorities().stream()
-                         .map(GrantedAuthority::getAuthority)
-                         .map(role -> role.replace("ROLE_", "").toLowerCase())
-                         .collect(Collectors.joining()));
+        response.put("societyId", user.getSocietyId()); // Tenant the user belongs to (null for SUPER_ADMIN)
+        // Return a single "portal" role the frontend routes on. SUPER_ADMIN/SOCIETY_ADMIN/ADMIN all
+        // use the admin portal. (Don't join authorities — admins now carry both their role and ROLE_ADMIN.)
+        response.put("role", portalRole(user.getRole()));
         response.put("status", user.getStatus());
 
         return ResponseEntity.ok(response);
+    }
+
+    /** Maps a user's role to the single portal the frontend routes on. */
+    private static String portalRole(User.Role role) {
+        return switch (role) {
+            case STAFF -> "staff";
+            case RESIDENT -> "resident";
+            default -> "admin"; // SUPER_ADMIN, SOCIETY_ADMIN, ADMIN → admin portal
+        };
     }
 
     @Data

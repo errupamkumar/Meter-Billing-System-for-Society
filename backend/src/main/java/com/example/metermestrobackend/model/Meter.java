@@ -1,8 +1,11 @@
 package com.example.metermestrobackend.model;
 
+import com.example.metermestrobackend.tenancy.TenantEntityListener;
+import com.example.metermestrobackend.tenancy.TenantOwned;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.Filter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -12,15 +15,29 @@ import java.util.List;
 @Table(name = "Meter")
 @Data
 @NoArgsConstructor
-public class Meter {
+@EntityListeners(TenantEntityListener.class)
+@Filter(name = "tenantFilter", condition = "society_id = :societyId")
+public class Meter implements TenantOwned {
 
     @Id
     // Use String ID for potentially non-numeric serial numbers
     private String id; // Unique meter identifier (e.g., serial number)
 
+    /** Tenant key: the id of the owning HousingComplex (society). */
+    @Column(name = "societyId")
+    private String societyId;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private MeterType type;
+
+    /**
+     * Which utility this meter measures. Defaults to ELECTRICITY so existing electricity-only
+     * data keeps working; water/gas/etc. meters can now be registered for multi-utility billing.
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "utility_type")
+    private UtilityType utilityType = UtilityType.ELECTRICITY;
 
     /**
      * User-friendly description of the meter's location or purpose.
@@ -58,5 +75,10 @@ public class Meter {
 
     public enum MeterType {
         UNIT, BUILDING_COMMON, COMPLEX_COMMON
+    }
+
+    /** The kind of utility a meter measures, enabling multi-utility billing. */
+    public enum UtilityType {
+        ELECTRICITY, WATER, GAS, BTU, OTHER
     }
 }

@@ -17,6 +17,9 @@ public class CreateUserDto {
     @Size(min = 6, message = "Password must be at least 6 characters long.")
     private String password;
 
+    /** Optional phone (E.164) for SMS/WhatsApp notifications. */
+    private String phone;
+
     @NotBlank(message = "Role is required.")
     @Pattern(regexp = "ADMIN|STAFF|RESIDENT", message = "Role must be ADMIN, STAFF, or RESIDENT.") // Validate against enum values
     private String role;

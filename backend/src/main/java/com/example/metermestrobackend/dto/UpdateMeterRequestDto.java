@@ -11,6 +11,9 @@ public class UpdateMeterRequestDto {
     @NotNull(message = "Meter type is required.")
     private Meter.MeterType type;
 
+    /** Which utility this meter measures. */
+    private Meter.UtilityType utilityType;
+
     @NotBlank(message = "Location description is required.")
     private String locationDescription;
 

@@ -10,8 +10,8 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2025-05-13T15:25:42+0530",
-    comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 3.42.0.z20250331-1358, environment: Java 21.0.6 (Eclipse Adoptium)"
+    date = "2026-06-28T16:24:57+0530",
+    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 21.0.9 (Azul Systems, Inc.)"
 )
 @Component
 public class BillDetailsLineItemMapperImpl implements BillDetailsLineItemMapper {
@@ -25,18 +25,18 @@ public class BillDetailsLineItemMapperImpl implements BillDetailsLineItemMapper 
         BillDetailsLineItemDto billDetailsLineItemDto = new BillDetailsLineItemDto();
 
         billDetailsLineItemDto.setBillItemConfigId( itemBillItemConfigId( item ) );
-        billDetailsLineItemDto.setCalculationBasis( item.getCalculationBasis() );
-        billDetailsLineItemDto.setDescription( item.getDescription() );
-        billDetailsLineItemDto.setDisplayOrder( item.getDisplayOrder() );
         billDetailsLineItemDto.setId( item.getId() );
-        billDetailsLineItemDto.setNonTaxableAmount( item.getNonTaxableAmount() );
-        billDetailsLineItemDto.setQuantity( item.getQuantity() );
+        billDetailsLineItemDto.setDescription( item.getDescription() );
         billDetailsLineItemDto.setRate( item.getRate() );
         billDetailsLineItemDto.setRateUnit( item.getRateUnit() );
-        billDetailsLineItemDto.setSacCode( item.getSacCode() );
+        billDetailsLineItemDto.setQuantity( item.getQuantity() );
+        billDetailsLineItemDto.setCalculationBasis( item.getCalculationBasis() );
         billDetailsLineItemDto.setTaxable( item.isTaxable() );
         billDetailsLineItemDto.setTaxableAmount( item.getTaxableAmount() );
+        billDetailsLineItemDto.setNonTaxableAmount( item.getNonTaxableAmount() );
         billDetailsLineItemDto.setTotal( item.getTotal() );
+        billDetailsLineItemDto.setDisplayOrder( item.getDisplayOrder() );
+        billDetailsLineItemDto.setSacCode( item.getSacCode() );
 
         return billDetailsLineItemDto;
     }
@@ -63,18 +63,18 @@ public class BillDetailsLineItemMapperImpl implements BillDetailsLineItemMapper 
 
         BillDetailsLineItem billDetailsLineItem = new BillDetailsLineItem();
 
-        billDetailsLineItem.setCalculationBasis( dto.getCalculationBasis() );
-        billDetailsLineItem.setDescription( dto.getDescription() );
-        billDetailsLineItem.setDisplayOrder( dto.getDisplayOrder() );
         billDetailsLineItem.setId( dto.getId() );
-        billDetailsLineItem.setNonTaxableAmount( dto.getNonTaxableAmount() );
-        billDetailsLineItem.setQuantity( dto.getQuantity() );
+        billDetailsLineItem.setDescription( dto.getDescription() );
         billDetailsLineItem.setRate( dto.getRate() );
         billDetailsLineItem.setRateUnit( dto.getRateUnit() );
-        billDetailsLineItem.setSacCode( dto.getSacCode() );
+        billDetailsLineItem.setQuantity( dto.getQuantity() );
+        billDetailsLineItem.setCalculationBasis( dto.getCalculationBasis() );
         billDetailsLineItem.setTaxable( dto.isTaxable() );
         billDetailsLineItem.setTaxableAmount( dto.getTaxableAmount() );
+        billDetailsLineItem.setNonTaxableAmount( dto.getNonTaxableAmount() );
         billDetailsLineItem.setTotal( dto.getTotal() );
+        billDetailsLineItem.setDisplayOrder( dto.getDisplayOrder() );
+        billDetailsLineItem.setSacCode( dto.getSacCode() );
 
         return billDetailsLineItem;
     }

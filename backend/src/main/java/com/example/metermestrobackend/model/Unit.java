@@ -1,8 +1,11 @@
 package com.example.metermestrobackend.model;
 
+import com.example.metermestrobackend.tenancy.TenantEntityListener;
+import com.example.metermestrobackend.tenancy.TenantOwned;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.Filter;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -11,11 +14,17 @@ import java.util.List;
 @Table(name = "Unit")
 @Data
 @NoArgsConstructor
-public class Unit {
+@EntityListeners(TenantEntityListener.class)
+@Filter(name = "tenantFilter", condition = "society_id = :societyId")
+public class Unit implements TenantOwned {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private String id;
+
+    /** Tenant key: the id of the owning HousingComplex (society). */
+    @Column(name = "societyId")
+    private String societyId;
 
     /**
      * The identifier of the unit within the building, e.g., "101", "A-205", "Wing C".

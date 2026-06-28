@@ -9,8 +9,8 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2025-05-13T15:25:43+0530",
-    comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 3.42.0.z20250331-1358, environment: Java 21.0.6 (Eclipse Adoptium)"
+    date = "2026-06-28T16:24:56+0530",
+    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 21.0.9 (Azul Systems, Inc.)"
 )
 @Component
 public class RealEstateCompanyLookupMapperImpl implements RealEstateCompanyLookupMapper {
@@ -23,14 +23,14 @@ public class RealEstateCompanyLookupMapperImpl implements RealEstateCompanyLooku
 
         RealEstateCompanyLookupDto realEstateCompanyLookupDto = new RealEstateCompanyLookupDto();
 
-        realEstateCompanyLookupDto.setAddress( company.getAddress() );
-        realEstateCompanyLookupDto.setGstin( company.getGstin() );
         realEstateCompanyLookupDto.setId( company.getId() );
-        realEstateCompanyLookupDto.setLogoUrl( company.getLogoUrl() );
         realEstateCompanyLookupDto.setName( company.getName() );
-        realEstateCompanyLookupDto.setPan( company.getPan() );
         realEstateCompanyLookupDto.setRegnNo( company.getRegnNo() );
+        realEstateCompanyLookupDto.setAddress( company.getAddress() );
+        realEstateCompanyLookupDto.setPan( company.getPan() );
+        realEstateCompanyLookupDto.setGstin( company.getGstin() );
         realEstateCompanyLookupDto.setSac( company.getSac() );
+        realEstateCompanyLookupDto.setLogoUrl( company.getLogoUrl() );
 
         return realEstateCompanyLookupDto;
     }
@@ -57,14 +57,14 @@ public class RealEstateCompanyLookupMapperImpl implements RealEstateCompanyLooku
 
         RealEstateCompany realEstateCompany = new RealEstateCompany();
 
-        realEstateCompany.setAddress( companyDto.getAddress() );
-        realEstateCompany.setGstin( companyDto.getGstin() );
         realEstateCompany.setId( companyDto.getId() );
-        realEstateCompany.setLogoUrl( companyDto.getLogoUrl() );
         realEstateCompany.setName( companyDto.getName() );
-        realEstateCompany.setPan( companyDto.getPan() );
         realEstateCompany.setRegnNo( companyDto.getRegnNo() );
+        realEstateCompany.setAddress( companyDto.getAddress() );
+        realEstateCompany.setPan( companyDto.getPan() );
+        realEstateCompany.setGstin( companyDto.getGstin() );
         realEstateCompany.setSac( companyDto.getSac() );
+        realEstateCompany.setLogoUrl( companyDto.getLogoUrl() );
 
         return realEstateCompany;
     }

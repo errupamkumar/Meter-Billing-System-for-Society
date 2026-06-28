@@ -1,19 +1,28 @@
 package com.example.metermestrobackend.model;
 
+import com.example.metermestrobackend.tenancy.TenantEntityListener;
+import com.example.metermestrobackend.tenancy.TenantOwned;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.Filter;
 import java.util.List;
 
 @Entity
 @Table(name = "Building")
 @Data
 @NoArgsConstructor
-public class Building {
+@EntityListeners(TenantEntityListener.class)
+@Filter(name = "tenantFilter", condition = "society_id = :societyId")
+public class Building implements TenantOwned {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private String id;
+
+    /** Tenant key: the id of the owning HousingComplex (society). */
+    @Column(name = "societyId")
+    private String societyId;
 
     @Column(nullable = false)
     private String name; // e.g., "Block A", "Tower West", "BX/12 Daisy"

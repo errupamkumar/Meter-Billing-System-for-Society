@@ -240,6 +240,9 @@ public class MeterService {
         Meter meter = new Meter();
         meter.setId(dto.getId());
         meter.setType(dto.getType());
+        if (dto.getUtilityType() != null) {
+            meter.setUtilityType(dto.getUtilityType());
+        }
         meter.setLocationDescription(dto.getLocationDescription());
 
         setMeterOwnerAndDenormalizedFields(meter, dto.getType(), dto.getUnitId(), dto.getBuildingId(), dto.getComplexId());
@@ -252,6 +255,9 @@ public class MeterService {
         log.info("Updating meter with ID: {}", meterId);
         return meterRepository.findById(meterId).map(existingMeter -> {
             existingMeter.setType(dto.getType());
+            if (dto.getUtilityType() != null) {
+                existingMeter.setUtilityType(dto.getUtilityType());
+            }
             existingMeter.setLocationDescription(dto.getLocationDescription());
 
             setMeterOwnerAndDenormalizedFields(existingMeter, dto.getType(), dto.getUnitId(), dto.getBuildingId(), dto.getComplexId());

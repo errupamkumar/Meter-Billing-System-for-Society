@@ -29,8 +29,21 @@ import { processPayment, type PaymentInfo, type PaymentResult } from '@/services
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { api } from '@/lib/api';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { BillDto, PaymentDto } from '@/types/dto';
+
+// Dynamically load Razorpay checkout.js once.
+function loadRazorpay(): Promise<boolean> {
+  return new Promise((resolve) => {
+    if (typeof window === 'undefined') return resolve(false);
+    if ((window as any).Razorpay) return resolve(true);
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { format, parseISO, isValid } from 'date-fns';
@@ -78,9 +91,64 @@ function PaymentPageContent() {
   const queryBillId = searchParams.get('billId');
   const queryAmountParam = searchParams.get('amount');
 
+  const queryClient = useQueryClient();
   const [isLoadingPaymentProcessing, setIsLoadingPaymentProcessing] = useState(false);
   const [paymentResult, setPaymentResult] = useState<PaymentResult | null>(null);
   const [activeBillToPay, setActiveBillToPay] = useState<BillDto | null>(null);
+
+  // Start an online payment for the active bill via Razorpay; falls back gracefully if disabled.
+  const handlePayOnline = async () => {
+    if (!activeBillToPay) return;
+    setIsLoadingPaymentProcessing(true);
+    setPaymentResult(null);
+    try {
+      const { data: order } = await api.post('/payments/order', { billId: activeBillToPay.id });
+      if (!order.enabled) {
+        toast({
+          title: 'Online payment not available',
+          description: "Online payments aren't enabled for your society yet. Please pay at the society office.",
+        });
+        return;
+      }
+      const ok = await loadRazorpay();
+      if (!ok) {
+        toast({ title: 'Could not load payment SDK', description: 'Check your connection and try again.', variant: 'destructive' });
+        return;
+      }
+      const rzp = new (window as any).Razorpay({
+        key: order.keyId,
+        order_id: order.orderId,
+        amount: order.amount,
+        currency: order.currency,
+        name: 'MeterMaestro',
+        description: `Bill ${order.billNumber ?? activeBillToPay.id}`,
+        theme: { color: '#009688' },
+        handler: async (resp: any) => {
+          try {
+            await api.post('/payments/verify', {
+              billId: activeBillToPay.id,
+              razorpayOrderId: resp.razorpay_order_id,
+              razorpayPaymentId: resp.razorpay_payment_id,
+              razorpaySignature: resp.razorpay_signature,
+            });
+            setPaymentResult({ success: true, transactionId: resp.razorpay_payment_id });
+            toast({ title: 'Payment Successful', description: `Transaction: ${resp.razorpay_payment_id}` });
+            queryClient.invalidateQueries({ queryKey: ['userBillsForPayment'] });
+            queryClient.invalidateQueries({ queryKey: ['userPaymentsHistory'] });
+          } catch (e: any) {
+            setPaymentResult({ success: false, errorMessage: e?.response?.data?.message ?? 'Verification failed.' });
+            toast({ title: 'Payment verification failed', description: e?.response?.data?.message ?? e.message, variant: 'destructive' });
+          }
+        },
+        modal: { ondismiss: () => setIsLoadingPaymentProcessing(false) },
+      });
+      rzp.open();
+    } catch (e: any) {
+      toast({ title: 'Could not start payment', description: e?.response?.data?.message ?? e.message, variant: 'destructive' });
+    } finally {
+      setIsLoadingPaymentProcessing(false);
+    }
+  };
 
 
   const { data: userBills, isLoading: isLoadingBills, error: billsError } = useQuery<BillDto[]>({
@@ -247,47 +315,33 @@ function PaymentPageContent() {
                 </Button>
               </div>
             ) : (
-              <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                  {paymentResult && !paymentResult.success && (
-                    <div className="rounded-md border border-destructive bg-destructive/10 p-3 text-center text-sm text-destructive">
-                      {paymentResult.errorMessage || "Payment failed. Please try again."}
-                    </div>
-                  )}
-                  <div className="rounded-md border border-dashed p-6 text-center text-muted-foreground">
-                    <Lock className="mx-auto h-8 w-8 mb-2" />
-                    <p className="font-semibold mb-1">Secure Payment Area</p>
-                    <p className="text-xs">
-                      In a real application, a secure payment form (e.g., Stripe Elements) would replace the fields below. Do not enter real credit card details here.
-                    </p>
+              <div className="space-y-4">
+                {paymentResult && !paymentResult.success && (
+                  <div className="rounded-md border border-destructive bg-destructive/10 p-3 text-center text-sm text-destructive">
+                    {paymentResult.errorMessage || "Payment failed. Please try again."}
                   </div>
-                  <FormField control={form.control} name="cardholderName" render={({ field }) => (
-                    <FormItem><FormLabel>Cardholder Name</FormLabel><FormControl><Input placeholder="Name as on card" {...field} autoComplete="cc-name" /></FormControl><FormMessage /></FormItem>
-                  )} />
-                  <FormField control={form.control} name="cardNumber" render={({ field }) => (
-                    <FormItem><FormLabel>Card Number</FormLabel><FormControl><Input placeholder="•••• •••• •••• ••••" {...field} autoComplete="cc-number" inputMode="numeric" /></FormControl><FormMessage /></FormItem>
-                  )} />
-                  <div className="grid grid-cols-2 gap-4">
-                    <FormField control={form.control} name="expiryDate" render={({ field }) => (
-                      <FormItem><FormLabel>Expiry (MM/YY)</FormLabel><FormControl><Input placeholder="MM/YY" {...field} autoComplete="cc-exp" inputMode="numeric" /></FormControl><FormMessage /></FormItem>
-                    )} />
-                    <FormField control={form.control} name="cvc" render={({ field }) => (
-                      <FormItem><FormLabel>CVC</FormLabel><FormControl><Input placeholder="123" {...field} autoComplete="cc-csc" inputMode="numeric" /></FormControl><FormMessage /></FormItem>
-                    )} />
-                  </div>
-                  <div className="flex gap-2">
-                    <Button type="submit" disabled={isLoadingPaymentProcessing}>
-                      {isLoadingPaymentProcessing ? (<div className="flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" /><span>Processing...</span></div>)
-                                            : (<div className="flex items-center gap-2"><CreditCard /><span>Pay ${parseFloat(activeBillToPay.amountDue.toString()).toFixed(2)}</span></div>)}
-                    </Button>
-                    <Button variant="outline" asChild><Link href="/user/dashboard"><ArrowLeft className="mr-2 h-4 w-4" /> Back</Link></Button>
-                  </div>
-                </form>
-              </Form>
+                )}
+                <div className="rounded-md border border-dashed p-6 text-center text-muted-foreground">
+                  <Lock className="mx-auto h-8 w-8 mb-2" />
+                  <p className="font-semibold mb-1">Secure online payment</p>
+                  <p className="text-xs">
+                    You&apos;ll complete payment on Razorpay&apos;s secure checkout (UPI, cards, netbanking).
+                    If online payment isn&apos;t enabled for your society, you&apos;ll be told to pay at the office.
+                  </p>
+                </div>
+                <div className="flex gap-2">
+                  <Button onClick={handlePayOnline} disabled={isLoadingPaymentProcessing}>
+                    {isLoadingPaymentProcessing
+                      ? (<div className="flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" /><span>Processing...</span></div>)
+                      : (<div className="flex items-center gap-2"><CreditCard /><span>Pay ₹{parseFloat(activeBillToPay.amountDue.toString()).toFixed(2)} Online</span></div>)}
+                  </Button>
+                  <Button variant="outline" asChild><Link href="/user/dashboard"><ArrowLeft className="mr-2 h-4 w-4" /> Back</Link></Button>
+                </div>
+              </div>
             )}
           </CardContent>
           <CardFooter className="text-center text-xs text-muted-foreground">
-            <Lock className="inline-block h-3 w-3 mr-1"/> Payments are processed securely. (Mock Implementation)
+            <Lock className="inline-block h-3 w-3 mr-1"/> Payments are processed securely by Razorpay.
           </CardFooter>
         </Card>
       ) : (

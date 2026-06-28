@@ -22,6 +22,7 @@ export interface UserDto {
   id: string;
   name: string;
   email: string;
+  phone?: string | null;
   role: 'ADMIN' | 'STAFF' | 'RESIDENT'; // Match backend enum casing
   status: 'ACTIVE' | 'INACTIVE'; // Match backend enum casing
 }
@@ -30,6 +31,7 @@ export interface UserDto {
 export interface CreateUserDto {
     name: string;
     email: string;
+    phone?: string;
     password: string; // Password is required for creation
     role: 'ADMIN' | 'STAFF' | 'RESIDENT';
     status: 'ACTIVE' | 'INACTIVE';
@@ -40,6 +42,7 @@ export interface UpdateUserDto {
     id: string; // ID is required for update
     name: string;
     email: string;
+    phone?: string;
     role: 'ADMIN' | 'STAFF' | 'RESIDENT';
     status: 'ACTIVE' | 'INACTIVE';
     // Password should not be included in update payload unless changing it via a separate process
@@ -73,6 +76,7 @@ export interface ResidentDetailDto {
 export interface MeterDto {
     id: string;
     type: 'UNIT' | 'BUILDING_COMMON' | 'COMPLEX_COMMON'; // Match backend enum names
+    utilityType?: 'ELECTRICITY' | 'WATER' | 'GAS' | 'BTU' | 'OTHER';
     ownerId: string; // This is the ID of Unit, Building or Complex.
     locationDescription: string;
     lastReading?: number | string | null; // Backend might send BigDecimal as string or null

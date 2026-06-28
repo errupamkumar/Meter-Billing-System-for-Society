@@ -16,6 +16,9 @@ public class UpdateUserDto {
     @Email(message = "Email should be valid.")
     private String email;
 
+    /** Optional phone (E.164) for SMS/WhatsApp notifications. */
+    private String phone;
+
     @NotBlank(message = "Role is required.")
     @Pattern(regexp = "ADMIN|STAFF|RESIDENT", message = "Role must be ADMIN, STAFF, or RESIDENT.")
     private String role;

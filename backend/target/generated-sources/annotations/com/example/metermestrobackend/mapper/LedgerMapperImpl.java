@@ -13,8 +13,8 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2025-05-13T15:25:42+0530",
-    comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 3.42.0.z20250331-1358, environment: Java 21.0.6 (Eclipse Adoptium)"
+    date = "2026-06-28T16:24:57+0530",
+    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 21.0.9 (Azul Systems, Inc.)"
 )
 @Component
 public class LedgerMapperImpl implements LedgerMapper {
@@ -33,14 +33,14 @@ public class LedgerMapperImpl implements LedgerMapper {
         ledgerEntryDto.setUnitNumber( ledgerEntryUnitNumber( ledgerEntry ) );
         ledgerEntryDto.setRelatedBillId( ledgerEntryRelatedBillId( ledgerEntry ) );
         ledgerEntryDto.setRelatedPaymentId( ledgerEntryRelatedPaymentId( ledgerEntry ) );
-        ledgerEntryDto.setBalanceAfterTransaction( ledgerEntry.getBalanceAfterTransaction() );
-        ledgerEntryDto.setCreditAmount( ledgerEntry.getCreditAmount() );
-        ledgerEntryDto.setDebitAmount( ledgerEntry.getDebitAmount() );
-        ledgerEntryDto.setDocumentNumber( ledgerEntry.getDocumentNumber() );
-        ledgerEntryDto.setEntryDate( ledgerEntry.getEntryDate() );
-        ledgerEntryDto.setEntryType( ledgerEntry.getEntryType() );
         ledgerEntryDto.setId( ledgerEntry.getId() );
+        ledgerEntryDto.setEntryDate( ledgerEntry.getEntryDate() );
+        ledgerEntryDto.setDocumentNumber( ledgerEntry.getDocumentNumber() );
         ledgerEntryDto.setNarration( ledgerEntry.getNarration() );
+        ledgerEntryDto.setEntryType( ledgerEntry.getEntryType() );
+        ledgerEntryDto.setDebitAmount( ledgerEntry.getDebitAmount() );
+        ledgerEntryDto.setCreditAmount( ledgerEntry.getCreditAmount() );
+        ledgerEntryDto.setBalanceAfterTransaction( ledgerEntry.getBalanceAfterTransaction() );
 
         return ledgerEntryDto;
     }

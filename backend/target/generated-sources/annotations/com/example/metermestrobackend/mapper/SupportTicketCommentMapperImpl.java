@@ -12,8 +12,8 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2025-05-13T15:25:43+0530",
-    comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 3.42.0.z20250331-1358, environment: Java 21.0.6 (Eclipse Adoptium)"
+    date = "2026-06-28T16:24:56+0530",
+    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 21.0.9 (Azul Systems, Inc.)"
 )
 @Component
 public class SupportTicketCommentMapperImpl implements SupportTicketCommentMapper {
@@ -29,9 +29,9 @@ public class SupportTicketCommentMapperImpl implements SupportTicketCommentMappe
         supportTicketCommentDto.setSupportTicketId( commentSupportTicketId( comment ) );
         supportTicketCommentDto.setCommenterUserId( commentCommenterId( comment ) );
         supportTicketCommentDto.setCommenterName( commentCommenterName( comment ) );
-        supportTicketCommentDto.setCreatedAt( comment.getCreatedAt() );
         supportTicketCommentDto.setId( comment.getId() );
         supportTicketCommentDto.setText( comment.getText() );
+        supportTicketCommentDto.setCreatedAt( comment.getCreatedAt() );
 
         return supportTicketCommentDto;
     }

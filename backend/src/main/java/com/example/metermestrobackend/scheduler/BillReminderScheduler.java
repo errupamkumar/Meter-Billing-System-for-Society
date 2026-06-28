@@ -47,7 +47,10 @@ public class BillReminderScheduler {
     public void sendDueDateReminders() {
         log.info("BillReminderScheduler: Starting sendDueDateReminders task.");
 
-        GlobalSettings settings = globalSettingsService.getGlobalSettings();
+        // Runs on a scheduler thread (no request) so there is no TenantContext: use the
+        // platform-default reminder window. TODO(Task #4): once Bill carries societyId, resolve
+        // the reminder window per society so each society can customize its reminder timing.
+        GlobalSettings settings = globalSettingsService.getGlobalSettings(null);
         int reminderDays = settings.getReminderDaysBeforeDueDate();
 
         if (reminderDays <= 0) {

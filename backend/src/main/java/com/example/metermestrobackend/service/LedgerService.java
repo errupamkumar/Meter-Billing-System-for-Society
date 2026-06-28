@@ -119,6 +119,40 @@ public class LedgerService {
         log.info("Created CREDIT ledger entry for Payment ID: {}, User: {}", payment.getId(), user.getEmail());
     }
 
+    /**
+     * Post a generic DEBIT (a charge) to a resident's ledger — used for non-bill charges such as
+     * amenity booking fees. The running balance is carried forward from the user+unit's last entry.
+     */
+    @Transactional
+    public void createDebitEntry(String userId, String unitId, LocalDate date,
+                                 String documentNumber, String narration, BigDecimal amount) {
+        if (amount == null || amount.signum() <= 0) {
+            return;
+        }
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new EntityNotFoundException("User not found: " + userId));
+        Unit unit = unitRepository.findById(unitId)
+                .orElseThrow(() -> new EntityNotFoundException("Unit not found: " + unitId));
+
+        LedgerEntry entry = new LedgerEntry();
+        entry.setUser(user);
+        entry.setUnit(unit);
+        entry.setEntryDate(date);
+        entry.setDocumentNumber(documentNumber);
+        entry.setNarration(narration);
+        entry.setEntryType(LedgerEntry.LedgerEntryType.DEBIT);
+        entry.setDebitAmount(amount);
+        entry.setCreditAmount(BigDecimal.ZERO);
+
+        BigDecimal lastBalance = ledgerEntryRepository
+                .findFirstByUserAndUnitOrderByEntryDateDescCreatedAtDesc(user, unit)
+                .map(LedgerEntry::getBalanceAfterTransaction).orElse(BigDecimal.ZERO);
+        entry.setBalanceAfterTransaction(lastBalance.add(amount));
+
+        ledgerEntryRepository.save(entry);
+        log.info("Created DEBIT ledger entry '{}' ({}), User: {}", documentNumber, amount, user.getEmail());
+    }
+
     @Transactional(readOnly = true)
     public List<LedgerEntryDto> getLedgerForUserAndUnit(String userId, String unitId, LocalDate fromDate, LocalDate toDate) {
         User user = userRepository.findById(userId)

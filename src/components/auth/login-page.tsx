@@ -101,11 +101,11 @@ export function LoginPage() {
         });
       }
     } catch (error: any) {
-      console.error('Login error:', error);
+      // Use warn (not error) so an expected failed login (e.g. wrong password) isn't promoted to
+      // the Next.js unhandled-error overlay — the user is already told via the toast below.
       let errorMessage = 'An unexpected error occurred. Please try again.';
       if (error.response) {
-        console.error("Error response data:", error.response.data);
-        console.error("Error response status:", error.response.status);
+        console.warn("[Login] failed:", error.response.status, error.response.data);
         if (error.response.status === 401 || error.response.status === 403) { // Handle 401 Unauthorized and 403 Forbidden
           errorMessage = 'Invalid email or password.';
         } else if (error.response.data?.message) {
@@ -256,7 +256,10 @@ export function LoginPage() {
                </div>
 
                <p className="text-center text-xs text-muted-foreground pt-4">
-                 Test: admin@example.com / staff@example.com / user@example.com (pw: password)
+                 Demo (pw: <span className="font-medium">password</span>) —
+                 Society A: admin@soca.com · staff@soca.com · res1@soca.com ·
+                 Society B: admin@socb.com · res1@socb.com ·
+                 Platform: super@platform.com
                </p>
 
             </form>

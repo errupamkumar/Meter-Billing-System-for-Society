@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 public class MeterDto {
     private String id;
     private Meter.MeterType type;
+    private Meter.UtilityType utilityType;
     private String ownerId; // ID of Unit, Building, or Complex
     private String locationDescription;
     private BigDecimal lastReading;

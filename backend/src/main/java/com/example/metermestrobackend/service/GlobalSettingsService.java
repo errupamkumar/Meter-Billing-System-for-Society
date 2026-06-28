@@ -1,15 +1,15 @@
 package com.example.metermestrobackend.service;
 
-import com.example.metermestrobackend.controller.BuildingController;
 import com.example.metermestrobackend.model.GlobalSettings;
 import com.example.metermestrobackend.repository.GlobalSettingsRepository;
+import com.example.metermestrobackend.security.TenantContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
+import java.util.Optional;
 
 // Placeholder for Global Settings
 // In a real app, this would likely fetch settings from a database table or config file.
@@ -33,41 +33,62 @@ public class GlobalSettingsService {
         return currentSettings;
     }*/
 
+    /**
+     * Settings for the society of the current request (resolved from {@link TenantContext}).
+     * Used by request-scoped callers such as the billing engine and the settings controller.
+     */
     public GlobalSettings getGlobalSettings() {
-        // There should only be one row for global settings.
-        // Find the first one or create a new one if none exists.
-        return globalSettingsRepository.findAll()
-                .stream()
-                .findFirst()
-                .orElseGet(() -> {
-                    // Create default settings if none exist
-                    GlobalSettings defaultSettings = new GlobalSettings();
-                    defaultSettings.setGstRate(0.0);
-                    defaultSettings.setLateFeePercentage(0.0);
-                    defaultSettings.setPaymentGatewayEnabled(false);
-                    defaultSettings.setElectricityRate(0.0); // Default electricity rate
-                    // You might want to save this default settings row immediately
-                    // return globalSettingsRepository.save(defaultSettings); // Uncomment if you want to save default immediately
-                    return defaultSettings;
-                });
+        return getGlobalSettings(TenantContext.getSocietyId());
     }
 
+    /**
+     * Settings for an explicit society. Resolution order:
+     * society-specific row → platform-default row (societyId IS NULL) → built-in defaults.
+     * Use this overload from non-request threads (e.g. schedulers) where no tenant is on the thread.
+     */
+    public GlobalSettings getGlobalSettings(String societyId) {
+        if (societyId != null) {
+            Optional<GlobalSettings> societySettings = globalSettingsRepository.findFirstBySocietyId(societyId);
+            if (societySettings.isPresent()) {
+                return societySettings.get();
+            }
+        }
+        return globalSettingsRepository.findFirstBySocietyIdIsNull()
+                .orElseGet(() -> buildDefaults(societyId));
+    }
+
+    private GlobalSettings buildDefaults(String societyId) {
+        GlobalSettings defaults = new GlobalSettings();
+        defaults.setSocietyId(societyId);
+        defaults.setGstRate(0.0);
+        defaults.setLateFeePercentage(0.0);
+        defaults.setPaymentGatewayEnabled(false);
+        defaults.setElectricityRate(0.0);
+        return defaults;
+    }
+
+    /**
+     * Save settings for the society of the current request. Each society has at most one
+     * settings row; SUPER_ADMIN (null society) edits the platform-default row.
+     */
     @Transactional
     public GlobalSettings saveGlobalSettings(GlobalSettings settingsFromRequest) {
-        log.info("Attempting to save global settings. Incoming electricity rate: {}", settingsFromRequest.getElectricityRate());
+        String societyId = TenantContext.getSocietyId();
+        log.info("Saving settings for society {}. Incoming electricity rate: {}", societyId, settingsFromRequest.getElectricityRate());
 
-        GlobalSettings settingsRecord = globalSettingsRepository.findAll().stream().findFirst()
-                .orElseGet(() -> {
-                    log.info("No existing global settings record found. Creating a new one.");
-                    GlobalSettings newRecord = new GlobalSettings();
-                    // If creating new, set ID to null if it's auto-generated (e.g., IDENTITY)
-                    // If ID is manually managed (e.g. always 1L), handle accordingly.
-                    // Assuming IDENTITY for now.
-                    newRecord.setId(null);
-                    return newRecord;
-                });
+        Optional<GlobalSettings> existing = societyId != null
+                ? globalSettingsRepository.findFirstBySocietyId(societyId)
+                : globalSettingsRepository.findFirstBySocietyIdIsNull();
 
-        // Update fields from the incoming request
+        GlobalSettings settingsRecord = existing.orElseGet(() -> {
+            log.info("No existing settings row for society {}. Creating one.", societyId);
+            GlobalSettings newRecord = new GlobalSettings();
+            newRecord.setId(null);
+            newRecord.setSocietyId(societyId);
+            return newRecord;
+        });
+
+        // Update fields from the incoming request (societyId is owned by the tenant context, not the payload)
         settingsRecord.setGstRate(settingsFromRequest.getGstRate());
         settingsRecord.setLateFeePercentage(settingsFromRequest.getLateFeePercentage());
         settingsRecord.setPaymentGatewayEnabled(settingsFromRequest.isPaymentGatewayEnabled());
@@ -76,7 +97,7 @@ public class GlobalSettingsService {
         settingsRecord.setDefaultDueDaysOffset(settingsFromRequest.getDefaultDueDaysOffset());
 
         GlobalSettings savedSettings = globalSettingsRepository.save(settingsRecord);
-        log.info("Global settings saved successfully. ID: {}, Electricity Rate: {}", savedSettings.getId(), savedSettings.getElectricityRate());
+        log.info("Settings saved for society {}. ID: {}, Electricity Rate: {}", societyId, savedSettings.getId(), savedSettings.getElectricityRate());
         return savedSettings;
     }
     /*public void updateSettings(GlobalBillingSettings newSettings) {

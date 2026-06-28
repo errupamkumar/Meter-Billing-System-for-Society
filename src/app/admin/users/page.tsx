@@ -72,6 +72,7 @@ const userFormSchema = z.object({
     id: z.string().optional(),
     name: z.string().min(2, { message: "Name must be at least 2 characters." }),
     email: z.string().email({ message: "Invalid email address." }),
+    phone: z.string().optional(),
     role: z.enum(['ADMIN', 'STAFF', 'RESIDENT'], { required_error: "Role is required." }),
     status: z.enum(['ACTIVE', 'INACTIVE'], { required_error: "Status is required." }),
     // Password only for creation, make it optional and refine later
@@ -128,6 +129,7 @@ export default function AdminUsersPage() {
        id: undefined,
        name: '',
        email: '',
+       phone: '',
        role: undefined,
        status: 'ACTIVE',
        password: '',
@@ -219,6 +221,7 @@ export default function AdminUsersPage() {
             id: undefined,
             name: '',
             email: '',
+            phone: '',
             role: undefined,
             status: 'ACTIVE',
             password: '',
@@ -232,6 +235,7 @@ export default function AdminUsersPage() {
             id: user.id,
             name: user.name,
             email: user.email,
+            phone: user.phone ?? '',
             role: user.role,
             status: user.status,
             password: '', // Clear password field for editing
@@ -247,6 +251,7 @@ export default function AdminUsersPage() {
                  id: values.id,
                  name: values.name,
                  email: values.email,
+                 phone: values.phone,
                  role: values.role,
                  status: values.status,
             };
@@ -256,6 +261,7 @@ export default function AdminUsersPage() {
             const createPayload: CreateUserDto = {
                  name: values.name,
                  email: values.email,
+                 phone: values.phone,
                  role: values.role,
                  status: values.status,
                  password: values.password!, // Assert non-null (validated by schema)
@@ -464,6 +470,19 @@ export default function AdminUsersPage() {
                             <FormLabel>Email Address</FormLabel>
                             <FormControl>
                                <Input type="email" placeholder="e.g., john.doe@example.com" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                         </FormItem>
+                      )}
+                   />
+                   <FormField
+                      control={form.control}
+                      name="phone"
+                      render={({ field }) => (
+                         <FormItem>
+                            <FormLabel>Phone (optional)</FormLabel>
+                            <FormControl>
+                               <Input type="tel" placeholder="e.g., +919876500001" {...field} value={field.value ?? ''} />
                             </FormControl>
                             <FormMessage />
                          </FormItem>

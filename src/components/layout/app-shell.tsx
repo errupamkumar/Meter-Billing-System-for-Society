@@ -14,7 +14,7 @@ import {
   SidebarMenuButton,
   SidebarInset,
 } from '@/components/ui/sidebar';
-import { Gauge, LogOut, Bell, UserCircle, Settings as SettingsIcon } from 'lucide-react'; 
+import { Gauge, LogOut, Bell, BellPlus, UserCircle, Settings as SettingsIcon } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
@@ -33,6 +33,9 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { formatDistanceToNow, parseISO } from 'date-fns';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useFeatures } from '@/hooks/use-features';
+import { usePush } from '@/hooks/use-push';
+import type { FeatureKey } from '@/types/modules';
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -45,6 +48,8 @@ export interface NavItem {
   label: string;
   icon: React.ElementType;
   active?: boolean;
+  /** If set, this item is hidden when the society has disabled the feature. */
+  feature?: FeatureKey;
 }
 
 // Notification fetching and marking as read
@@ -76,6 +81,15 @@ export function AppShell({ children, navItems, title }: AppShellProps) {
 
   const [userName, setUserName] = useState<string | null>(null);
   const [userEmail, setUserEmail] = useState<string | null>(null);
+
+  // Hide nav items whose feature the society has disabled. Until features load, show everything.
+  const { data: features } = useFeatures();
+  const visibleNavItems = navItems.filter(
+    (item) => !item.feature || !features || features[item.feature] !== false
+  );
+
+  // Web Push: registers the service worker and lets the user enable browser notifications.
+  const { supported: pushSupported, permission: pushPermission, enable: enablePush } = usePush();
 
   useEffect(() => {
     const storedName = localStorage.getItem('userName');
@@ -122,7 +136,7 @@ export function AppShell({ children, navItems, title }: AppShellProps) {
             return;
         }
 
-        const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || '';
+        const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8080/api';
         const sseBase = apiBaseUrl.endsWith('/api') ? apiBaseUrl.slice(0, -4) : apiBaseUrl;
         const sseUrl = `${sseBase}/api/notifications/stream?token=${encodeURIComponent(token)}`;
         console.log("[AppShell SSE] Attempting to connect to SSE stream:", sseUrl);
@@ -135,7 +149,9 @@ export function AppShell({ children, navItems, title }: AppShellProps) {
             return;
         }
 
+        let hasOpened = false;
         eventSource.onopen = () => {
+            hasOpened = true;
             console.log("[AppShell SSE] Connection to notification stream opened.");
         };
 
@@ -160,12 +176,22 @@ export function AppShell({ children, navItems, title }: AppShellProps) {
 
         eventSource.addEventListener("heartbeat", (event) => {});
 
-        eventSource.onerror = (errorEvent) => {
-            console.error("[AppShell SSE] Error with notification stream. Event:", errorEvent);
-            if (eventSource.readyState === EventSource.CLOSED) {
-                console.warn("[AppShell SSE] Notification stream connection was closed by the server or due to a critical error.");
-            } else if (eventSource.readyState === EventSource.CONNECTING) {
-                console.warn("[AppShell SSE] Notification stream attempting to reconnect.");
+        eventSource.onerror = () => {
+            // Use warn (not error) so this isn't promoted to the Next.js unhandled-error overlay;
+            // a notification-stream blip should never look like an app crash.
+            if (eventSource.readyState === EventSource.CONNECTING) {
+                console.warn("[AppShell SSE] Notification stream dropped; the browser is reconnecting.");
+                return;
+            }
+            // readyState CLOSED: the browser will not retry. Stop here.
+            eventSource.close();
+            if (!hasOpened) {
+                // It closed before ever opening -> the token was almost certainly rejected
+                // (expired, or the user no longer exists, e.g. after a data reset). The axios 401
+                // interceptor handles redirecting on the next API call; just hint here.
+                console.warn("[AppShell SSE] Stream rejected before opening - your session may have expired. Please sign in again.");
+            } else {
+                console.warn("[AppShell SSE] Notification stream closed by the server.");
             }
         };
 
@@ -212,7 +238,7 @@ export function AppShell({ children, navItems, title }: AppShellProps) {
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
-            {navItems.map((item) => (
+            {visibleNavItems.map((item) => (
               <SidebarMenuItem key={item.href}>
                 <Link href={item.href} passHref legacyBehavior>
                   <SidebarMenuButton
@@ -239,6 +265,19 @@ export function AppShell({ children, navItems, title }: AppShellProps) {
           </div>
           
           <div className="flex items-center gap-3">
+            {/* Enable browser push notifications (shown until granted) */}
+            {pushSupported && pushPermission !== 'granted' && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={enablePush}
+                className="gap-1 text-muted-foreground hover:text-foreground"
+                title="Enable browser notifications"
+              >
+                <BellPlus className="h-4 w-4" />
+                <span className="hidden sm:inline">Enable alerts</span>
+              </Button>
+            )}
             {/* Notification Dropdown */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

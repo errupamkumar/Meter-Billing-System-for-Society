@@ -3,6 +3,7 @@ package com.example.metermestrobackend.model;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.Filter;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -11,6 +12,9 @@ import java.time.LocalDate;
 @Table(name = "BillItemConfig")
 @Data
 @NoArgsConstructor
+// Reuses the existing housingComplexId column as the tenant key. Null-permitting so that
+// platform-wide "global" configs (housingComplexId IS NULL) remain visible to every society.
+@Filter(name = "tenantFilter", condition = "(housing_complex_id = :societyId OR housing_complex_id IS NULL)")
 public class BillItemConfig {
 
     @Id

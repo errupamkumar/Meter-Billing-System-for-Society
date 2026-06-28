@@ -1,11 +1,14 @@
 package com.example.metermestrobackend.model;
 
+import com.example.metermestrobackend.tenancy.TenantEntityListener;
+import com.example.metermestrobackend.tenancy.TenantOwned;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 import lombok.EqualsAndHashCode;
+import org.hibernate.annotations.Filter;
 
 
 import java.math.BigDecimal;
@@ -21,11 +24,17 @@ import java.util.List;
 @NoArgsConstructor
 @ToString(exclude = {"details", "payments", "unit", "startReading", "endReading"})
 @EqualsAndHashCode(exclude = {"details", "payments", "unit", "startReading", "endReading"})
-public class Bill {
+@EntityListeners(TenantEntityListener.class)
+@Filter(name = "tenantFilter", condition = "society_id = :societyId")
+public class Bill implements TenantOwned {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private String id;
+
+    /** Tenant key: the id of the owning HousingComplex (society). */
+    @Column(name = "societyId")
+    private String societyId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "unitId", nullable = false)

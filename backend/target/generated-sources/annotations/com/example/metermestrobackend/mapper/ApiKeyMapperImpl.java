@@ -10,8 +10,8 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2025-05-13T15:25:43+0530",
-    comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 3.42.0.z20250331-1358, environment: Java 21.0.6 (Eclipse Adoptium)"
+    date = "2026-06-28T16:24:58+0530",
+    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 21.0.9 (Azul Systems, Inc.)"
 )
 @Component
 public class ApiKeyMapperImpl implements ApiKeyMapper {
@@ -26,17 +26,17 @@ public class ApiKeyMapperImpl implements ApiKeyMapper {
 
         apiKeyDetailsDto.setUserId( apiKeyUserId( apiKey ) );
         apiKeyDetailsDto.setUserName( apiKeyUserName( apiKey ) );
-        apiKeyDetailsDto.setActive( apiKey.isActive() );
-        apiKeyDetailsDto.setCreatedAt( apiKey.getCreatedAt() );
-        apiKeyDetailsDto.setExpiresAt( apiKey.getExpiresAt() );
         apiKeyDetailsDto.setId( apiKey.getId() );
-        apiKeyDetailsDto.setKeyPrefix( apiKey.getKeyPrefix() );
-        apiKeyDetailsDto.setLastUsedAt( apiKey.getLastUsedAt() );
         apiKeyDetailsDto.setName( apiKey.getName() );
+        apiKeyDetailsDto.setKeyPrefix( apiKey.getKeyPrefix() );
         List<String> list = apiKey.getScopes();
         if ( list != null ) {
             apiKeyDetailsDto.setScopes( new ArrayList<String>( list ) );
         }
+        apiKeyDetailsDto.setCreatedAt( apiKey.getCreatedAt() );
+        apiKeyDetailsDto.setLastUsedAt( apiKey.getLastUsedAt() );
+        apiKeyDetailsDto.setExpiresAt( apiKey.getExpiresAt() );
+        apiKeyDetailsDto.setActive( apiKey.isActive() );
 
         return apiKeyDetailsDto;
     }

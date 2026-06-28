@@ -18,8 +18,8 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2025-05-13T15:25:43+0530",
-    comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 3.42.0.z20250331-1358, environment: Java 21.0.6 (Eclipse Adoptium)"
+    date = "2026-06-28T16:24:57+0530",
+    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 21.0.9 (Azul Systems, Inc.)"
 )
 @Component
 public class BillMapperImpl implements BillMapper {
@@ -52,36 +52,36 @@ public class BillMapperImpl implements BillMapper {
         billDto.setCompanyDetails( realEstateCompanyLookupMapper.toDto( billUnitBuildingHousingComplexRealEstateCompany( bill ) ) );
         billDto.setStartReading( meterReadingMapper.toDto( bill.getStartReading() ) );
         billDto.setEndReading( meterReadingMapper.toDto( bill.getEndReading() ) );
-        billDto.setAmountDue( bill.getAmountDue() );
-        billDto.setAmountDueInWords( bill.getAmountDueInWords() );
-        billDto.setBalanceCarriedForward( bill.getBalanceCarriedForward() );
+        billDto.setId( bill.getId() );
+        billDto.setBillNumber( bill.getBillNumber() );
         billDto.setBillDate( bill.getBillDate() );
         billDto.setBillMonth( bill.getBillMonth() );
-        billDto.setBillNumber( bill.getBillNumber() );
-        billDto.setBillPeriodEnd( bill.getBillPeriodEnd() );
-        billDto.setBillPeriodStart( bill.getBillPeriodStart() );
         billDto.setBillYear( bill.getBillYear() );
-        billDto.setBillingRatePerKwh( bill.getBillingRatePerKwh() );
-        billDto.setCgstAmount( bill.getCgstAmount() );
-        billDto.setCgstRate( bill.getCgstRate() );
-        billDto.setCredits( bill.getCredits() );
-        billDto.setCurrentCharges( bill.getCurrentCharges() );
-        billDto.setDelayedPaymentCharges( bill.getDelayedPaymentCharges() );
-        billDto.setDetails( billDetailsLineItemMapper.toDto( bill.getDetails() ) );
         billDto.setDueDate( bill.getDueDate() );
-        billDto.setGeneratedAt( bill.getGeneratedAt() );
-        billDto.setId( bill.getId() );
-        billDto.setIgstAmount( bill.getIgstAmount() );
-        billDto.setIgstRate( bill.getIgstRate() );
-        billDto.setNonTaxableAmountTotal( bill.getNonTaxableAmountTotal() );
-        billDto.setPaymentDate( bill.getPaymentDate() );
+        billDto.setBillPeriodStart( bill.getBillPeriodStart() );
+        billDto.setBillPeriodEnd( bill.getBillPeriodEnd() );
         billDto.setPreviousDues( bill.getPreviousDues() );
-        billDto.setSgstAmount( bill.getSgstAmount() );
-        billDto.setSgstRate( bill.getSgstRate() );
-        billDto.setStatus( bill.getStatus() );
+        billDto.setCredits( bill.getCredits() );
+        billDto.setBalanceCarriedForward( bill.getBalanceCarriedForward() );
+        billDto.setDelayedPaymentCharges( bill.getDelayedPaymentCharges() );
+        billDto.setCurrentCharges( bill.getCurrentCharges() );
+        billDto.setAmountDue( bill.getAmountDue() );
+        billDto.setAmountDueInWords( bill.getAmountDueInWords() );
+        billDto.setDetails( billDetailsLineItemMapper.toDto( bill.getDetails() ) );
         billDto.setTaxableAmountTotal( bill.getTaxableAmountTotal() );
+        billDto.setNonTaxableAmountTotal( bill.getNonTaxableAmountTotal() );
+        billDto.setCgstRate( bill.getCgstRate() );
+        billDto.setSgstRate( bill.getSgstRate() );
+        billDto.setIgstRate( bill.getIgstRate() );
+        billDto.setCgstAmount( bill.getCgstAmount() );
+        billDto.setSgstAmount( bill.getSgstAmount() );
+        billDto.setIgstAmount( bill.getIgstAmount() );
         billDto.setTotalGstAmount( bill.getTotalGstAmount() );
+        billDto.setStatus( bill.getStatus() );
+        billDto.setPaymentDate( bill.getPaymentDate() );
         billDto.setUsageKwh( bill.getUsageKwh() );
+        billDto.setBillingRatePerKwh( bill.getBillingRatePerKwh() );
+        billDto.setGeneratedAt( bill.getGeneratedAt() );
 
         addResidentNameToUnitDto( bill, billDto );
 
@@ -110,35 +110,35 @@ public class BillMapperImpl implements BillMapper {
 
         Bill bill = new Bill();
 
-        bill.setAmountDue( dto.getAmountDue() );
-        bill.setAmountDueInWords( dto.getAmountDueInWords() );
-        bill.setBalanceCarriedForward( dto.getBalanceCarriedForward() );
+        bill.setId( dto.getId() );
+        bill.setBillNumber( dto.getBillNumber() );
         bill.setBillDate( dto.getBillDate() );
         bill.setBillMonth( dto.getBillMonth() );
-        bill.setBillNumber( dto.getBillNumber() );
-        bill.setBillPeriodEnd( dto.getBillPeriodEnd() );
-        bill.setBillPeriodStart( dto.getBillPeriodStart() );
         bill.setBillYear( dto.getBillYear() );
-        bill.setBillingRatePerKwh( dto.getBillingRatePerKwh() );
-        bill.setCgstAmount( dto.getCgstAmount() );
-        bill.setCgstRate( dto.getCgstRate() );
-        bill.setCredits( dto.getCredits() );
-        bill.setCurrentCharges( dto.getCurrentCharges() );
-        bill.setDelayedPaymentCharges( dto.getDelayedPaymentCharges() );
         bill.setDueDate( dto.getDueDate() );
-        bill.setGeneratedAt( dto.getGeneratedAt() );
-        bill.setId( dto.getId() );
-        bill.setIgstAmount( dto.getIgstAmount() );
-        bill.setIgstRate( dto.getIgstRate() );
-        bill.setNonTaxableAmountTotal( dto.getNonTaxableAmountTotal() );
-        bill.setPaymentDate( dto.getPaymentDate() );
+        bill.setBillPeriodStart( dto.getBillPeriodStart() );
+        bill.setBillPeriodEnd( dto.getBillPeriodEnd() );
         bill.setPreviousDues( dto.getPreviousDues() );
-        bill.setSgstAmount( dto.getSgstAmount() );
-        bill.setSgstRate( dto.getSgstRate() );
-        bill.setStatus( dto.getStatus() );
+        bill.setCredits( dto.getCredits() );
+        bill.setBalanceCarriedForward( dto.getBalanceCarriedForward() );
+        bill.setDelayedPaymentCharges( dto.getDelayedPaymentCharges() );
+        bill.setCurrentCharges( dto.getCurrentCharges() );
+        bill.setAmountDue( dto.getAmountDue() );
+        bill.setAmountDueInWords( dto.getAmountDueInWords() );
         bill.setTaxableAmountTotal( dto.getTaxableAmountTotal() );
+        bill.setNonTaxableAmountTotal( dto.getNonTaxableAmountTotal() );
+        bill.setCgstRate( dto.getCgstRate() );
+        bill.setSgstRate( dto.getSgstRate() );
+        bill.setIgstRate( dto.getIgstRate() );
+        bill.setCgstAmount( dto.getCgstAmount() );
+        bill.setSgstAmount( dto.getSgstAmount() );
+        bill.setIgstAmount( dto.getIgstAmount() );
         bill.setTotalGstAmount( dto.getTotalGstAmount() );
+        bill.setStatus( dto.getStatus() );
+        bill.setPaymentDate( dto.getPaymentDate() );
         bill.setUsageKwh( dto.getUsageKwh() );
+        bill.setBillingRatePerKwh( dto.getBillingRatePerKwh() );
+        bill.setGeneratedAt( dto.getGeneratedAt() );
 
         return bill;
     }

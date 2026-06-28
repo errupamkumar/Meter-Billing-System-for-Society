@@ -50,6 +50,8 @@ public class BillingService {
     @Autowired
     private GlobalSettingsService globalSettingsService;
     @Autowired
+    private SlabTariffService slabTariffService;
+    @Autowired
     private NotificationService notificationService;
     @Autowired
     private UserRepository userRepository;
@@ -347,8 +349,15 @@ public class BillingService {
                         .findFirst().orElse(null);
 
                 if (electricityConfig != null) {
-                    electricityCharge = usageKwh.multiply(electricityConfig.getRate()).setScale(2, RoundingMode.HALF_UP);
-                    log.debug("Electricity Charge calculated: {} (Rate: {})", electricityCharge, electricityConfig.getRate());
+                    // Use a telescopic (slab) tariff when the config has one; otherwise a flat rate.
+                    if (slabTariffService.hasSlabs(electricityConfig.getId())) {
+                        electricityCharge = slabTariffService.calculateCharge(electricityConfig.getId(), usageKwh)
+                                .setScale(2, RoundingMode.HALF_UP);
+                        log.debug("Electricity Charge (slab tariff): {}", electricityCharge);
+                    } else {
+                        electricityCharge = usageKwh.multiply(electricityConfig.getRate()).setScale(2, RoundingMode.HALF_UP);
+                        log.debug("Electricity Charge calculated: {} (Rate: {})", electricityCharge, electricityConfig.getRate());
+                    }
                 } else {
                     log.warn("No 'kWh' based BillItemConfig found for electricity charge calculation.");
                 }

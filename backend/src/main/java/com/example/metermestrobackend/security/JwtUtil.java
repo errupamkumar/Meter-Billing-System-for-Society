@@ -4,6 +4,7 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
+import com.example.metermestrobackend.model.User;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
@@ -35,6 +36,16 @@ public class JwtUtil {
         return extractClaim(token, Claims::getSubject);
     }
 
+    /** The tenant (society) id carried in the token, or null for platform-level tokens. */
+    public String extractSocietyId(String token) {
+        return extractClaim(token, claims -> claims.get("societyId", String.class));
+    }
+
+    /** The role carried in the token (e.g. SUPER_ADMIN, SOCIETY_ADMIN, STAFF, RESIDENT). */
+    public String extractRole(String token) {
+        return extractClaim(token, claims -> claims.get("role", String.class));
+    }
+
     public Date extractExpiration(String token) {
         return extractClaim(token, Claims::getExpiration);
     }
@@ -54,8 +65,11 @@ public class JwtUtil {
 
     public String generateToken(UserDetails userDetails) {
         Map<String, Object> claims = new HashMap<>();
-        // Add roles or other claims if needed
-        // claims.put("roles", userDetails.getAuthorities().stream().map(GrantedAuthority::getAuthority).collect(Collectors.toList()));
+        // Embed tenant + role so every request can resolve its society without a DB lookup.
+        if (userDetails instanceof User user) {
+            claims.put("societyId", user.getSocietyId());
+            claims.put("role", user.getRole().name());
+        }
         return createToken(claims, userDetails.getUsername());
     }
 

@@ -14,6 +14,9 @@ public class CreateMeterRequestDto {
     @NotNull(message = "Meter type is required.")
     private Meter.MeterType type;
 
+    /** Which utility this meter measures. Defaults to ELECTRICITY when omitted. */
+    private Meter.UtilityType utilityType = Meter.UtilityType.ELECTRICITY;
+
     @NotBlank(message = "Location description is required.")
     private String locationDescription;
 

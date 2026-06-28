@@ -11,7 +11,12 @@ Double-click, or run from a terminal:
 | `start-all.cmd`      | both (separate windows) | — |
 
 `start-backend.cmd` first frees port 8080 if a previous run is stuck.
-`start-frontend.cmd` runs `npm install` automatically on the first run.
+`start-frontend.cmd` builds the **optimized production bundle** (`next build`) and serves it
+(`next start`) — every page is compiled up front, so browsing is fast. (Dev mode compiles each
+page on first visit, which is slow.) The build runs each launch so it always serves current code.
+
+> For active frontend development with hot-reload, run `npm run dev` instead (slower per-page,
+> but no rebuild needed on each change).
 
 ## Prerequisites
 - **Java 21** and **Maven** (backend)

@@ -51,6 +51,9 @@ public class RealEstateCompanyController {
     public ResponseEntity<RealEstateCompanyLookupDto> createCompany(@Valid @RequestBody RealEstateCompanyLookupDto companyDto) {
         log.info("POST /api/companies called");
         RealEstateCompany company = realEstateCompanyLookupMapper.toEntity(companyDto);
+        // Ignore any client-supplied id (e.g. ""): Hibernate 7 rejects merge() of an unknown id, while
+        // Hibernate 6.4 silently generated a new one. Keeps the pre-migration behaviour.
+        company.setId(null);
         RealEstateCompany savedCompany = realEstateCompanyRepository.save(company);
         RealEstateCompanyLookupDto savedCompanyDto = realEstateCompanyLookupMapper.toDto(savedCompany);
         return new ResponseEntity<>(savedCompanyDto, HttpStatus.CREATED);

@@ -1,24 +1,26 @@
-"use client";
+'use client';
 
-import * as React from "react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-// import { ReactQueryDevtools } from '@tanstack/react-query-devtools'; // Optional: for debugging
-
-// Create a client
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 1000 * 60 * 5, // 5 minutes
-      refetchOnWindowFocus: false,
-    },
-  },
-});
+import * as React from 'react';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { Toaster } from 'sonner';
+import { TooltipProvider } from '@/components/ui/menu';
+import { makeQueryClient } from '@/lib/query';
 
 export function Providers({ children }: { children: React.ReactNode }) {
+  const [client] = React.useState(makeQueryClient);
   return (
-    <QueryClientProvider client={queryClient}>
-      {children}
-      {/* Optional: <ReactQueryDevtools initialIsOpen={false} /> */}
+    <QueryClientProvider client={client}>
+      <TooltipProvider delayDuration={300}>{children}</TooltipProvider>
+      <Toaster
+        position="bottom-right"
+        closeButton
+        toastOptions={{
+          classNames: {
+            toast: '!rounded-lg !border !border-[var(--border)] !bg-card !text-foreground !shadow-float !font-sans',
+            description: '!text-subtle',
+          },
+        }}
+      />
     </QueryClientProvider>
   );
 }

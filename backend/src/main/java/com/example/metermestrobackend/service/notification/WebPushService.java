@@ -2,7 +2,7 @@ package com.example.metermestrobackend.service.notification;
 
 import com.example.metermestrobackend.model.PushSubscription;
 import com.example.metermestrobackend.repository.PushSubscriptionRepository;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import jakarta.annotation.PostConstruct;
 import nl.martijndwars.webpush.Notification;
 import nl.martijndwars.webpush.PushService;
@@ -28,7 +28,7 @@ public class WebPushService {
     private static final Logger log = LoggerFactory.getLogger(WebPushService.class);
 
     private final PushSubscriptionRepository subscriptionRepository;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final JsonMapper objectMapper = JsonMapper.builder().build();
 
     @Value("${vapid.public.key}")
     private String publicKey;

@@ -1,6 +1,10 @@
 package com.example.metermestrobackend.service;
 
 import com.example.metermestrobackend.dto.PaymentDto;
+import com.example.metermestrobackend.dto.PaymentSearchCriteria;
+import com.example.metermestrobackend.repository.spec.PaymentSpecifications;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import com.example.metermestrobackend.dto.RecordPaymentRequestDto;
 import com.example.metermestrobackend.mapper.PaymentMapper;
 import com.example.metermestrobackend.model.Bill;
@@ -135,6 +139,11 @@ public class PaymentService {
         return paymentMapper.toDto(payments);
     }
 
-    // Add methods to get all payments (with pagination), find by transaction ID etc. if needed
+    /** Paginated, filterable transaction history for admins/staff. Read-only; scoped to the caller's society. */
+    @Transactional(readOnly = true)
+    public Page<PaymentDto> searchPayments(PaymentSearchCriteria criteria, Pageable pageable) {
+        log.debug("Searching payments with criteria {} and pageable {}", criteria, pageable);
+        return paymentRepository.findAll(PaymentSpecifications.matching(criteria), pageable).map(paymentMapper::toDto);
+    }
 }
 

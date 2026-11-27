@@ -1,0 +1,3148 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--project=qa"
+    ],
+    "configFile": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\playwright.config.ts",
+    "rootDir": "D:/SRM Products/Meter-Billing System/Meter-Billing/tests/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/SRM Products/Meter-Billing System/Meter-Billing/qa/test-results",
+        "repeatEach": 1,
+        "retries": 1,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "qa",
+        "name": "qa",
+        "testDir": "D:/SRM Products/Meter-Billing System/Meter-Billing/tests/e2e",
+        "testIgnore": [
+          "/demo\\.spec\\.ts/"
+        ],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "D:/SRM Products/Meter-Billing System/Meter-Billing/qa/test-results",
+        "repeatEach": 1,
+        "retries": 1,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "demo",
+        "name": "demo",
+        "testDir": "D:/SRM Products/Meter-Billing System/Meter-Billing/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "/demo\\.spec\\.ts/"
+        ],
+        "timeout": 600000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\qa\\test-results",
+        "repeatEach": 1,
+        "retries": 1,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "qa",
+        "testDir": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e",
+        "snapshotDir": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e",
+        "testIgnore": {},
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 60000,
+        "use": {
+          "baseURL": "http://localhost:9002",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "screenshot": "only-on-failure",
+          "trace": "retain-on-failure",
+          "acceptDownloads": true,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36",
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "qa"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "qa/playwright-report",
+          "open": "never"
+        }
+      ],
+      [
+        "json",
+        {
+          "outputFile": "qa/e2e-results.json"
+        }
+      ],
+      [
+        "junit",
+        {
+          "outputFile": "qa/e2e-results.xml"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "01-auth.spec.ts",
+      "file": "01-auth.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Authentication and portal access",
+          "file": "01-auth.spec.ts",
+          "line": 4,
+          "column": 6,
+          "specs": [
+            {
+              "title": "AUTH-01 rejects a wrong password with a clear message",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 841,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:23:25.583Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "791b3c4e0869e77b2651-8706f5919b9c4adc6308",
+              "file": "01-auth.spec.ts",
+              "line": 5,
+              "column": 3
+            },
+            {
+              "title": "AUTH-02 validates the form before calling the server",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 724,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:23:26.586Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "791b3c4e0869e77b2651-ba865c29f8dd380f9f29",
+              "file": "01-auth.spec.ts",
+              "line": 14,
+              "column": 3
+            },
+            {
+              "title": "AUTH-03 admin lands on their own portal",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1107,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:23:27.318Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "791b3c4e0869e77b2651-b80d479190ca2d65cc1d",
+              "file": "01-auth.spec.ts",
+              "line": 26,
+              "column": 5
+            },
+            {
+              "title": "AUTH-03 staff lands on their own portal",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 814,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:23:28.435Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "791b3c4e0869e77b2651-df204dc5cba968523b54",
+              "file": "01-auth.spec.ts",
+              "line": 26,
+              "column": 5
+            },
+            {
+              "title": "AUTH-03 resident lands on their own portal",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1042,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:23:29.258Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "791b3c4e0869e77b2651-a83ad3b56ec0eb5b420f",
+              "file": "01-auth.spec.ts",
+              "line": 26,
+              "column": 5
+            },
+            {
+              "title": "AUTH-04 signed-out users are sent to sign in",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 367,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:23:30.311Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "791b3c4e0869e77b2651-7ca858f37809f24752e5",
+              "file": "01-auth.spec.ts",
+              "line": 33,
+              "column": 3
+            },
+            {
+              "title": "AUTH-05 a resident cannot open the admin portal",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1006,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:23:30.686Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "791b3c4e0869e77b2651-27ae450e296681f4ed6d",
+              "file": "01-auth.spec.ts",
+              "line": 39,
+              "column": 3
+            },
+            {
+              "title": "AUTH-06 sign out clears the session",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1305,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:23:31.703Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "791b3c4e0869e77b2651-aa613d0194eb864e224c",
+              "file": "01-auth.spec.ts",
+              "line": 45,
+              "column": 3
+            },
+            {
+              "title": "AUTH-07 the session stores the full identity (v1 stored only the token)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 982,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:23:33.021Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "791b3c4e0869e77b2651-b6b7e3e160566c36d25c",
+              "file": "01-auth.spec.ts",
+              "line": 54,
+              "column": 3
+            },
+            {
+              "title": "AUTH-08 demo account shortcuts fill the form",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1039,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:23:34.016Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "791b3c4e0869e77b2651-4d110035daf0c4101194",
+              "file": "01-auth.spec.ts",
+              "line": 66,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "02-admin.spec.ts",
+      "file": "02-admin.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Admin portal",
+          "file": "02-admin.spec.ts",
+          "line": 6,
+          "column": 15,
+          "specs": [
+            {
+              "title": "ADM-01 overview shows society totals and grouped navigation",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\02-admin.spec.ts",
+                        "line": 6,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1225,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:23:35.085Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\02-admin.spec.ts",
+                            "line": 6,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "55d164b620f227ae3129-c4eb0eacec5c4b02ff61",
+              "file": "02-admin.spec.ts",
+              "line": 9,
+              "column": 3
+            },
+            {
+              "title": "ADM-02 companies: create, edit and delete",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\02-admin.spec.ts",
+                        "line": 6,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3016,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:23:36.321Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\02-admin.spec.ts",
+                            "line": 6,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "55d164b620f227ae3129-58e389b174b391d2703a",
+              "file": "02-admin.spec.ts",
+              "line": 19,
+              "column": 3
+            },
+            {
+              "title": "ADM-03 complexes list and validation",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\02-admin.spec.ts",
+                        "line": 6,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1442,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:23:39.349Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\02-admin.spec.ts",
+                            "line": 6,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "55d164b620f227ae3129-7740e40adc21035104df",
+              "file": "02-admin.spec.ts",
+              "line": 40,
+              "column": 3
+            },
+            {
+              "title": "ADM-04 buildings: create with type and capacity, then delete",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\02-admin.spec.ts",
+                        "line": 6,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3419,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:23:40.802Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\02-admin.spec.ts",
+                            "line": 6,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "55d164b620f227ae3129-2f524e6fbb714691960d",
+              "file": "02-admin.spec.ts",
+              "line": 49,
+              "column": 3
+            },
+            {
+              "title": "ADM-05 user accounts: create a resident, filter by role, edit",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\02-admin.spec.ts",
+                        "line": 6,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3902,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:23:44.231Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\02-admin.spec.ts",
+                            "line": 6,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "55d164b620f227ae3129-7489ec717f3fa533a727",
+              "file": "02-admin.spec.ts",
+              "line": 64,
+              "column": 3
+            },
+            {
+              "title": "ADM-06 units: create, assign and remove a resident (dialog updates live)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\02-admin.spec.ts",
+                        "line": 6,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4167,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:23:48.142Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\02-admin.spec.ts",
+                            "line": 6,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "55d164b620f227ae3129-65b649d9249d2b6198a4",
+              "file": "02-admin.spec.ts",
+              "line": 90,
+              "column": 3
+            },
+            {
+              "title": "ADM-07 meters: columns are populated (v1 left type and date blank) and CRUD works",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\02-admin.spec.ts",
+                        "line": 6,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4548,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:23:52.319Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\02-admin.spec.ts",
+                            "line": 6,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "55d164b620f227ae3129-11babb78fe3a1481ae9d",
+              "file": "02-admin.spec.ts",
+              "line": 115,
+              "column": 3
+            },
+            {
+              "title": "ADM-08 unit clean-up after meter removal",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\02-admin.spec.ts",
+                        "line": 6,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1973,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:23:56.874Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\02-admin.spec.ts",
+                            "line": 6,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "55d164b620f227ae3129-79a0a27ebf06bb650e99",
+              "file": "02-admin.spec.ts",
+              "line": 142,
+              "column": 3
+            },
+            {
+              "title": "ADM-09 residents directory and detail page",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\02-admin.spec.ts",
+                        "line": 6,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1356,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:23:58.859Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\02-admin.spec.ts",
+                            "line": 6,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "55d164b620f227ae3129-180d89cf29e9acf8e98d",
+              "file": "02-admin.spec.ts",
+              "line": 149,
+              "column": 3
+            },
+            {
+              "title": "ADM-10 readings opens filtered from ?flagged=true (v1 ignored it)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\02-admin.spec.ts",
+                        "line": 6,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1240,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:24:00.237Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\02-admin.spec.ts",
+                            "line": 6,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "55d164b620f227ae3129-158efd9570194f57279d",
+              "file": "02-admin.spec.ts",
+              "line": 159,
+              "column": 3
+            },
+            {
+              "title": "ADM-11 bill items: taxable flag round-trips (v1 sent a field the API ignored)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\02-admin.spec.ts",
+                        "line": 6,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4786,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:24:01.492Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\02-admin.spec.ts",
+                            "line": 6,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "55d164b620f227ae3129-d74d527d1b1f4c5dd622",
+              "file": "02-admin.spec.ts",
+              "line": 166,
+              "column": 3
+            },
+            {
+              "title": "ADM-12 transactions: real search with filters (the v1 endpoint did not exist)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\02-admin.spec.ts",
+                        "line": 6,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2234,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:24:06.287Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\02-admin.spec.ts",
+                            "line": 6,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "55d164b620f227ae3129-b9d65fbe78c46dba98a3",
+              "file": "02-admin.spec.ts",
+              "line": 196,
+              "column": 3
+            },
+            {
+              "title": "ADM-13 notifications: compose to all residents",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\02-admin.spec.ts",
+                        "line": 6,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2065,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:24:08.531Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\02-admin.spec.ts",
+                            "line": 6,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "55d164b620f227ae3129-22d2488cbd3f4a8927d1",
+              "file": "02-admin.spec.ts",
+              "line": 208,
+              "column": 3
+            },
+            {
+              "title": "ADM-14 billing settings save all six fields (v1 reset two of them to 0)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\02-admin.spec.ts",
+                        "line": 6,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1568,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:24:10.606Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\02-admin.spec.ts",
+                            "line": 6,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "55d164b620f227ae3129-9751aea5534f6352ae14",
+              "file": "02-admin.spec.ts",
+              "line": 218,
+              "column": 3
+            },
+            {
+              "title": "ADM-15 integrations: real API key lifecycle (v1 used a browser-only mock)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\02-admin.spec.ts",
+                        "line": 6,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1861,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:24:12.189Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\02-admin.spec.ts",
+                            "line": 6,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "55d164b620f227ae3129-d03c6b4b994cbe6a4f35",
+              "file": "02-admin.spec.ts",
+              "line": 233,
+              "column": 3
+            },
+            {
+              "title": "ADM-16 integrations: Salesforce form uses the backend field names",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\02-admin.spec.ts",
+                        "line": 6,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1641,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:24:14.060Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\02-admin.spec.ts",
+                            "line": 6,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "55d164b620f227ae3129-7d479d6d64bc544a63ce",
+              "file": "02-admin.spec.ts",
+              "line": 248,
+              "column": 3
+            },
+            {
+              "title": "ADM-17 support desk: admins can assign tickets",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\02-admin.spec.ts",
+                        "line": 6,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2343,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:24:15.711Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\02-admin.spec.ts",
+                            "line": 6,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "55d164b620f227ae3129-4f9eeec4b6ff5e527c41",
+              "file": "02-admin.spec.ts",
+              "line": 264,
+              "column": 3
+            },
+            {
+              "title": "ADM-18 society modules: disabling one hides it for residents, re-enabling restores it",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\02-admin.spec.ts",
+                        "line": 6,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2735,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:24:18.064Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\02-admin.spec.ts",
+                            "line": 6,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "55d164b620f227ae3129-b8d956c7f651b2ea478f",
+              "file": "02-admin.spec.ts",
+              "line": 275,
+              "column": 3
+            },
+            {
+              "title": "ADM-19 tenant isolation: society B admin sees none of society A",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\02-admin.spec.ts",
+                        "line": 6,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2337,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:24:20.810Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\02-admin.spec.ts",
+                            "line": 6,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "55d164b620f227ae3129-69f57b37b38291f23b4b",
+              "file": "02-admin.spec.ts",
+              "line": 293,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "03-staff.spec.ts",
+      "file": "03-staff.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Staff portal",
+          "file": "03-staff.spec.ts",
+          "line": 16,
+          "column": 15,
+          "specs": [
+            {
+              "title": "STF-01 overview shows reading work and links to flagged readings",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\03-staff.spec.ts",
+                        "line": 16,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1301,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:24:23.187Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\03-staff.spec.ts",
+                            "line": 16,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "561cf915fa8a0a409314-4414599299e70207c1dc",
+              "file": "03-staff.spec.ts",
+              "line": 19,
+              "column": 3
+            },
+            {
+              "title": "STF-02 enter a normal reading",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\03-staff.spec.ts",
+                        "line": 16,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1707,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:24:24.499Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\03-staff.spec.ts",
+                            "line": 16,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "561cf915fa8a0a409314-062c0ba5dbb4c0b117d2",
+              "file": "03-staff.spec.ts",
+              "line": 28,
+              "column": 3
+            },
+            {
+              "title": "STF-03 a lower reading asks for confirmation and is flagged",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\03-staff.spec.ts",
+                        "line": 16,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2251,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:24:26.217Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\03-staff.spec.ts",
+                            "line": 16,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "561cf915fa8a0a409314-b391bfc17ffe55936e21",
+              "file": "03-staff.spec.ts",
+              "line": 40,
+              "column": 3
+            },
+            {
+              "title": "STF-04 reading validation",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\03-staff.spec.ts",
+                        "line": 16,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1628,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:24:28.475Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\03-staff.spec.ts",
+                            "line": 16,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "561cf915fa8a0a409314-479bb32c4092285f081d",
+              "file": "03-staff.spec.ts",
+              "line": 51,
+              "column": 3
+            },
+            {
+              "title": "STF-05 readings list filters by meter",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\03-staff.spec.ts",
+                        "line": 16,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1497,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:24:30.112Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\03-staff.spec.ts",
+                            "line": 16,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "561cf915fa8a0a409314-4c988111506d46ef41b0",
+              "file": "03-staff.spec.ts",
+              "line": 59,
+              "column": 3
+            },
+            {
+              "title": "STF-06 single unit: check status, open the bill, download PDF",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\03-staff.spec.ts",
+                        "line": 16,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3107,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:24:31.618Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\03-staff.spec.ts",
+                            "line": 16,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "561cf915fa8a0a409314-b5312c92acf5749384c0",
+              "file": "03-staff.spec.ts",
+              "line": 67,
+              "column": 3
+            },
+            {
+              "title": "STF-07 batch generation for a building and period",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\03-staff.spec.ts",
+                        "line": 16,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4416,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:24:34.736Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\03-staff.spec.ts",
+                            "line": 16,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "561cf915fa8a0a409314-c48fb065fd56721b9223",
+              "file": "03-staff.spec.ts",
+              "line": 86,
+              "column": 3
+            },
+            {
+              "title": "STF-08 a vacant unit explains why it cannot be billed",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\03-staff.spec.ts",
+                        "line": 16,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2720,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:24:39.165Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\03-staff.spec.ts",
+                            "line": 16,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "561cf915fa8a0a409314-a1625a84853d9c15d215",
+              "file": "03-staff.spec.ts",
+              "line": 107,
+              "column": 3
+            },
+            {
+              "title": "STF-09 monthly run excludes units without an owner and reports the result",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\03-staff.spec.ts",
+                        "line": 16,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3477,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:24:41.897Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\03-staff.spec.ts",
+                            "line": 16,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "561cf915fa8a0a409314-eaca0e2e36a09bc68b5c",
+              "file": "03-staff.spec.ts",
+              "line": 118,
+              "column": 3
+            },
+            {
+              "title": "STF-10 approve a pending amenity booking (resident names, not IDs)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\03-staff.spec.ts",
+                        "line": 16,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1117,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:24:45.385Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\03-staff.spec.ts",
+                            "line": 16,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "561cf915fa8a0a409314-4c856c881975ab6f10ce",
+              "file": "03-staff.spec.ts",
+              "line": 137,
+              "column": 3
+            },
+            {
+              "title": "STF-11 add an amenity",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\03-staff.spec.ts",
+                        "line": 16,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1460,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:24:46.513Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\03-staff.spec.ts",
+                            "line": 16,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "561cf915fa8a0a409314-6219f61982ce82d9fd03",
+              "file": "03-staff.spec.ts",
+              "line": 146,
+              "column": 3
+            },
+            {
+              "title": "STF-12 broadcast to the whole society",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\03-staff.spec.ts",
+                        "line": 16,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1152,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:24:47.982Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\03-staff.spec.ts",
+                            "line": 16,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "561cf915fa8a0a409314-8d22e8781c47e811772b",
+              "file": "03-staff.spec.ts",
+              "line": 156,
+              "column": 3
+            },
+            {
+              "title": "STF-13 support: reply and change status; assigning is admin-only",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\03-staff.spec.ts",
+                        "line": 16,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2138,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:24:49.145Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\03-staff.spec.ts",
+                            "line": 16,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "561cf915fa8a0a409314-5a3a21d72bde3a71301e",
+              "file": "03-staff.spec.ts",
+              "line": 167,
+              "column": 3
+            },
+            {
+              "title": "STF-14 staff can notify a specific resident",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\03-staff.spec.ts",
+                        "line": 16,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2503,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:24:51.291Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\03-staff.spec.ts",
+                            "line": 16,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "561cf915fa8a0a409314-b01addbfd2c9fa767616",
+              "file": "03-staff.spec.ts",
+              "line": 183,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "04-resident.spec.ts",
+      "file": "04-resident.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Resident portal",
+          "file": "04-resident.spec.ts",
+          "line": 12,
+          "column": 15,
+          "specs": [
+            {
+              "title": "RES-01 overview: unit, current bill, usage chart and recent bills",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\04-resident.spec.ts",
+                        "line": 12,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1221,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:24:53.815Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\04-resident.spec.ts",
+                            "line": 12,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "bebff67549f38f8894f7-fe388b54809f472c9cae",
+              "file": "04-resident.spec.ts",
+              "line": 15,
+              "column": 3
+            },
+            {
+              "title": "RES-02 bills: open a bill and download it (v1 showed \"not implemented\")",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\04-resident.spec.ts",
+                        "line": 12,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1665,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:24:55.045Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\04-resident.spec.ts",
+                            "line": 12,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "bebff67549f38f8894f7-56d0d7ccc97e45b3f1cc",
+              "file": "04-resident.spec.ts",
+              "line": 24,
+              "column": 3
+            },
+            {
+              "title": "RES-03 pay: outstanding bill is offered; checkout reports gateway status",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\04-resident.spec.ts",
+                        "line": 12,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2129,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:24:56.722Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\04-resident.spec.ts",
+                            "line": 12,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "bebff67549f38f8894f7-f5ec54de5b18ee9371ba",
+              "file": "04-resident.spec.ts",
+              "line": 35,
+              "column": 3
+            },
+            {
+              "title": "RES-04 statement shows debits, credits and the running balance (v1 crashed here)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\04-resident.spec.ts",
+                        "line": 12,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1206,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:24:58.866Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\04-resident.spec.ts",
+                            "line": 12,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "bebff67549f38f8894f7-e0afd91af7dfcd3ea302",
+              "file": "04-resident.spec.ts",
+              "line": 50,
+              "column": 3
+            },
+            {
+              "title": "RES-05 usage history from the unit meter (v1 page was always empty)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\04-resident.spec.ts",
+                        "line": 12,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1163,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:25:00.083Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\04-resident.spec.ts",
+                            "line": 12,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "bebff67549f38f8894f7-aa9c2c528fa63e72fd7f",
+              "file": "04-resident.spec.ts",
+              "line": 58,
+              "column": 3
+            },
+            {
+              "title": "RES-06 amenities: validation, instant booking and cancellation",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\04-resident.spec.ts",
+                        "line": 12,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1725,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:25:01.259Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\04-resident.spec.ts",
+                            "line": 12,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "bebff67549f38f8894f7-07d665ebdab474c2acec",
+              "file": "04-resident.spec.ts",
+              "line": 65,
+              "column": 3
+            },
+            {
+              "title": "RES-07 community: post and comment (authors no longer shown as raw IDs)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\04-resident.spec.ts",
+                        "line": 12,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1520,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:25:02.997Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\04-resident.spec.ts",
+                            "line": 12,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "bebff67549f38f8894f7-286b3e9f07b43aece31a",
+              "file": "04-resident.spec.ts",
+              "line": 82,
+              "column": 3
+            },
+            {
+              "title": "RES-08 help: raise a request and reply to it",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\04-resident.spec.ts",
+                        "line": 12,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2418,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:25:04.528Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\04-resident.spec.ts",
+                            "line": 12,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "bebff67549f38f8894f7-3aa63328cd21613bb6da",
+              "file": "04-resident.spec.ts",
+              "line": 97,
+              "column": 3
+            },
+            {
+              "title": "RES-09 notifications: bell preview and inbox mark-all-read",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\04-resident.spec.ts",
+                        "line": 12,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1286,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:25:06.955Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\04-resident.spec.ts",
+                            "line": 12,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "bebff67549f38f8894f7-c9f3de88ba86389510b0",
+              "file": "04-resident.spec.ts",
+              "line": 114,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "05-platform-a11y.spec.ts",
+      "file": "05-platform-a11y.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Platform administration",
+          "file": "05-platform-a11y.spec.ts",
+          "line": 7,
+          "column": 15,
+          "specs": [
+            {
+              "title": "PLT-01 super-admin onboards a society whose admin can then sign in",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\05-platform-a11y.spec.ts",
+                        "line": 7,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2857,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:25:08.329Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\05-platform-a11y.spec.ts",
+                            "line": 7,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ec7f2364d688b3694180-bb2f7c1872f5547497eb",
+              "file": "05-platform-a11y.spec.ts",
+              "line": 8,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Accessibility (axe-core, WCAG 2.1 AA)",
+          "file": "05-platform-a11y.spec.ts",
+          "line": 42,
+          "column": 6,
+          "specs": [
+            {
+              "title": "A11Y-01 sign-in",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "axe",
+                      "description": "sign-in: 0 violations (0 serious/critical)"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 816,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:25:11.195Z",
+                      "annotations": [
+                        {
+                          "type": "axe",
+                          "description": "sign-in: 0 violations (0 serious/critical)"
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ec7f2364d688b3694180-f043869f2e5e17674d32",
+              "file": "05-platform-a11y.spec.ts",
+              "line": 43,
+              "column": 3
+            },
+            {
+              "title": "A11Y-02 admin tables, forms and dialogs",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "axe",
+                      "description": "/admin/dashboard: 0 violations (0 serious/critical)"
+                    },
+                    {
+                      "type": "axe",
+                      "description": "/admin/units: 0 violations (0 serious/critical)"
+                    },
+                    {
+                      "type": "axe",
+                      "description": "/admin/billing: 0 violations (0 serious/critical)"
+                    },
+                    {
+                      "type": "axe",
+                      "description": "/admin/transactions: 0 violations (0 serious/critical)"
+                    },
+                    {
+                      "type": "axe",
+                      "description": "/admin/settings: 0 violations (0 serious/critical)"
+                    },
+                    {
+                      "type": "axe",
+                      "description": "bill item dialog: 0 violations (0 serious/critical)"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7072,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:25:12.022Z",
+                      "annotations": [
+                        {
+                          "type": "axe",
+                          "description": "/admin/dashboard: 0 violations (0 serious/critical)"
+                        },
+                        {
+                          "type": "axe",
+                          "description": "/admin/units: 0 violations (0 serious/critical)"
+                        },
+                        {
+                          "type": "axe",
+                          "description": "/admin/billing: 0 violations (0 serious/critical)"
+                        },
+                        {
+                          "type": "axe",
+                          "description": "/admin/transactions: 0 violations (0 serious/critical)"
+                        },
+                        {
+                          "type": "axe",
+                          "description": "/admin/settings: 0 violations (0 serious/critical)"
+                        },
+                        {
+                          "type": "axe",
+                          "description": "bill item dialog: 0 violations (0 serious/critical)"
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ec7f2364d688b3694180-5fbfe194845fbc37c3fd",
+              "file": "05-platform-a11y.spec.ts",
+              "line": 48,
+              "column": 3
+            },
+            {
+              "title": "A11Y-03 staff and resident screens",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "axe",
+                      "description": "/staff/enter-reading: 0 violations (0 serious/critical)"
+                    },
+                    {
+                      "type": "axe",
+                      "description": "/staff/generate-bills: 0 violations (0 serious/critical)"
+                    },
+                    {
+                      "type": "axe",
+                      "description": "/staff/monthly-bill-generation: 0 violations (0 serious/critical)"
+                    },
+                    {
+                      "type": "axe",
+                      "description": "/user/dashboard: 0 violations (0 serious/critical)"
+                    },
+                    {
+                      "type": "axe",
+                      "description": "/user/bills: 0 violations (0 serious/critical)"
+                    },
+                    {
+                      "type": "axe",
+                      "description": "/user/ledger: 0 violations (0 serious/critical)"
+                    },
+                    {
+                      "type": "axe",
+                      "description": "/user/bookings: 0 violations (0 serious/critical)"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 8680,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:25:19.104Z",
+                      "annotations": [
+                        {
+                          "type": "axe",
+                          "description": "/staff/enter-reading: 0 violations (0 serious/critical)"
+                        },
+                        {
+                          "type": "axe",
+                          "description": "/staff/generate-bills: 0 violations (0 serious/critical)"
+                        },
+                        {
+                          "type": "axe",
+                          "description": "/staff/monthly-bill-generation: 0 violations (0 serious/critical)"
+                        },
+                        {
+                          "type": "axe",
+                          "description": "/user/dashboard: 0 violations (0 serious/critical)"
+                        },
+                        {
+                          "type": "axe",
+                          "description": "/user/bills: 0 violations (0 serious/critical)"
+                        },
+                        {
+                          "type": "axe",
+                          "description": "/user/ledger: 0 violations (0 serious/critical)"
+                        },
+                        {
+                          "type": "axe",
+                          "description": "/user/bookings: 0 violations (0 serious/critical)"
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ec7f2364d688b3694180-6563910bf89a86975a9c",
+              "file": "05-platform-a11y.spec.ts",
+              "line": 61,
+              "column": 3
+            },
+            {
+              "title": "A11Y-04 keyboard: skip link and visible focus",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 924,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:25:27.796Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ec7f2364d688b3694180-af49246704e0b73a4945",
+              "file": "05-platform-a11y.spec.ts",
+              "line": 79,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Responsive layout",
+          "file": "05-platform-a11y.spec.ts",
+          "line": 89,
+          "column": 6,
+          "specs": [
+            {
+              "title": "RSP-01 mobile navigation drawer",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1236,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:25:28.728Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ec7f2364d688b3694180-815dae5c0c6a168acd4e",
+              "file": "05-platform-a11y.spec.ts",
+              "line": 92,
+              "column": 3
+            },
+            {
+              "title": "RSP-02 tables scroll horizontally instead of breaking the layout",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1002,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-27T04:25:29.972Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ec7f2364d688b3694180-54008621e2ae838d0272",
+              "file": "05-platform-a11y.spec.ts",
+              "line": 102,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-11-27T04:23:24.596Z",
+    "duration": 126871.931,
+    "expected": 59,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

@@ -1,7 +1,8 @@
 package com.example.metermestrobackend.service;
 
 import com.example.metermestrobackend.dto.NotificationDto;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -21,7 +22,8 @@ public class SseNotificationService {
     private static final Logger log = LoggerFactory.getLogger(SseNotificationService.class);
     // Stores SseEmitters per user ID. A user might have multiple tabs/devices.
     private final Map<String, List<SseEmitter>> emitters = new ConcurrentHashMap<>();
-    private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules(); // For JSON conversion
+    // Jackson 3: java.time support is built in and dates serialize as ISO-8601 strings by default.
+    private final JsonMapper objectMapper = JsonMapper.builder().build();
 
     // Use a dedicated thread pool for sending SSE messages to avoid blocking
     private final ExecutorService sseSenderExecutor = Executors.newCachedThreadPool();
@@ -58,7 +60,7 @@ public class SseNotificationService {
             String notificationJson;
             try {
                 notificationJson = objectMapper.writeValueAsString(notification);
-            } catch (IOException e) {
+            } catch (JacksonException e) {
                 log.error("Failed to serialize notification {} to JSON for user {}", notification.getId(), userId, e);
                 return;
             }

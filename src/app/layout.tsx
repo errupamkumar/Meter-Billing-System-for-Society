@@ -1,38 +1,33 @@
-import type { Metadata } from 'next';
-// Removed Geist font imports
-// import { GeistSans } from 'geist/font/sans';
-// import { GeistMono } from 'geist/font/mono';
+import type { Metadata, Viewport } from 'next';
+import { GeistSans } from 'geist/font/sans';
+import { GeistMono } from 'geist/font/mono';
+import { site } from '@/config/site';
+import { themeInitScript } from '@/components/layout/theme';
+import { Providers } from './providers';
 import './globals.css';
-import { Toaster } from '@/components/ui/toaster';
-import { Providers } from './providers'; // Import Providers
 
 export const metadata: Metadata = {
-  title: 'MeterMaestro',
-  description: 'Apartment Meter Reading & Billing Application',
+  title: { default: site.name, template: `%s · ${site.name}` },
+  description: site.tagline,
+  applicationName: site.name,
+  icons: { icon: '/icon.svg', apple: '/apple-touch-icon.png' },
 };
 
-// Removed font variables
-// const geistSans = GeistSans;
-// const geistMono = GeistMono;
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#fafafa' },
+    { media: '(prefers-color-scheme: dark)', color: '#141415' },
+  ],
+};
 
-// Add suppressHydrationWarning to the html tag
-// Add suppressHydrationWarning to the body tag as well
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning={true}>
-      {/* Use default Tailwind font class */}
-      <body
-        className={`antialiased font-sans`}
-        suppressHydrationWarning={true}
-      >
-        <Providers> {/* Wrap children with Providers */}
-          {children}
-          <Toaster />
-        </Providers>
+    <html lang="en-IN" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

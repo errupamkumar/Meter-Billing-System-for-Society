@@ -26,6 +26,7 @@ public class UserDashboardDto {
     private String currentBillId;
 
     // Unit Info (Denormalized for display)
+    private String unitId; // Added in the 2026 migration: lets the resident portal query its own ledger
     private String unitNumber;
     private String buildingName;
     private String complexName;

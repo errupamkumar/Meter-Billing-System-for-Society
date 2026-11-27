@@ -11,8 +11,8 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2026-06-28T16:24:58+0530",
-    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 21.0.9 (Azul Systems, Inc.)"
+    date = "2026-11-27T09:55:53+0530",
+    comments = "version: 1.6.3, compiler: javac, environment: Java 21.0.8 (Oracle Corporation)"
 )
 @Component
 public class MeterReadingMapperImpl implements MeterReadingMapper {
@@ -73,77 +73,42 @@ public class MeterReadingMapperImpl implements MeterReadingMapper {
     }
 
     private String meterReadingMeterId(MeterReading meterReading) {
-        if ( meterReading == null ) {
-            return null;
-        }
         Meter meter = meterReading.getMeter();
         if ( meter == null ) {
             return null;
         }
-        String id = meter.getId();
-        if ( id == null ) {
-            return null;
-        }
-        return id;
+        return meter.getId();
     }
 
     private String meterReadingMeterLocationDescription(MeterReading meterReading) {
-        if ( meterReading == null ) {
-            return null;
-        }
         Meter meter = meterReading.getMeter();
         if ( meter == null ) {
             return null;
         }
-        String locationDescription = meter.getLocationDescription();
-        if ( locationDescription == null ) {
-            return null;
-        }
-        return locationDescription;
+        return meter.getLocationDescription();
     }
 
     private Meter.MeterType meterReadingMeterType(MeterReading meterReading) {
-        if ( meterReading == null ) {
-            return null;
-        }
         Meter meter = meterReading.getMeter();
         if ( meter == null ) {
             return null;
         }
-        Meter.MeterType type = meter.getType();
-        if ( type == null ) {
-            return null;
-        }
-        return type;
+        return meter.getType();
     }
 
     private String meterReadingEnteredByUserId(MeterReading meterReading) {
-        if ( meterReading == null ) {
-            return null;
-        }
         User enteredByUser = meterReading.getEnteredByUser();
         if ( enteredByUser == null ) {
             return null;
         }
-        String id = enteredByUser.getId();
-        if ( id == null ) {
-            return null;
-        }
-        return id;
+        return enteredByUser.getId();
     }
 
     private String meterReadingEnteredByUserName(MeterReading meterReading) {
-        if ( meterReading == null ) {
-            return null;
-        }
         User enteredByUser = meterReading.getEnteredByUser();
         if ( enteredByUser == null ) {
             return null;
         }
-        String name = enteredByUser.getName();
-        if ( name == null ) {
-            return null;
-        }
-        return name;
+        return enteredByUser.getName();
     }
 }

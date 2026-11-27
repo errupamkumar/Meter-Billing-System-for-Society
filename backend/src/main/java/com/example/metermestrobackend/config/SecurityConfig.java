@@ -3,7 +3,8 @@ package com.example.metermestrobackend.config;
 import com.example.metermestrobackend.security.JwtRequestFilter;
 import com.example.metermestrobackend.service.UserDetailsServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.actuate.autoconfigure.security.servlet.EndpointRequest;
+import org.springframework.boot.security.autoconfigure.actuate.web.servlet.EndpointRequest;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -53,6 +54,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll() // Allow login requests
                         // Razorpay webhook is called by Razorpay (no JWT); it is authenticated by its signature instead.
                         .requestMatchers(HttpMethod.POST, "/api/payments/webhook").permitAll()
+                        // OpenAPI / Swagger UI (springdoc). Disable in production with
+                        // springdoc.api-docs.enabled=false and springdoc.swagger-ui.enabled=false.
+                        .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
 
                         // Actuator Endpoints Security:
                         // Require ADMIN role for all actuator endpoints except health and info
@@ -110,44 +114,29 @@ public class SecurityConfig {
         return authenticationConfiguration.getAuthenticationManager();
     }
 
-    // Bean to configure CORS settings
+    /**
+     * Allowed browser origins, from {@code app.cors.allowed-origins} (comma-separated). Entries containing
+     * {@code *} are treated as origin patterns (e.g. {@code https://*.cloudworkstations.dev}).
+     * Defaults match the pre-migration hard-coded list, so behaviour is unchanged unless overridden.
+     */
+    @Value("${app.cors.allowed-origins:http://localhost:9002,http://localhost:6000,http://localhost:3000,https://*.cloudworkstations.dev,https://*.googleusercontent.com}")
+    private List<String> allowedOrigins;
+
     @Bean
     CorsConfigurationSource corsConfigurationSource() {
-        log.info("Creating CORS Configuration Source Bean...");
         CorsConfiguration configuration = new CorsConfiguration();
-        // Define allowed origins - USE ENVIRONMENT VARIABLES IN PRODUCTION
-        List<String> allowedOrigins = Arrays.asList(
-                "http://localhost:9002", // Next.js default dev port
-                "http://localhost:6000", // IDX port
-                "http://localhost:3000", // IDX port
-                "https://*.cloudworkstations.dev", // Cloud Workstations domain pattern
-                "https://*.googleusercontent.com" // Needed for IDX preview?
-                // Add your production frontend URL here when deploying
-                // System.getenv("FRONTEND_URL")
-        );
-        log.info("CORS Allowed Origins: {}", allowedOrigins);
-        configuration.setAllowedOrigins(allowedOrigins);
-
-        // Explicitly list allowed methods, including OPTIONS
-        List<String> allowedMethods = Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS");
-        log.info("CORS Allowed Methods: {}", allowedMethods);
-        configuration.setAllowedMethods(allowedMethods);
-
-        // Explicitly list allowed headers
-        List<String> allowedHeaders = Arrays.asList("Authorization", "Cache-Control", "Content-Type", "Accept", "Origin", "X-Requested-With");
-        log.info("CORS Allowed Headers: {}", allowedHeaders);
-        configuration.setAllowedHeaders(allowedHeaders);
-
-        // Allow credentials (important for Authorization header with JWT)
-        configuration.setAllowCredentials(true);
-        log.info("CORS Allow Credentials: {}", configuration.getAllowCredentials());
-
+        List<String> exact = allowedOrigins.stream().map(String::trim).filter(o -> !o.isEmpty() && !o.contains("*")).toList();
+        List<String> patterns = allowedOrigins.stream().map(String::trim).filter(o -> o.contains("*")).toList();
+        configuration.setAllowedOrigins(exact);
+        configuration.setAllowedOriginPatterns(patterns);
+        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        configuration.setAllowedHeaders(Arrays.asList("Authorization", "Cache-Control", "Content-Type", "Accept", "Origin", "X-Requested-With"));
+        configuration.setAllowCredentials(true); // Authorization header with JWT
         configuration.setMaxAge(3600L); // Cache preflight requests for 1 hour
-        log.info("CORS Max Age: {}", configuration.getMaxAge());
+        log.info("CORS allowed origins: {} | patterns: {}", exact, patterns);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", configuration); // Apply CORS to all paths
-        log.info("CORS configuration registered for '/**'");
+        source.registerCorsConfiguration("/**", configuration);
         return source;
     }
 }

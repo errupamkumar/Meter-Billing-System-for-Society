@@ -13,8 +13,8 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2026-06-28T16:24:57+0530",
-    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 21.0.9 (Azul Systems, Inc.)"
+    date = "2026-11-27T09:55:52+0530",
+    comments = "version: 1.6.3, compiler: javac, environment: Java 21.0.8 (Oracle Corporation)"
 )
 @Component
 public class UnitMapperImpl implements UnitMapper {
@@ -79,39 +79,22 @@ public class UnitMapperImpl implements UnitMapper {
     }
 
     private String unitBuildingId(Unit unit) {
-        if ( unit == null ) {
-            return null;
-        }
         Building building = unit.getBuilding();
         if ( building == null ) {
             return null;
         }
-        String id = building.getId();
-        if ( id == null ) {
-            return null;
-        }
-        return id;
+        return building.getId();
     }
 
     private String unitBuildingName(Unit unit) {
-        if ( unit == null ) {
-            return null;
-        }
         Building building = unit.getBuilding();
         if ( building == null ) {
             return null;
         }
-        String name = building.getName();
-        if ( name == null ) {
-            return null;
-        }
-        return name;
+        return building.getName();
     }
 
     private String unitBuildingHousingComplexName(Unit unit) {
-        if ( unit == null ) {
-            return null;
-        }
         Building building = unit.getBuilding();
         if ( building == null ) {
             return null;
@@ -120,10 +103,6 @@ public class UnitMapperImpl implements UnitMapper {
         if ( housingComplex == null ) {
             return null;
         }
-        String name = housingComplex.getName();
-        if ( name == null ) {
-            return null;
-        }
-        return name;
+        return housingComplex.getName();
     }
 }

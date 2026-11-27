@@ -1,6 +1,13 @@
 package com.example.metermestrobackend.controller;
 
 import com.example.metermestrobackend.dto.PaymentDto;
+import com.example.metermestrobackend.dto.PaymentSearchCriteria;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.format.annotation.DateTimeFormat;
+import java.time.LocalDateTime;
 import com.example.metermestrobackend.dto.RecordPaymentRequestDto;
 import com.example.metermestrobackend.mapper.PaymentMapper;
 import com.example.metermestrobackend.model.Payment;
@@ -69,5 +76,22 @@ public class PaymentController {
          return ResponseEntity.ok(payments);
     }
 
-    // Add other endpoints as needed (e.g., get payment by ID, search)
+    /**
+     * Transaction history for the admin portal: paginated, newest first by default, all filters optional.
+     * Example: {@code GET /api/payments?paymentMode=Cash&startDate=2026-01-01T00:00:00&page=0&size=10}
+     */
+    @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
+    public ResponseEntity<Page<PaymentDto>> searchPayments(
+            @RequestParam(required = false) String userId,
+            @RequestParam(required = false) String receivedById,
+            @RequestParam(required = false) String billId,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate,
+            @RequestParam(required = false) String paymentMode,
+            @PageableDefault(size = 10, sort = "paymentDate", direction = Sort.Direction.DESC) Pageable pageable) {
+        PaymentSearchCriteria criteria = new PaymentSearchCriteria(userId, receivedById, billId, startDate, endDate, paymentMode);
+        log.info("GET /api/payments called with {} {}", criteria, pageable);
+        return ResponseEntity.ok(paymentService.searchPayments(criteria, pageable));
+    }
 }

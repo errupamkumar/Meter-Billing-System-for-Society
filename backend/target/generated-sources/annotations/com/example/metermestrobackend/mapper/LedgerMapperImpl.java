@@ -13,8 +13,8 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2026-06-28T16:24:57+0530",
-    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 21.0.9 (Azul Systems, Inc.)"
+    date = "2026-11-27T09:55:53+0530",
+    comments = "version: 1.6.3, compiler: javac, environment: Java 21.0.8 (Oracle Corporation)"
 )
 @Component
 public class LedgerMapperImpl implements LedgerMapper {
@@ -60,92 +60,50 @@ public class LedgerMapperImpl implements LedgerMapper {
     }
 
     private String ledgerEntryUserId(LedgerEntry ledgerEntry) {
-        if ( ledgerEntry == null ) {
-            return null;
-        }
         User user = ledgerEntry.getUser();
         if ( user == null ) {
             return null;
         }
-        String id = user.getId();
-        if ( id == null ) {
-            return null;
-        }
-        return id;
+        return user.getId();
     }
 
     private String ledgerEntryUserName(LedgerEntry ledgerEntry) {
-        if ( ledgerEntry == null ) {
-            return null;
-        }
         User user = ledgerEntry.getUser();
         if ( user == null ) {
             return null;
         }
-        String name = user.getName();
-        if ( name == null ) {
-            return null;
-        }
-        return name;
+        return user.getName();
     }
 
     private String ledgerEntryUnitId(LedgerEntry ledgerEntry) {
-        if ( ledgerEntry == null ) {
-            return null;
-        }
         Unit unit = ledgerEntry.getUnit();
         if ( unit == null ) {
             return null;
         }
-        String id = unit.getId();
-        if ( id == null ) {
-            return null;
-        }
-        return id;
+        return unit.getId();
     }
 
     private String ledgerEntryUnitNumber(LedgerEntry ledgerEntry) {
-        if ( ledgerEntry == null ) {
-            return null;
-        }
         Unit unit = ledgerEntry.getUnit();
         if ( unit == null ) {
             return null;
         }
-        String number = unit.getNumber();
-        if ( number == null ) {
-            return null;
-        }
-        return number;
+        return unit.getNumber();
     }
 
     private String ledgerEntryRelatedBillId(LedgerEntry ledgerEntry) {
-        if ( ledgerEntry == null ) {
-            return null;
-        }
         Bill relatedBill = ledgerEntry.getRelatedBill();
         if ( relatedBill == null ) {
             return null;
         }
-        String id = relatedBill.getId();
-        if ( id == null ) {
-            return null;
-        }
-        return id;
+        return relatedBill.getId();
     }
 
     private String ledgerEntryRelatedPaymentId(LedgerEntry ledgerEntry) {
-        if ( ledgerEntry == null ) {
-            return null;
-        }
         Payment relatedPayment = ledgerEntry.getRelatedPayment();
         if ( relatedPayment == null ) {
             return null;
         }
-        String id = relatedPayment.getId();
-        if ( id == null ) {
-            return null;
-        }
-        return id;
+        return relatedPayment.getId();
     }
 }

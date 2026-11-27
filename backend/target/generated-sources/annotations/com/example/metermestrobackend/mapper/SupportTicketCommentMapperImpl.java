@@ -12,8 +12,8 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2026-06-28T16:24:56+0530",
-    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 21.0.9 (Azul Systems, Inc.)"
+    date = "2026-11-27T09:55:52+0530",
+    comments = "version: 1.6.3, compiler: javac, environment: Java 21.0.8 (Oracle Corporation)"
 )
 @Component
 public class SupportTicketCommentMapperImpl implements SupportTicketCommentMapper {
@@ -64,47 +64,26 @@ public class SupportTicketCommentMapperImpl implements SupportTicketCommentMappe
     }
 
     private String commentSupportTicketId(SupportTicketComment supportTicketComment) {
-        if ( supportTicketComment == null ) {
-            return null;
-        }
         SupportTicket supportTicket = supportTicketComment.getSupportTicket();
         if ( supportTicket == null ) {
             return null;
         }
-        String id = supportTicket.getId();
-        if ( id == null ) {
-            return null;
-        }
-        return id;
+        return supportTicket.getId();
     }
 
     private String commentCommenterId(SupportTicketComment supportTicketComment) {
-        if ( supportTicketComment == null ) {
-            return null;
-        }
         User commenter = supportTicketComment.getCommenter();
         if ( commenter == null ) {
             return null;
         }
-        String id = commenter.getId();
-        if ( id == null ) {
-            return null;
-        }
-        return id;
+        return commenter.getId();
     }
 
     private String commentCommenterName(SupportTicketComment supportTicketComment) {
-        if ( supportTicketComment == null ) {
-            return null;
-        }
         User commenter = supportTicketComment.getCommenter();
         if ( commenter == null ) {
             return null;
         }
-        String name = commenter.getName();
-        if ( name == null ) {
-            return null;
-        }
-        return name;
+        return commenter.getName();
     }
 }

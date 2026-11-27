@@ -10,8 +10,8 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2026-06-28T16:24:58+0530",
-    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 21.0.9 (Azul Systems, Inc.)"
+    date = "2026-11-27T09:55:53+0530",
+    comments = "version: 1.6.3, compiler: javac, environment: Java 21.0.8 (Oracle Corporation)"
 )
 @Component
 public class ApiKeyMapperImpl implements ApiKeyMapper {
@@ -56,32 +56,18 @@ public class ApiKeyMapperImpl implements ApiKeyMapper {
     }
 
     private String apiKeyUserId(ApiKey apiKey) {
-        if ( apiKey == null ) {
-            return null;
-        }
         User user = apiKey.getUser();
         if ( user == null ) {
             return null;
         }
-        String id = user.getId();
-        if ( id == null ) {
-            return null;
-        }
-        return id;
+        return user.getId();
     }
 
     private String apiKeyUserName(ApiKey apiKey) {
-        if ( apiKey == null ) {
-            return null;
-        }
         User user = apiKey.getUser();
         if ( user == null ) {
             return null;
         }
-        String name = user.getName();
-        if ( name == null ) {
-            return null;
-        }
-        return name;
+        return user.getName();
     }
 }

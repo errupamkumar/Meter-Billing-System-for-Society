@@ -12,8 +12,8 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2026-06-28T16:24:56+0530",
-    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 21.0.9 (Azul Systems, Inc.)"
+    date = "2026-11-27T09:55:52+0530",
+    comments = "version: 1.6.3, compiler: javac, environment: Java 21.0.8 (Oracle Corporation)"
 )
 @Component
 public class SupportTicketMapperImpl implements SupportTicketMapper {
@@ -78,62 +78,34 @@ public class SupportTicketMapperImpl implements SupportTicketMapper {
     }
 
     private String supportTicketResidentId(SupportTicket supportTicket) {
-        if ( supportTicket == null ) {
-            return null;
-        }
         User resident = supportTicket.getResident();
         if ( resident == null ) {
             return null;
         }
-        String id = resident.getId();
-        if ( id == null ) {
-            return null;
-        }
-        return id;
+        return resident.getId();
     }
 
     private String supportTicketResidentName(SupportTicket supportTicket) {
-        if ( supportTicket == null ) {
-            return null;
-        }
         User resident = supportTicket.getResident();
         if ( resident == null ) {
             return null;
         }
-        String name = resident.getName();
-        if ( name == null ) {
-            return null;
-        }
-        return name;
+        return resident.getName();
     }
 
     private String supportTicketAssignedStaffId(SupportTicket supportTicket) {
-        if ( supportTicket == null ) {
-            return null;
-        }
         User assignedStaff = supportTicket.getAssignedStaff();
         if ( assignedStaff == null ) {
             return null;
         }
-        String id = assignedStaff.getId();
-        if ( id == null ) {
-            return null;
-        }
-        return id;
+        return assignedStaff.getId();
     }
 
     private String supportTicketAssignedStaffName(SupportTicket supportTicket) {
-        if ( supportTicket == null ) {
-            return null;
-        }
         User assignedStaff = supportTicket.getAssignedStaff();
         if ( assignedStaff == null ) {
             return null;
         }
-        String name = assignedStaff.getName();
-        if ( name == null ) {
-            return null;
-        }
-        return name;
+        return assignedStaff.getName();
     }
 }

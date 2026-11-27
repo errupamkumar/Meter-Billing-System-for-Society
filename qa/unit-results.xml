@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="56" failures="0" errors="0" time="0.2571573">
+    <testsuite name="tests/unit/api.test.ts" timestamp="2026-11-27T04:26:52.825Z" hostname="LAPTOP-1H243PKR" tests="11" failures="0" errors="0" skipped="0" time="0.0094865">
+        <testcase classname="tests/unit/api.test.ts" name="getErrorMessage &gt; uses the backend ErrorResponse message" time="0.0022459">
+        </testcase>
+        <testcase classname="tests/unit/api.test.ts" name="getErrorMessage &gt; prefers the first field validation error" time="0.0004061">
+        </testcase>
+        <testcase classname="tests/unit/api.test.ts" name="getErrorMessage &gt; uses plain-text bodies" time="0.0001943">
+        </testcase>
+        <testcase classname="tests/unit/api.test.ts" name="getErrorMessage &gt; explains network failures" time="0.0004774">
+        </testcase>
+        <testcase classname="tests/unit/api.test.ts" name="getErrorMessage &gt; falls back for empty 5xx bodies (e.g. bill generation)" time="0.0002109">
+        </testcase>
+        <testcase classname="tests/unit/api.test.ts" name="getErrorMessage &gt; maps 403 to a permission message" time="0.0002334">
+        </testcase>
+        <testcase classname="tests/unit/api.test.ts" name="getErrorMessage &gt; reads the status" time="0.0003652">
+        </testcase>
+        <testcase classname="tests/unit/api.test.ts" name="normalizePage &gt; reads the Spring Data page shape the backend sends today" time="0.0011551">
+        </testcase>
+        <testcase classname="tests/unit/api.test.ts" name="normalizePage &gt; also reads the VIA_DTO shape, so a future Spring Data setting does not break the UI" time="0.0012438">
+        </testcase>
+        <testcase classname="tests/unit/api.test.ts" name="normalizePage &gt; wraps plain arrays and handles empty bodies" time="0.0003801">
+        </testcase>
+        <testcase classname="tests/unit/api.test.ts" name="cleanParams &gt; drops empty filters so they are not sent as ?x=" time="0.0005636">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/business-rules.test.ts" timestamp="2026-11-27T04:26:52.829Z" hostname="LAPTOP-1H243PKR" tests="13" failures="0" errors="0" skipped="0" time="0.0106979">
+        <testcase classname="tests/unit/business-rules.test.ts" name="pickBillToPay (resident payment page) &gt; uses the bill in the link when billId and amount are both given" time="0.0016688">
+        </testcase>
+        <testcase classname="tests/unit/business-rules.test.ts" name="pickBillToPay (resident payment page) &gt; returns nothing for an unknown linked bill" time="0.0002652">
+        </testcase>
+        <testcase classname="tests/unit/business-rules.test.ts" name="pickBillToPay (resident payment page) &gt; otherwise picks the most recently due bill that is not paid, cancelled or draft" time="0.0009884">
+        </testcase>
+        <testcase classname="tests/unit/business-rules.test.ts" name="pickBillToPay (resident payment page) &gt; breaks due-date ties by bill date" time="0.0002991">
+        </testcase>
+        <testcase classname="tests/unit/business-rules.test.ts" name="pickBillToPay (resident payment page) &gt; returns nothing when everything is settled" time="0.0001406">
+        </testcase>
+        <testcase classname="tests/unit/business-rules.test.ts" name="payable statuses and labels &gt; matches v1: generated, sent, overdue and partially paid bills can be paid" time="0.0005834">
+        </testcase>
+        <testcase classname="tests/unit/business-rules.test.ts" name="payable statuses and labels &gt; shows generated and sent bills to residents as &quot;Due&quot;" time="0.0003405">
+        </testcase>
+        <testcase classname="tests/unit/business-rules.test.ts" name="calculateUsage (resident usage history) &gt; computes usage and days between consecutive readings, newest first" time="0.0017466">
+        </testcase>
+        <testcase classname="tests/unit/business-rules.test.ts" name="calculateUsage (resident usage history) &gt; does not report negative usage for a lower (flagged) reading" time="0.0005383">
+        </testcase>
+        <testcase classname="tests/unit/business-rules.test.ts" name="calculateUsage (resident usage history) &gt; accepts BigDecimal strings" time="0.0004346">
+        </testcase>
+        <testcase classname="tests/unit/business-rules.test.ts" name="calculateUsage (resident usage history) &gt; builds an oldest-first chart series labelled by billing period" time="0.0014669">
+        </testcase>
+        <testcase classname="tests/unit/business-rules.test.ts" name="billing period defaults &gt; defaults to the previous month, across a year boundary" time="0.0002095">
+        </testcase>
+        <testcase classname="tests/unit/business-rules.test.ts" name="billing period defaults &gt; offers this year and the four before" time="0.0001461">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/components.test.tsx" timestamp="2026-11-27T04:26:52.832Z" hostname="LAPTOP-1H243PKR" tests="7" failures="0" errors="0" skipped="0" time="0.2097059">
+        <testcase classname="tests/unit/components.test.tsx" name="StatusBadge &gt; renders the configured label" time="0.0333587">
+        </testcase>
+        <testcase classname="tests/unit/components.test.tsx" name="StatusBadge &gt; humanizes statuses without a custom label" time="0.0044572">
+        </testcase>
+        <testcase classname="tests/unit/components.test.tsx" name="StatusBadge &gt; shows a dash for missing values" time="0.0026998">
+        </testcase>
+        <testcase classname="tests/unit/components.test.tsx" name="DataTable &gt; renders headers and rows" time="0.142868">
+        </testcase>
+        <testcase classname="tests/unit/components.test.tsx" name="DataTable &gt; renders the empty state" time="0.0030791">
+        </testcase>
+        <testcase classname="tests/unit/components.test.tsx" name="DataTable &gt; renders an error state with retry" time="0.0210499">
+        </testcase>
+        <testcase classname="tests/unit/components.test.tsx" name="matchesQuery &gt; matches case-insensitively across fields and ignores empty queries" time="0.0004105">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/format.test.ts" timestamp="2026-11-27T04:26:52.833Z" hostname="LAPTOP-1H243PKR" tests="13" failures="0" errors="0" skipped="0" time="0.0145493">
+        <testcase classname="tests/unit/format.test.ts" name="toNumber &gt; accepts BigDecimal values sent as numbers or strings" time="0.0021838">
+        </testcase>
+        <testcase classname="tests/unit/format.test.ts" name="toNumber &gt; returns null for missing or invalid values" time="0.0004651">
+        </testcase>
+        <testcase classname="tests/unit/format.test.ts" name="formatCurrency &gt; formats INR with Indian digit grouping" time="0.0009916">
+        </testcase>
+        <testcase classname="tests/unit/format.test.ts" name="formatCurrency &gt; uses an em dash for missing values" time="0.000444">
+        </testcase>
+        <testcase classname="tests/unit/format.test.ts" name="formatNumber &gt; caps fraction digits" time="0.0006155">
+        </testcase>
+        <testcase classname="tests/unit/format.test.ts" name="parseDate &gt; reads Java LocalDate as a local calendar date (no time-zone shift)" time="0.0020516">
+        </testcase>
+        <testcase classname="tests/unit/format.test.ts" name="parseDate &gt; reads LocalDateTime values" time="0.000954">
+        </testcase>
+        <testcase classname="tests/unit/format.test.ts" name="parseDate &gt; rejects garbage" time="0.0002844">
+        </testcase>
+        <testcase classname="tests/unit/format.test.ts" name="date and period labels &gt; formats dates consistently" time="0.0018937">
+        </testcase>
+        <testcase classname="tests/unit/format.test.ts" name="date and period labels &gt; formats billing periods" time="0.0005782">
+        </testcase>
+        <testcase classname="tests/unit/format.test.ts" name="date and period labels &gt; round-trips ISO dates" time="0.000292">
+        </testcase>
+        <testcase classname="tests/unit/format.test.ts" name="humanize and initials &gt; turns enums into sentence case" time="0.000194">
+        </testcase>
+        <testcase classname="tests/unit/format.test.ts" name="humanize and initials &gt; builds avatar initials" time="0.0002099">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/navigation-session.test.ts" timestamp="2026-11-27T04:26:52.836Z" hostname="LAPTOP-1H243PKR" tests="12" failures="0" errors="0" skipped="0" time="0.0127177">
+        <testcase classname="tests/unit/navigation-session.test.ts" name="portal navigation &gt; hides items whose society module is disabled" time="0.003097">
+        </testcase>
+        <testcase classname="tests/unit/navigation-session.test.ts" name="portal navigation &gt; drops a group that ends up empty" time="0.000482">
+        </testcase>
+        <testcase classname="tests/unit/navigation-session.test.ts" name="portal navigation &gt; shows the Societies page to the platform super-admin only" time="0.0003106">
+        </testcase>
+        <testcase classname="tests/unit/navigation-session.test.ts" name="portal navigation &gt; marks the active item, with the portal home matching exactly" time="0.001198">
+        </testcase>
+        <testcase classname="tests/unit/navigation-session.test.ts" name="portal navigation &gt; sends each portal to its own notifications page (v1 sent everyone to /user)" time="0.0002405">
+        </testcase>
+        <testcase classname="tests/unit/navigation-session.test.ts" name="portal navigation &gt; every nav link points inside its portal" time="0.0011152">
+        </testcase>
+        <testcase classname="tests/unit/navigation-session.test.ts" name="session &gt; stores the full identity under the v1 storage keys" time="0.0015882">
+        </testcase>
+        <testcase classname="tests/unit/navigation-session.test.ts" name="session &gt; ignores the literal strings &quot;undefined&quot; and &quot;null&quot; left by v1" time="0.0003514">
+        </testcase>
+        <testcase classname="tests/unit/navigation-session.test.ts" name="session &gt; requires a known portal role" time="0.0006689">
+        </testcase>
+        <testcase classname="tests/unit/navigation-session.test.ts" name="session &gt; clears everything on sign-out" time="0.0005267">
+        </testcase>
+        <testcase classname="tests/unit/navigation-session.test.ts" name="session &gt; decodes JWT payloads and tolerates garbage" time="0.0002881">
+        </testcase>
+        <testcase classname="tests/unit/navigation-session.test.ts" name="session &gt; routes each role to its portal home" time="0.0007898">
+        </testcase>
+    </testsuite>
+</testsuites>

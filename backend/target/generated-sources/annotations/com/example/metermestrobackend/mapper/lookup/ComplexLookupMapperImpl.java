@@ -10,8 +10,8 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2026-06-28T16:24:57+0530",
-    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 21.0.9 (Azul Systems, Inc.)"
+    date = "2026-11-27T09:55:53+0530",
+    comments = "version: 1.6.3, compiler: javac, environment: Java 21.0.8 (Oracle Corporation)"
 )
 @Component
 public class ComplexLookupMapperImpl implements ComplexLookupMapper {
@@ -66,17 +66,10 @@ public class ComplexLookupMapperImpl implements ComplexLookupMapper {
     }
 
     private String complexRealEstateCompanyId(HousingComplex housingComplex) {
-        if ( housingComplex == null ) {
-            return null;
-        }
         RealEstateCompany realEstateCompany = housingComplex.getRealEstateCompany();
         if ( realEstateCompany == null ) {
             return null;
         }
-        String id = realEstateCompany.getId();
-        if ( id == null ) {
-            return null;
-        }
-        return id;
+        return realEstateCompany.getId();
     }
 }

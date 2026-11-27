@@ -23,8 +23,17 @@ public class RequestLoggingFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
 
+        // Server-Sent Events must not be buffered: the caching wrapper flushed the stream (with a fixed
+        // Content-Length) as soon as the first dispatch returned, closing every SSE connection after its
+        // first event. Browsers then reconnected every 3 s and the server leaked an emitter each time.
+        if (isEventStream(request)) {
+            log.info(">> Stream Start: {} {}", request.getMethod(), request.getRequestURI());
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         // Wrap request and response to allow reading content multiple times
-        ContentCachingRequestWrapper wrappedRequest = new ContentCachingRequestWrapper(request);
+        ContentCachingRequestWrapper wrappedRequest = new ContentCachingRequestWrapper(request, 16 * 1024); // Spring 7 requires an explicit cache limit; bodies are not logged
         ContentCachingResponseWrapper wrappedResponse = new ContentCachingResponseWrapper(response);
 
         long startTime = System.currentTimeMillis();
@@ -94,6 +103,12 @@ public class RequestLoggingFilter extends OncePerRequestFilter {
             }
         }
         return "";
+    }
+
+    private static boolean isEventStream(HttpServletRequest request) {
+        String accept = request.getHeader("Accept");
+        return request.getRequestURI().endsWith("/notifications/stream")
+                || (accept != null && accept.contains("text/event-stream"));
     }
 
     // Ensure this filter doesn't log actuator endpoints if desired (or apply conditional logging)

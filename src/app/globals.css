@@ -1,98 +1,202 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+@import 'tw-animate-css';
 
-/* Remove Geist font variable */
 /*
-body {
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
-}
-*/
+ * MeterMaestro design tokens (Tailwind CSS 4, CSS-first config).
+ *
+ * Direction (see docs/UI-UX-GUIDE.md):
+ *   Product   — billing, meter readings and community operations for housing societies in India
+ *   Character — precise, calm, ledger-like
+ *   World     — utility meters, paper bills, account statements; one brand teal (kept from v1)
+ *   Signature — identifiers (meter serials, bill numbers) set in Geist Mono on a hairline tag
+ *
+ * Rules: graphite neutral ramp, three text roles, one accent used sparingly, hairline borders at
+ * ~8% of the text colour, 4px spacing grid, radii 6/8/12/14, one easing curve, no gradients/glows.
+ */
 
-@layer base {
-  :root {
-    --background: 207 88% 94%; /* Light Blue */
-    --foreground: 200 15% 40%; /* Darker Gray */
-    --card: 0 0% 100%; /* White */
-    --card-foreground: 200 15% 40%; /* Darker Gray */
-    --popover: 0 0% 100%; /* White */
-    --popover-foreground: 200 15% 40%; /* Darker Gray */
-    --primary: 174 100% 29%; /* Teal */
-    --primary-foreground: 0 0% 100%; /* White */
-    --secondary: 200 15% 85%; /* Lighter Gray */
-    --secondary-foreground: 174 100% 20%; /* Darker Teal */
-    --muted: 200 15% 90%; /* Even lighter Gray */
-    --muted-foreground: 200 15% 55%; /* Slightly lighter Gray */
-    --accent: 210 90% 60%; /* Brighter Blue */
-    --accent-foreground: 0 0% 100%; /* White */
-    --destructive: 0 84.2% 60.2%; /* Default Red */
-    --destructive-foreground: 0 0% 98%; /* Default White */
-    --border: 200 15% 80%; /* Gray border */
-    --input: 200 15% 80%; /* Gray input border */
-    --ring: 174 100% 29%; /* Teal ring */
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
-    --radius: 0.5rem;
-    --sidebar-background: 200 15% 96%; /* Very light gray/off-white */
-    --sidebar-foreground: 200 15% 30%; /* Dark Gray */
-    --sidebar-primary: 174 100% 29%; /* Teal */
-    --sidebar-primary-foreground: 0 0% 100%; /* White */
-    --sidebar-accent: 174 100% 35%; /* Slightly lighter Teal */
-    --sidebar-accent-foreground: 0 0% 100%; /* White */
-    --sidebar-border: 200 15% 85%; /* Lighter Gray border */
-    --sidebar-ring: 174 100% 29%; /* Teal ring */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, 'SFMono-Regular', monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-subtle: var(--subtle);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--card);
+  --color-popover-foreground: var(--foreground);
+  --color-muted: var(--raised);
+  --color-raised: var(--raised);
+  --color-hover: var(--hover);
+  --color-selected: var(--selected);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: #ffffff;
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.05);
+  --shadow-float: 0 8px 24px rgb(0 0 0 / 0.08), 0 1px 2px rgb(0 0 0 / 0.04);
+
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-enter: enter 360ms var(--ease-soft) both;
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
-  .dark {
-    --background: 200 15% 10%; /* Dark Gray-Blue */
-    --foreground: 207 88% 90%; /* Lighter Blue-Gray */
-    --card: 200 15% 15%; /* Slightly lighter Dark Gray-Blue */
-    --card-foreground: 207 88% 90%; /* Lighter Blue-Gray */
-    --popover: 200 15% 10%; /* Dark Gray-Blue */
-    --popover-foreground: 207 88% 90%; /* Lighter Blue-Gray */
-    --primary: 174 100% 35%; /* Teal */
-    --primary-foreground: 0 0% 10%; /* Dark Text */
-    --secondary: 200 15% 25%; /* Medium Gray-Blue */
-    --secondary-foreground: 207 88% 90%; /* Lighter Blue-Gray */
-    --muted: 200 15% 20%; /* Darker muted Gray-Blue */
-    --muted-foreground: 200 15% 60%; /* Lighter Gray-Blue */
-    --accent: 210 90% 50%; /* Medium Blue */
-    --accent-foreground: 0 0% 100%; /* White */
-    --destructive: 0 62.8% 30.6%; /* Default Dark Red */
-    --destructive-foreground: 0 0% 98%; /* Default White */
-    --border: 200 15% 25%; /* Medium Gray-Blue border */
-    --input: 200 15% 25%; /* Medium Gray-Blue input border */
-    --ring: 174 100% 35%; /* Teal ring */
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
-    --sidebar-background: 200 15% 13%; /* Slightly darker Gray-Blue */
-    --sidebar-foreground: 207 88% 90%; /* Lighter Blue-Gray */
-    --sidebar-primary: 174 100% 35%; /* Teal */
-    --sidebar-primary-foreground: 0 0% 10%; /* Dark Text */
-    --sidebar-accent: 174 100% 30%; /* Slightly Darker Teal */
-    --sidebar-accent-foreground: 0 0% 100%; /* White */
-    --sidebar-border: 200 15% 25%; /* Medium Gray-Blue border */
-    --sidebar-ring: 174 100% 35%; /* Teal ring */
-  }
+}
+
+:root {
+  /* Graphite light ramp */
+  --background: #fafafa;
+  --card: #ffffff;
+  --raised: #f4f4f5;
+  --hover: rgb(23 23 23 / 0.04);
+  --selected: rgb(23 23 23 / 0.06);
+  --foreground: #171717;
+  --subtle: #525252;
+  --muted-foreground: #6b6b6b;
+  --border: rgb(23 23 23 / 0.08);
+  --input: rgb(23 23 23 / 0.16);
+
+  /* Brand teal (v1 theme colour #009688, darkened to 4.5:1+ for text and white-on-teal) */
+  --primary: #0f766e;
+  --primary-hover: #115e59;
+  --primary-foreground: #ffffff;
+  --primary-soft: rgb(15 118 110 / 0.08);
+  --ring: #0f766e;
+
+  --destructive: #dc2626;
+  --success: #15803d;
+  --warning: #b45309;
+  --info: #1d4ed8;
+
+  color-scheme: light;
+}
+
+.dark {
+  /* Graphite dark ramp: depth from surface steps, not shadows */
+  --background: #141415;
+  --card: #19191b;
+  --raised: #232325;
+  --hover: rgb(237 237 237 / 0.05);
+  --selected: rgb(237 237 237 / 0.08);
+  --foreground: #ededed;
+  --subtle: #a1a1a6;
+  --muted-foreground: #85858b;
+  --border: rgb(237 237 237 / 0.08);
+  --input: rgb(237 237 237 / 0.16);
+
+  --primary: #2dd4bf;
+  --primary-hover: #5eead4;
+  --primary-foreground: #0b1f1d;
+  --primary-soft: rgb(45 212 191 / 0.1);
+  --ring: #2dd4bf;
+
+  --destructive: #e5484d;
+  --success: #4cc38a;
+  --warning: #f5a524;
+  --info: #7aa7ff;
+
+  --shadow-card: none;
+  color-scheme: dark;
 }
 
 @layer base {
   * {
-    @apply border-border;
+    border-color: var(--border);
   }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
-    @apply bg-background text-foreground;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 20px;
+    font-feature-settings: 'cv11';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 500;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--primary-soft);
+  }
+
+  /* Native date/time inputs follow the theme */
+  input[type='date']::-webkit-calendar-picker-indicator,
+  input[type='datetime-local']::-webkit-calendar-picker-indicator {
+    opacity: 0.6;
+    cursor: pointer;
+  }
+  .dark input[type='date']::-webkit-calendar-picker-indicator,
+  .dark input[type='datetime-local']::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 1ms !important;
+      transition-duration: 1ms !important;
+    }
   }
 }
 
-/* Basic print utility class */
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Printing bills and ledgers: hide the app chrome, keep the document */
 @media print {
   .no-print {
     display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .print-surface {
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
   }
 }

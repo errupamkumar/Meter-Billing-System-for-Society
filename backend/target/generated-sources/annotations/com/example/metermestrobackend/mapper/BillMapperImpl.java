@@ -18,8 +18,8 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2026-06-28T16:24:57+0530",
-    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 21.0.9 (Azul Systems, Inc.)"
+    date = "2026-11-27T09:55:52+0530",
+    comments = "version: 1.6.3, compiler: javac, environment: Java 21.0.8 (Oracle Corporation)"
 )
 @Component
 public class BillMapperImpl implements BillMapper {
@@ -144,39 +144,22 @@ public class BillMapperImpl implements BillMapper {
     }
 
     private String billUnitId(Bill bill) {
-        if ( bill == null ) {
-            return null;
-        }
         Unit unit = bill.getUnit();
         if ( unit == null ) {
             return null;
         }
-        String id = unit.getId();
-        if ( id == null ) {
-            return null;
-        }
-        return id;
+        return unit.getId();
     }
 
     private Building billUnitBuilding(Bill bill) {
-        if ( bill == null ) {
-            return null;
-        }
         Unit unit = bill.getUnit();
         if ( unit == null ) {
             return null;
         }
-        Building building = unit.getBuilding();
-        if ( building == null ) {
-            return null;
-        }
-        return building;
+        return unit.getBuilding();
     }
 
     private HousingComplex billUnitBuildingHousingComplex(Bill bill) {
-        if ( bill == null ) {
-            return null;
-        }
         Unit unit = bill.getUnit();
         if ( unit == null ) {
             return null;
@@ -185,17 +168,10 @@ public class BillMapperImpl implements BillMapper {
         if ( building == null ) {
             return null;
         }
-        HousingComplex housingComplex = building.getHousingComplex();
-        if ( housingComplex == null ) {
-            return null;
-        }
-        return housingComplex;
+        return building.getHousingComplex();
     }
 
     private RealEstateCompany billUnitBuildingHousingComplexRealEstateCompany(Bill bill) {
-        if ( bill == null ) {
-            return null;
-        }
         Unit unit = bill.getUnit();
         if ( unit == null ) {
             return null;
@@ -208,10 +184,6 @@ public class BillMapperImpl implements BillMapper {
         if ( housingComplex == null ) {
             return null;
         }
-        RealEstateCompany realEstateCompany = housingComplex.getRealEstateCompany();
-        if ( realEstateCompany == null ) {
-            return null;
-        }
-        return realEstateCompany;
+        return housingComplex.getRealEstateCompany();
     }
 }

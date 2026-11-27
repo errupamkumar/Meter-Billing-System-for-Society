@@ -12,8 +12,8 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2026-06-28T16:24:56+0530",
-    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 21.0.9 (Azul Systems, Inc.)"
+    date = "2026-11-27T09:55:52+0530",
+    comments = "version: 1.6.3, compiler: javac, environment: Java 21.0.8 (Oracle Corporation)"
 )
 @Component
 public class MeterMapperImpl implements MeterMapper {
@@ -78,77 +78,42 @@ public class MeterMapperImpl implements MeterMapper {
     }
 
     private String meterBuildingId(Meter meter) {
-        if ( meter == null ) {
-            return null;
-        }
         Building building = meter.getBuilding();
         if ( building == null ) {
             return null;
         }
-        String id = building.getId();
-        if ( id == null ) {
-            return null;
-        }
-        return id;
+        return building.getId();
     }
 
     private String meterComplexId(Meter meter) {
-        if ( meter == null ) {
-            return null;
-        }
         HousingComplex complex = meter.getComplex();
         if ( complex == null ) {
             return null;
         }
-        String id = complex.getId();
-        if ( id == null ) {
-            return null;
-        }
-        return id;
+        return complex.getId();
     }
 
     private String meterUnitNumber(Meter meter) {
-        if ( meter == null ) {
-            return null;
-        }
         Unit unit = meter.getUnit();
         if ( unit == null ) {
             return null;
         }
-        String number = unit.getNumber();
-        if ( number == null ) {
-            return null;
-        }
-        return number;
+        return unit.getNumber();
     }
 
     private String meterBuildingName(Meter meter) {
-        if ( meter == null ) {
-            return null;
-        }
         Building building = meter.getBuilding();
         if ( building == null ) {
             return null;
         }
-        String name = building.getName();
-        if ( name == null ) {
-            return null;
-        }
-        return name;
+        return building.getName();
     }
 
     private String meterComplexName(Meter meter) {
-        if ( meter == null ) {
-            return null;
-        }
         HousingComplex complex = meter.getComplex();
         if ( complex == null ) {
             return null;
         }
-        String name = complex.getName();
-        if ( name == null ) {
-            return null;
-        }
-        return name;
+        return complex.getName();
     }
 }

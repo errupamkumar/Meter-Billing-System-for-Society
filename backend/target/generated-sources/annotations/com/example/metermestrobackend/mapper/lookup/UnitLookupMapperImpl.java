@@ -11,8 +11,8 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2026-06-28T16:24:54+0530",
-    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 21.0.9 (Azul Systems, Inc.)"
+    date = "2026-11-27T09:55:52+0530",
+    comments = "version: 1.6.3, compiler: javac, environment: Java 21.0.8 (Oracle Corporation)"
 )
 @Component
 public class UnitLookupMapperImpl implements UnitLookupMapper {
@@ -63,47 +63,26 @@ public class UnitLookupMapperImpl implements UnitLookupMapper {
     }
 
     private String unitWithResidentUnitId(LookupService.UnitWithResident unitWithResident) {
-        if ( unitWithResident == null ) {
-            return null;
-        }
         Unit unit = unitWithResident.unit();
         if ( unit == null ) {
             return null;
         }
-        String id = unit.getId();
-        if ( id == null ) {
-            return null;
-        }
-        return id;
+        return unit.getId();
     }
 
     private String unitWithResidentUnitNumber(LookupService.UnitWithResident unitWithResident) {
-        if ( unitWithResident == null ) {
-            return null;
-        }
         Unit unit = unitWithResident.unit();
         if ( unit == null ) {
             return null;
         }
-        String number = unit.getNumber();
-        if ( number == null ) {
-            return null;
-        }
-        return number;
+        return unit.getNumber();
     }
 
     private BigDecimal unitWithResidentUnitAreaSqFt(LookupService.UnitWithResident unitWithResident) {
-        if ( unitWithResident == null ) {
-            return null;
-        }
         Unit unit = unitWithResident.unit();
         if ( unit == null ) {
             return null;
         }
-        BigDecimal areaSqFt = unit.getAreaSqFt();
-        if ( areaSqFt == null ) {
-            return null;
-        }
-        return areaSqFt;
+        return unit.getAreaSqFt();
     }
 }

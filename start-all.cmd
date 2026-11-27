@@ -7,4 +7,7 @@ echo.
 echo   Backend:  http://localhost:8080
 echo   Frontend: http://localhost:9002
 echo.
+echo First run on an empty database? When the backend is up, load demo data with:
+echo   npm run seed:demo
+echo.
 echo Close each window (or press Ctrl+C in it) to stop that service.

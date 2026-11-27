@@ -12,7 +12,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.resttestclient.TestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
@@ -28,10 +29,12 @@ import static org.junit.jupiter.api.Assertions.*;
  * logs in over real HTTP, and {@code GET /api/users} must return only that admin's society — the
  * Hibernate tenant filter (enabled by the MVC interceptor from the JWT) does the scoping.
  *
- * <p>Runs the full app on a random port against the configured database. Self-contained data
+ * <p>Runs the full app on a random port against the test database (H2 in SQL Server mode, see
+ * src/test/resources/application.properties; override DB_URL to run against a real SQL Server). Self-contained data
  * (unique "itest-" ids/emails), cleaned up afterwards.</p>
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@AutoConfigureTestRestTemplate // Spring Boot 4: TestRestTemplate is opt-in
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class CrossTenantIsolationIntegrationTest {
 

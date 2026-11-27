@@ -1,23 +1,17 @@
-import * as React from "react"
+import * as React from 'react';
+import { cn } from '@/lib/utils';
 
-import { cn } from "@/lib/utils"
+export const controlClass =
+  'flex w-full min-w-0 rounded-md border border-input bg-card px-3 text-sm text-foreground ' +
+  'placeholder:text-muted-foreground transition-[border-color] duration-150 ' +
+  'focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring/30 ' +
+  'disabled:cursor-not-allowed disabled:bg-raised disabled:opacity-70 ' +
+  'aria-invalid:border-destructive';
 
-const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
-  ({ className, type, ...props }, ref) => {
-    return (
-      <input
-        type={type}
-        className={cn(
-          "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
-          className
-        )}
-        ref={ref}
-        suppressHydrationWarning={true} // Add suppressHydrationWarning
-        {...props}
-      />
-    )
-  }
-)
-Input.displayName = "Input"
+export function Input({ className, type = 'text', ...props }: React.ComponentProps<'input'>) {
+  return <input type={type} data-slot="input" className={cn(controlClass, 'h-9 py-1 tabular', className)} {...props} />;
+}
 
-export { Input }
+export function Textarea({ className, ...props }: React.ComponentProps<'textarea'>) {
+  return <textarea data-slot="textarea" className={cn(controlClass, 'min-h-20 py-2 leading-5', className)} {...props} />;
+}

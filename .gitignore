@@ -38,3 +38,6 @@ yarn-error.log*
 next-env.d.ts
 
 .genkit/*
+
+# Playwright artefacts (reports in qa/ are kept as QA evidence)
+/qa/test-results/

@@ -6,44 +6,91 @@ Double-click, or run from a terminal:
 
 | Script | Starts | URL |
 |--------|--------|-----|
-| `start-backend.cmd`  | Spring Boot backend | http://localhost:8080 |
-| `start-frontend.cmd` | Next.js frontend    | http://localhost:9002 |
-| `start-all.cmd`      | both (separate windows) | — |
+| `start-backend.cmd`  | Spring Boot backend, `demo` profile | http://localhost:8080 (API docs: `/swagger-ui.html`) |
+| `start-frontend.cmd` | Next.js frontend (production build) | http://localhost:9002 |
+| `start-all.cmd`      | both, in separate windows | — |
 
-`start-backend.cmd` first frees port 8080 if a previous run is stuck.
-`start-frontend.cmd` builds the **optimized production bundle** (`next build`) and serves it
-(`next start`) — every page is compiled up front, so browsing is fast. (Dev mode compiles each
-page on first visit, which is slow.) The build runs each launch so it always serves current code.
+Then seed the demo data once, on an empty database:
 
-> For active frontend development with hot-reload, run `npm run dev` instead (slower per-page,
-> but no rebuild needed on each change).
+```bash
+npm run seed:demo
+```
+
+`start-backend.cmd` first frees port 8080 if a previous run is stuck. **Note:** it stops whatever
+process is listening on 8080.
+`start-frontend.cmd` builds the optimized production bundle (`next build`) and serves it
+(`next start`), so every page is compiled up front. For hot reload while developing, run `npm run dev`.
 
 ## Prerequisites
-- **Java 21** and **Maven** (backend)
-- **Node.js** (frontend)
-- **SQL Server** running on `localhost:1433`, database `MeterMaestroDB`
-  (overridable via `DB_URL` / `DB_USER` / `DB_PASS`)
 
-## Login accounts (seeded, password = `password`)
-- `super@platform.com` — platform super-admin (onboard societies)
-- `admin@soca.com` / `staff@soca.com` / `res1@soca.com` — Society A (Ashiana Greens)
-- `admin@socb.com` / `staff@socb.com` / `res1@socb.com` — Society B (Palm Meadows)
-- `admin@gv.com` — Green Valley (created via the onboarding API)
+- **Java 21** and **Maven 3.9+** (backend)
+- **Node.js 20.9+** (22.13+ recommended) and npm (frontend)
+- **SQL Server 2019+** on `localhost:1433` with a database `MeterMaestroDB`
+  (override with `DB_URL` / `DB_USER` / `DB_PASS`)
 
-## Optional: enable real integrations (env vars — no code change)
-All of these are off by default and degrade gracefully (log instead of send).
+### SQL Server with Docker (optional)
+
+```powershell
+docker run -d --name metermaestro-sql -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD="admin@123" -p 1433:1433 mcr.microsoft.com/mssql/server:2022-latest
+docker exec metermaestro-sql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "admin@123" -C -Q "CREATE DATABASE MeterMaestroDB"
+```
+
+Start it again later with `docker start metermaestro-sql`.
+
+**Reset the demo data**: stop the backend, then run the command below, start the backend again,
+and run `npm run seed:demo`.
+
+```powershell
+docker exec metermaestro-sql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "admin@123" -C -Q "ALTER DATABASE MeterMaestroDB SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE MeterMaestroDB; CREATE DATABASE MeterMaestroDB;"
+```
+
+## Sign-in accounts (created by `npm run seed:demo`, password `password`)
+
+| Account | Role |
+|---|---|
+| `super@platform.com` | Platform super admin (onboards societies). Created by the backend's `demo` profile |
+| `admin@soca.com` / `staff@soca.com` / `res1@soca.com` … `res5@soca.com` | Society A: Ashiana Greens |
+| `admin@socb.com` / `staff@socb.com` / `res1@socb.com` / `res2@socb.com` | Society B: Palm Meadows |
+
+The sign-in page shows shortcuts for these accounts when `NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS=true` (in the
+local `.env`). Keep it `false` in production.
+
+## Configuration
+
+Frontend (`.env`, see `.env.example`):
+
+| Variable | Default |
+|---|---|
+| `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:8080/api` |
+| `NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS` | `false` |
+
+Backend (environment variables): `DB_URL`, `DB_USER`, `DB_PASS`, `JWT_SECRET` (**set in production**),
+`JWT_EXPIRATION`, `CORS_ALLOWED_ORIGINS`, `BOOTSTRAP_SUPER_ADMIN` (+ `_EMAIL`, `_PASSWORD`),
+`API_DOCS_ENABLED`. Full list: [docs/MIGRATION.md §5](docs/MIGRATION.md#5-configuration).
+
+## Optional: enable real integrations (environment variables, no code change)
+
+All of these are off by default and degrade gracefully (they log instead of sending).
 
 | Capability | Environment variables |
 |-----------|------------------------|
 | Online payments (Razorpay) | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` |
 | Email                       | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` |
 | SMS / WhatsApp (Twilio)     | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM`, `TWILIO_WHATSAPP_FROM` |
-| Web push (PWA)              | works on localhost/HTTPS; VAPID keys are pre-set (override with `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY`) |
+| Web push (PWA)              | Works on localhost/HTTPS; VAPID keys are pre-set (override with `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY`) |
 
-Set these in the environment before running `start-backend.cmd` (e.g. in PowerShell:
+Set these before running `start-backend.cmd` (for example, in PowerShell:
 `$env:RAZORPAY_KEY_ID = "..."`). For the Razorpay webhook, point the Razorpay dashboard at
 `POST /api/payments/webhook` for the `order.paid` event.
 
 ## Tests
-From `backend/`: `mvn test` (27 tests, includes the cross-tenant isolation integration test —
-requires SQL Server up).
+
+| Command | Needs |
+|---|---|
+| `cd backend && mvn test` (39 tests) | Nothing; runs on in-memory H2 |
+| `npm run verify` (typecheck, lint, 56 unit tests, build) | Nothing |
+| `npm run test:e2e` (59 tests) | Backend + frontend running, freshly seeded database |
+| `npm run demo:record` | Same, on a freshly seeded database |
+
+Reports: `qa/playwright-report/index.html`, `qa/e2e-results.xml`, `qa/unit-results.xml`. Results
+and known defects: [docs/QA-REPORT.md](docs/QA-REPORT.md).

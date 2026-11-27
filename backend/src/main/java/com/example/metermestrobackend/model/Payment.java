@@ -51,6 +51,5 @@ public class Payment implements TenantOwned {
     private User receivedByUser;
 
     @Column(nullable = false, updatable = false)
-    @Temporal(TemporalType.TIMESTAMP)
     private LocalDateTime createdAt = LocalDateTime.now(); // Record creation timestamp
 }

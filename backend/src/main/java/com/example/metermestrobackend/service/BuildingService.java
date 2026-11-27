@@ -44,6 +44,7 @@ public class BuildingService {
     public Building createBuilding(BuildingDto buildingDto) {
         log.info("Attempting to create building: {}", buildingDto.getName());
         Building building = buildingMapper.toEntity(buildingDto);
+        building.setId(null); // ignore client-supplied ids; see RealEstateCompanyController#createCompany
 
         // Fetch and set the HousingComplex
         HousingComplex complex = housingComplexRepository.findById(buildingDto.getHousingComplexId())

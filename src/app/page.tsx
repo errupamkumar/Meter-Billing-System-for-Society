@@ -1,4 +1,4 @@
-import { LoginPage } from '@/components/auth/login-page';
+import { LoginPage } from '@/features/auth/login-page';
 
 export default function Home() {
   return <LoginPage />;

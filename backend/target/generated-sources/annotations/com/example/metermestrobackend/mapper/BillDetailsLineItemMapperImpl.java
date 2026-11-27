@@ -10,8 +10,8 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2026-06-28T16:24:57+0530",
-    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 21.0.9 (Azul Systems, Inc.)"
+    date = "2026-11-27T09:55:52+0530",
+    comments = "version: 1.6.3, compiler: javac, environment: Java 21.0.8 (Oracle Corporation)"
 )
 @Component
 public class BillDetailsLineItemMapperImpl implements BillDetailsLineItemMapper {
@@ -80,17 +80,10 @@ public class BillDetailsLineItemMapperImpl implements BillDetailsLineItemMapper 
     }
 
     private String itemBillItemConfigId(BillDetailsLineItem billDetailsLineItem) {
-        if ( billDetailsLineItem == null ) {
-            return null;
-        }
         BillItemConfig billItemConfig = billDetailsLineItem.getBillItemConfig();
         if ( billItemConfig == null ) {
             return null;
         }
-        String id = billItemConfig.getId();
-        if ( id == null ) {
-            return null;
-        }
-        return id;
+        return billItemConfig.getId();
     }
 }

@@ -12,8 +12,8 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2026-06-28T16:24:55+0530",
-    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 21.0.9 (Azul Systems, Inc.)"
+    date = "2026-11-27T09:55:52+0530",
+    comments = "version: 1.6.3, compiler: javac, environment: Java 21.0.8 (Oracle Corporation)"
 )
 @Component
 public class BillItemConfigMapperImpl implements BillItemConfigMapper {
@@ -122,17 +122,10 @@ public class BillItemConfigMapperImpl implements BillItemConfigMapper {
     }
 
     private String configHousingComplexId(BillItemConfig billItemConfig) {
-        if ( billItemConfig == null ) {
-            return null;
-        }
         HousingComplex housingComplex = billItemConfig.getHousingComplex();
         if ( housingComplex == null ) {
             return null;
         }
-        String id = housingComplex.getId();
-        if ( id == null ) {
-            return null;
-        }
-        return id;
+        return housingComplex.getId();
     }
 }

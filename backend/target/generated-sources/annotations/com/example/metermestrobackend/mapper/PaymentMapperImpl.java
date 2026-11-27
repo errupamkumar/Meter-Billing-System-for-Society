@@ -11,8 +11,8 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2026-06-28T16:24:56+0530",
-    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 21.0.9 (Azul Systems, Inc.)"
+    date = "2026-11-27T09:55:52+0530",
+    comments = "version: 1.6.3, compiler: javac, environment: Java 21.0.8 (Oracle Corporation)"
 )
 @Component
 public class PaymentMapperImpl implements PaymentMapper {
@@ -56,77 +56,42 @@ public class PaymentMapperImpl implements PaymentMapper {
     }
 
     private String paymentBillId(Payment payment) {
-        if ( payment == null ) {
-            return null;
-        }
         Bill bill = payment.getBill();
         if ( bill == null ) {
             return null;
         }
-        String id = bill.getId();
-        if ( id == null ) {
-            return null;
-        }
-        return id;
+        return bill.getId();
     }
 
     private String paymentUserId(Payment payment) {
-        if ( payment == null ) {
-            return null;
-        }
         User user = payment.getUser();
         if ( user == null ) {
             return null;
         }
-        String id = user.getId();
-        if ( id == null ) {
-            return null;
-        }
-        return id;
+        return user.getId();
     }
 
     private String paymentUserName(Payment payment) {
-        if ( payment == null ) {
-            return null;
-        }
         User user = payment.getUser();
         if ( user == null ) {
             return null;
         }
-        String name = user.getName();
-        if ( name == null ) {
-            return null;
-        }
-        return name;
+        return user.getName();
     }
 
     private String paymentReceivedByUserId(Payment payment) {
-        if ( payment == null ) {
-            return null;
-        }
         User receivedByUser = payment.getReceivedByUser();
         if ( receivedByUser == null ) {
             return null;
         }
-        String id = receivedByUser.getId();
-        if ( id == null ) {
-            return null;
-        }
-        return id;
+        return receivedByUser.getId();
     }
 
     private String paymentReceivedByUserName(Payment payment) {
-        if ( payment == null ) {
-            return null;
-        }
         User receivedByUser = payment.getReceivedByUser();
         if ( receivedByUser == null ) {
             return null;
         }
-        String name = receivedByUser.getName();
-        if ( name == null ) {
-            return null;
-        }
-        return name;
+        return receivedByUser.getName();
     }
 }

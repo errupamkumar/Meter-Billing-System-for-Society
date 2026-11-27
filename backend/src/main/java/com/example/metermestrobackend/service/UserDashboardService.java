@@ -55,6 +55,7 @@ public class UserDashboardService {
 
         Unit unit = unitResident.getUnit();
         UserDashboardDto dto = new UserDashboardDto();
+        dto.setUnitId(unit.getId());
         dto.setUnitNumber(unit.getNumber());
         if (unit.getBuilding() != null) {
             dto.setBuildingName(unit.getBuilding().getName());

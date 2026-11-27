@@ -1,178 +1,294 @@
-"use client"
+'use client';
 
-import * as React from "react"
-import * as LabelPrimitive from "@radix-ui/react-label"
-import { Slot } from "@radix-ui/react-slot"
+/**
+ * react-hook-form bindings. Feature forms use the declarative field helpers
+ * (`<TextField name="email" label="Email" />`) instead of hand-wiring Controller/label/error each time.
+ */
+import * as React from 'react';
 import {
   Controller,
   FormProvider,
   useFormContext,
-  type ControllerProps,
+  type ControllerRenderProps,
   type FieldPath,
   type FieldValues,
-} from "react-hook-form"
+} from 'react-hook-form';
+import { cn } from '@/lib/utils';
+import { Input, Textarea } from './input';
+import { Label } from './primitives';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './select';
+import { Checkbox, Switch } from './toggles';
 
-import { cn } from "@/lib/utils"
-import { Label } from "@/components/ui/label"
+export const Form = FormProvider;
 
-const Form = FormProvider
-
-type FormFieldContextValue<
-  TFieldValues extends FieldValues = FieldValues,
-  TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>
-> = {
-  name: TName
+export interface Option {
+  value: string;
+  label: string;
 }
 
-const FormFieldContext = React.createContext<FormFieldContextValue>(
-  {} as FormFieldContextValue
-)
+interface FieldShellProps {
+  id: string;
+  label?: React.ReactNode;
+  description?: React.ReactNode;
+  error?: string;
+  className?: string;
+  children: React.ReactNode;
+  required?: boolean;
+}
 
-const FormField = <
-  TFieldValues extends FieldValues = FieldValues,
-  TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>
->({
-  ...props
-}: ControllerProps<TFieldValues, TName>) => {
+/** Label + control + help text + error, with ARIA wiring. Usable without react-hook-form. */
+export function FieldShell({ id, label, description, error, className, children, required }: FieldShellProps) {
   return (
-    <FormFieldContext.Provider value={{ name: props.name }}>
-      <Controller {...props} />
-    </FormFieldContext.Provider>
-  )
+    <div className={cn('flex flex-col gap-1.5', className)}>
+      {label && (
+        <div className="flex items-baseline gap-0.5">
+          <Label htmlFor={id}>{label}</Label>
+          {/* Outside the label so the accessible name stays clean; aria-required carries the meaning. */}
+          {required && (
+            <span aria-hidden="true" className="text-[13px] text-muted-foreground">
+              *
+            </span>
+          )}
+        </div>
+      )}
+      {children}
+      {description && !error && (
+        <p id={`${id}-description`} className="text-xs text-muted-foreground">
+          {description}
+        </p>
+      )}
+      {error && (
+        <p id={`${id}-error`} role="alert" className="text-xs text-destructive">
+          {error}
+        </p>
+      )}
+    </div>
+  );
 }
 
-const useFormField = () => {
-  const fieldContext = React.useContext(FormFieldContext)
-  const itemContext = React.useContext(FormItemContext)
-  const { getFieldState, formState } = useFormContext()
+interface BaseFieldProps<T extends FieldValues> {
+  name: FieldPath<T>;
+  label?: React.ReactNode;
+  description?: React.ReactNode;
+  className?: string;
+  disabled?: boolean;
+  required?: boolean;
+}
 
-  const fieldState = getFieldState(fieldContext.name, formState)
+function useField<T extends FieldValues>(name: FieldPath<T>) {
+  const { control, formState } = useFormContext<T>();
+  const id = `field-${String(name).replace(/\./g, '-')}`;
+  const segments = String(name).split('.');
+  let err: unknown = formState.errors;
+  for (const s of segments) err = (err as Record<string, unknown> | undefined)?.[s];
+  const message = (err as { message?: string } | undefined)?.message;
+  return { control, id, message };
+}
 
-  if (!fieldContext) {
-    throw new Error("useFormField should be used within <FormField>")
-  }
-
-  const { id } = itemContext
-
+function aria(id: string, error?: string, hasDescription?: boolean, required?: boolean) {
   return {
     id,
-    name: fieldContext.name,
-    formItemId: `${id}-form-item`,
-    formDescriptionId: `${id}-form-item-description`,
-    formMessageId: `${id}-form-item-message`,
-    ...fieldState,
-  }
+    'aria-required': required || undefined,
+    'aria-invalid': error ? true : undefined,
+    'aria-describedby': error ? `${id}-error` : hasDescription ? `${id}-description` : undefined,
+  };
 }
 
-type FormItemContextValue = {
-  id: string
+export function TextField<T extends FieldValues>({
+  name,
+  label,
+  description,
+  className,
+  disabled,
+  required,
+  ...input
+}: BaseFieldProps<T> & Omit<React.ComponentProps<'input'>, 'name'>) {
+  const { control, id, message } = useField<T>(name);
+  return (
+    <Controller
+      control={control}
+      name={name}
+      render={({ field }) => (
+        <FieldShell id={id} label={label} description={description} error={message} className={className} required={required}>
+          <Input
+            {...input}
+            {...aria(id, message, !!description, required)}
+            name={field.name}
+            ref={field.ref}
+            onBlur={field.onBlur}
+            value={field.value ?? ''}
+            onChange={(e) => field.onChange(e.target.value)}
+            disabled={disabled}
+          />
+        </FieldShell>
+      )}
+    />
+  );
 }
 
-const FormItemContext = React.createContext<FormItemContextValue>(
-  {} as FormItemContextValue
-)
-
-const FormItem = React.forwardRef<
-  HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => {
-  const id = React.useId()
-
+/** Numeric input that stores a number (or null when empty) in the form state. */
+export function NumberField<T extends FieldValues>({
+  name,
+  label,
+  description,
+  className,
+  disabled,
+  required,
+  ...input
+}: BaseFieldProps<T> & Omit<React.ComponentProps<'input'>, 'name' | 'type'>) {
+  const { control, id, message } = useField<T>(name);
   return (
-    <FormItemContext.Provider value={{ id }}>
-      <div ref={ref} className={cn("space-y-2", className)} {...props} />
-    </FormItemContext.Provider>
-  )
-})
-FormItem.displayName = "FormItem"
-
-const FormLabel = React.forwardRef<
-  React.ElementRef<typeof LabelPrimitive.Root>,
-  React.ComponentPropsWithoutRef<typeof LabelPrimitive.Root>
->(({ className, ...props }, ref) => {
-  const { error, formItemId } = useFormField()
-
-  return (
-    <Label
-      ref={ref}
-      className={cn(error && "text-destructive", className)}
-      htmlFor={formItemId}
-      {...props}
+    <Controller
+      control={control}
+      name={name}
+      render={({ field }) => (
+        <FieldShell id={id} label={label} description={description} error={message} className={className} required={required}>
+          <Input
+            inputMode="decimal"
+            {...input}
+            type="number"
+            {...aria(id, message, !!description, required)}
+            name={field.name}
+            ref={field.ref}
+            onBlur={field.onBlur}
+            disabled={disabled}
+            value={field.value === null || field.value === undefined || Number.isNaN(field.value) ? '' : String(field.value)}
+            onChange={(e) => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
+          />
+        </FieldShell>
+      )}
     />
-  )
-})
-FormLabel.displayName = "FormLabel"
+  );
+}
 
-const FormControl = React.forwardRef<
-  React.ElementRef<typeof Slot>,
-  React.ComponentPropsWithoutRef<typeof Slot>
->(({ ...props }, ref) => {
-  const { error, formItemId, formDescriptionId, formMessageId } = useFormField()
-
+export function TextareaField<T extends FieldValues>({
+  name,
+  label,
+  description,
+  className,
+  disabled,
+  required,
+  ...input
+}: BaseFieldProps<T> & Omit<React.ComponentProps<'textarea'>, 'name'>) {
+  const { control, id, message } = useField<T>(name);
   return (
-    <Slot
-      ref={ref}
-      id={formItemId}
-      aria-describedby={
-        !error
-          ? `${formDescriptionId}`
-          : `${formDescriptionId} ${formMessageId}`
-      }
-      aria-invalid={!!error}
-      {...props}
+    <Controller
+      control={control}
+      name={name}
+      render={({ field }) => (
+        <FieldShell id={id} label={label} description={description} error={message} className={className} required={required}>
+          <Textarea
+            {...input}
+            {...aria(id, message, !!description, required)}
+            name={field.name}
+            ref={field.ref}
+            onBlur={field.onBlur}
+            disabled={disabled}
+            value={field.value ?? ''}
+            onChange={(e) => field.onChange(e.target.value)}
+          />
+        </FieldShell>
+      )}
     />
-  )
-})
-FormControl.displayName = "FormControl"
+  );
+}
 
-const FormDescription = React.forwardRef<
-  HTMLParagraphElement,
-  React.HTMLAttributes<HTMLParagraphElement>
->(({ className, ...props }, ref) => {
-  const { formDescriptionId } = useFormField()
-
+/**
+ * Select bound to a string field. `emptyOption` adds a choice that stores `null`
+ * (Radix Select cannot hold an empty-string value).
+ */
+export function SelectField<T extends FieldValues>({
+  name,
+  label,
+  description,
+  className,
+  disabled,
+  required,
+  options,
+  placeholder = 'Select',
+  emptyOption,
+  onValueChange,
+}: BaseFieldProps<T> & {
+  options: Option[];
+  placeholder?: string;
+  emptyOption?: string;
+  onValueChange?: (value: string | null) => void;
+}) {
+  const { control, id, message } = useField<T>(name);
+  const EMPTY = '__none__';
   return (
-    <p
-      ref={ref}
-      id={formDescriptionId}
-      className={cn("text-sm text-muted-foreground", className)}
-      {...props}
+    <Controller
+      control={control}
+      name={name}
+      render={({ field }: { field: ControllerRenderProps<T, FieldPath<T>> }) => (
+        <FieldShell id={id} label={label} description={description} error={message} className={className} required={required}>
+          <Select
+            value={field.value === null || field.value === undefined || field.value === '' ? (emptyOption ? EMPTY : '') : String(field.value)}
+            onValueChange={(v) => {
+              const next = v === EMPTY ? null : v;
+              field.onChange(next);
+              onValueChange?.(next);
+            }}
+            disabled={disabled}
+            name={field.name}
+          >
+            <SelectTrigger {...aria(id, message, !!description, required)} ref={field.ref} onBlur={field.onBlur}>
+              <SelectValue placeholder={placeholder} />
+            </SelectTrigger>
+            <SelectContent>
+              {emptyOption && <SelectItem value={EMPTY}>{emptyOption}</SelectItem>}
+              {options.map((o) => (
+                <SelectItem key={o.value} value={o.value}>
+                  {o.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </FieldShell>
+      )}
     />
-  )
-})
-FormDescription.displayName = "FormDescription"
+  );
+}
 
-const FormMessage = React.forwardRef<
-  HTMLParagraphElement,
-  React.HTMLAttributes<HTMLParagraphElement>
->(({ className, children, ...props }, ref) => {
-  const { error, formMessageId } = useFormField()
-  const body = error ? String(error?.message ?? "") : children
-
-  if (!body) {
-    return null
-  }
-
+export function SwitchField<T extends FieldValues>({
+  name,
+  label,
+  description,
+  className,
+  disabled,
+}: BaseFieldProps<T>) {
+  const { control, id } = useField<T>(name);
   return (
-    <p
-      ref={ref}
-      id={formMessageId}
-      className={cn("text-sm font-medium text-destructive", className)}
-      {...props}
-    >
-      {body}
-    </p>
-  )
-})
-FormMessage.displayName = "FormMessage"
+    <Controller
+      control={control}
+      name={name}
+      render={({ field }) => (
+        <div className={cn('flex items-start justify-between gap-4 rounded-md border px-3 py-2.5', className)}>
+          <div className="flex flex-col gap-0.5">
+            <Label htmlFor={id}>{label}</Label>
+            {description && <p className="text-xs text-muted-foreground">{description}</p>}
+          </div>
+          <Switch id={id} checked={!!field.value} onCheckedChange={field.onChange} disabled={disabled} />
+        </div>
+      )}
+    />
+  );
+}
 
-export {
-  useFormField,
-  Form,
-  FormItem,
-  FormLabel,
-  FormControl,
-  FormDescription,
-  FormMessage,
-  FormField,
+export function CheckboxField<T extends FieldValues>({ name, label, className, disabled }: BaseFieldProps<T>) {
+  const { control, id } = useField<T>(name);
+  return (
+    <Controller
+      control={control}
+      name={name}
+      render={({ field }) => (
+        <div className={cn('flex items-center gap-2', className)}>
+          <Checkbox id={id} checked={!!field.value} onCheckedChange={(v) => field.onChange(v === true)} disabled={disabled} />
+          <Label htmlFor={id} className="font-normal">
+            {label}
+          </Label>
+        </div>
+      )}
+    />
+  );
 }

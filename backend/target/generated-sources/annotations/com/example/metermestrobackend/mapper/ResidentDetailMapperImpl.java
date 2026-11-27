@@ -14,8 +14,8 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2026-06-28T16:24:57+0530",
-    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 21.0.9 (Azul Systems, Inc.)"
+    date = "2026-11-27T09:55:52+0530",
+    comments = "version: 1.6.3, compiler: javac, environment: Java 21.0.8 (Oracle Corporation)"
 )
 @Component
 public class ResidentDetailMapperImpl implements ResidentDetailMapper {
@@ -57,129 +57,70 @@ public class ResidentDetailMapperImpl implements ResidentDetailMapper {
     }
 
     private String unitResidentUserId(UnitResident unitResident) {
-        if ( unitResident == null ) {
-            return null;
-        }
         User user = unitResident.getUser();
         if ( user == null ) {
             return null;
         }
-        String id = user.getId();
-        if ( id == null ) {
-            return null;
-        }
-        return id;
+        return user.getId();
     }
 
     private String unitResidentUserName(UnitResident unitResident) {
-        if ( unitResident == null ) {
-            return null;
-        }
         User user = unitResident.getUser();
         if ( user == null ) {
             return null;
         }
-        String name = user.getName();
-        if ( name == null ) {
-            return null;
-        }
-        return name;
+        return user.getName();
     }
 
     private String unitResidentUserEmail(UnitResident unitResident) {
-        if ( unitResident == null ) {
-            return null;
-        }
         User user = unitResident.getUser();
         if ( user == null ) {
             return null;
         }
-        String email = user.getEmail();
-        if ( email == null ) {
-            return null;
-        }
-        return email;
+        return user.getEmail();
     }
 
     private User.Role unitResidentUserRole(UnitResident unitResident) {
-        if ( unitResident == null ) {
-            return null;
-        }
         User user = unitResident.getUser();
         if ( user == null ) {
             return null;
         }
-        User.Role role = user.getRole();
-        if ( role == null ) {
-            return null;
-        }
-        return role;
+        return user.getRole();
     }
 
     private User.Status unitResidentUserStatus(UnitResident unitResident) {
-        if ( unitResident == null ) {
-            return null;
-        }
         User user = unitResident.getUser();
         if ( user == null ) {
             return null;
         }
-        User.Status status = user.getStatus();
-        if ( status == null ) {
-            return null;
-        }
-        return status;
+        return user.getStatus();
     }
 
     private String unitResidentUnitId(UnitResident unitResident) {
-        if ( unitResident == null ) {
-            return null;
-        }
         Unit unit = unitResident.getUnit();
         if ( unit == null ) {
             return null;
         }
-        String id = unit.getId();
-        if ( id == null ) {
-            return null;
-        }
-        return id;
+        return unit.getId();
     }
 
     private String unitResidentUnitNumber(UnitResident unitResident) {
-        if ( unitResident == null ) {
-            return null;
-        }
         Unit unit = unitResident.getUnit();
         if ( unit == null ) {
             return null;
         }
-        String number = unit.getNumber();
-        if ( number == null ) {
-            return null;
-        }
-        return number;
+        return unit.getNumber();
     }
 
     private BigDecimal unitResidentUnitAreaSqFt(UnitResident unitResident) {
-        if ( unitResident == null ) {
-            return null;
-        }
         Unit unit = unitResident.getUnit();
         if ( unit == null ) {
             return null;
         }
-        BigDecimal areaSqFt = unit.getAreaSqFt();
-        if ( areaSqFt == null ) {
-            return null;
-        }
-        return areaSqFt;
+        return unit.getAreaSqFt();
     }
 
     private String unitResidentUnitBuildingId(UnitResident unitResident) {
-        if ( unitResident == null ) {
-            return null;
-        }
         Unit unit = unitResident.getUnit();
         if ( unit == null ) {
             return null;
@@ -188,17 +129,10 @@ public class ResidentDetailMapperImpl implements ResidentDetailMapper {
         if ( building == null ) {
             return null;
         }
-        String id = building.getId();
-        if ( id == null ) {
-            return null;
-        }
-        return id;
+        return building.getId();
     }
 
     private String unitResidentUnitBuildingName(UnitResident unitResident) {
-        if ( unitResident == null ) {
-            return null;
-        }
         Unit unit = unitResident.getUnit();
         if ( unit == null ) {
             return null;
@@ -207,17 +141,10 @@ public class ResidentDetailMapperImpl implements ResidentDetailMapper {
         if ( building == null ) {
             return null;
         }
-        String name = building.getName();
-        if ( name == null ) {
-            return null;
-        }
-        return name;
+        return building.getName();
     }
 
     private String unitResidentUnitBuildingType(UnitResident unitResident) {
-        if ( unitResident == null ) {
-            return null;
-        }
         Unit unit = unitResident.getUnit();
         if ( unit == null ) {
             return null;
@@ -226,17 +153,10 @@ public class ResidentDetailMapperImpl implements ResidentDetailMapper {
         if ( building == null ) {
             return null;
         }
-        String type = building.getType();
-        if ( type == null ) {
-            return null;
-        }
-        return type;
+        return building.getType();
     }
 
     private String unitResidentUnitBuildingHousingComplexId(UnitResident unitResident) {
-        if ( unitResident == null ) {
-            return null;
-        }
         Unit unit = unitResident.getUnit();
         if ( unit == null ) {
             return null;
@@ -249,17 +169,10 @@ public class ResidentDetailMapperImpl implements ResidentDetailMapper {
         if ( housingComplex == null ) {
             return null;
         }
-        String id = housingComplex.getId();
-        if ( id == null ) {
-            return null;
-        }
-        return id;
+        return housingComplex.getId();
     }
 
     private String unitResidentUnitBuildingHousingComplexName(UnitResident unitResident) {
-        if ( unitResident == null ) {
-            return null;
-        }
         Unit unit = unitResident.getUnit();
         if ( unit == null ) {
             return null;
@@ -272,17 +185,10 @@ public class ResidentDetailMapperImpl implements ResidentDetailMapper {
         if ( housingComplex == null ) {
             return null;
         }
-        String name = housingComplex.getName();
-        if ( name == null ) {
-            return null;
-        }
-        return name;
+        return housingComplex.getName();
     }
 
     private String unitResidentUnitBuildingHousingComplexAddress(UnitResident unitResident) {
-        if ( unitResident == null ) {
-            return null;
-        }
         Unit unit = unitResident.getUnit();
         if ( unit == null ) {
             return null;
@@ -295,17 +201,10 @@ public class ResidentDetailMapperImpl implements ResidentDetailMapper {
         if ( housingComplex == null ) {
             return null;
         }
-        String address = housingComplex.getAddress();
-        if ( address == null ) {
-            return null;
-        }
-        return address;
+        return housingComplex.getAddress();
     }
 
     private String unitResidentUnitBuildingHousingComplexState(UnitResident unitResident) {
-        if ( unitResident == null ) {
-            return null;
-        }
         Unit unit = unitResident.getUnit();
         if ( unit == null ) {
             return null;
@@ -318,17 +217,10 @@ public class ResidentDetailMapperImpl implements ResidentDetailMapper {
         if ( housingComplex == null ) {
             return null;
         }
-        String state = housingComplex.getState();
-        if ( state == null ) {
-            return null;
-        }
-        return state;
+        return housingComplex.getState();
     }
 
     private String unitResidentUnitBuildingHousingComplexStateCode(UnitResident unitResident) {
-        if ( unitResident == null ) {
-            return null;
-        }
         Unit unit = unitResident.getUnit();
         if ( unit == null ) {
             return null;
@@ -341,17 +233,10 @@ public class ResidentDetailMapperImpl implements ResidentDetailMapper {
         if ( housingComplex == null ) {
             return null;
         }
-        String stateCode = housingComplex.getStateCode();
-        if ( stateCode == null ) {
-            return null;
-        }
-        return stateCode;
+        return housingComplex.getStateCode();
     }
 
     private String unitResidentUnitBuildingHousingComplexRealEstateCompanyId(UnitResident unitResident) {
-        if ( unitResident == null ) {
-            return null;
-        }
         Unit unit = unitResident.getUnit();
         if ( unit == null ) {
             return null;
@@ -368,17 +253,10 @@ public class ResidentDetailMapperImpl implements ResidentDetailMapper {
         if ( realEstateCompany == null ) {
             return null;
         }
-        String id = realEstateCompany.getId();
-        if ( id == null ) {
-            return null;
-        }
-        return id;
+        return realEstateCompany.getId();
     }
 
     private String unitResidentUnitBuildingHousingComplexRealEstateCompanyName(UnitResident unitResident) {
-        if ( unitResident == null ) {
-            return null;
-        }
         Unit unit = unitResident.getUnit();
         if ( unit == null ) {
             return null;
@@ -395,10 +273,6 @@ public class ResidentDetailMapperImpl implements ResidentDetailMapper {
         if ( realEstateCompany == null ) {
             return null;
         }
-        String name = realEstateCompany.getName();
-        if ( name == null ) {
-            return null;
-        }
-        return name;
+        return realEstateCompany.getName();
     }
 }

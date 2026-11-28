@@ -7,7 +7,7 @@
  */
 import { useSyncExternalStore } from 'react';
 
-export type PortalRole = 'admin' | 'staff' | 'resident';
+export type PortalRole = 'admin' | 'staff' | 'resident' | 'finance';
 
 export interface Session {
   token: string;
@@ -51,7 +51,7 @@ export function decodeJwtPayload(token: string): Record<string, unknown> | null 
 }
 
 export function isPortalRole(value: unknown): value is PortalRole {
-  return value === 'admin' || value === 'staff' || value === 'resident';
+  return value === 'admin' || value === 'staff' || value === 'resident' || value === 'finance';
 }
 
 let cached: { raw: string; value: Session | null } | null = null;
@@ -123,4 +123,13 @@ export const PORTAL_HOME: Record<PortalRole, string> = {
   admin: '/admin/dashboard',
   staff: '/staff/dashboard',
   resident: '/user/dashboard',
+  finance: '/finance/dashboard',
 };
+
+/**
+ * Who may open a portal. Society admins also work in the finance portal (it is part of their job);
+ * every other role uses only its own portal.
+ */
+export function canEnterPortal(sessionRole: PortalRole, portal: PortalRole) {
+  return sessionRole === portal || (portal === 'finance' && sessionRole === 'admin');
+}

@@ -12,6 +12,7 @@ import { CircleCheck, CreditCard, Lock, Receipt } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DataTable, type Column } from '@/components/shared/data-table';
 import { EmptyState, ErrorState, IdTag, LoadingRows, PageHeader, Section, shortId } from '@/components/shared/page';
+import { ReceiptDialog } from './receipt';
 import { BILL_STATUS, StatusBadge } from '@/components/shared/status';
 import { formatCurrency, formatDate, formatPeriod, parseDate, toNumber } from '@/lib/format';
 import { getErrorMessage } from '@/lib/api/errors';
@@ -40,6 +41,8 @@ function PaymentContent() {
   const [processing, setProcessing] = React.useState(false);
   const [paidTxn, setPaidTxn] = React.useState<string | null>(null);
   const [failure, setFailure] = React.useState<string | null>(null);
+  const [receipt, setReceipt] = React.useState<Payment | null>(null);
+  const billById = new Map((bills.data ?? []).map((b) => [b.id, b]));
 
   const bill = React.useMemo(() => (bills.data ? pickBillToPay(bills.data, billIdParam, amountParam) : null), [bills.data, billIdParam, amountParam]);
 
@@ -108,7 +111,24 @@ function PaymentContent() {
     { key: 'amount', header: 'Amount', align: 'right', cell: (p) => <span className="font-medium">{formatCurrency(p.amountPaid)}</span> },
     { key: 'mode', header: 'Mode', cell: (p) => p.paymentMode ?? '—' },
     { key: 'ref', header: 'Reference', cell: (p) => (p.transactionId ? <span className="font-mono text-xs">{p.transactionId}</span> : '—') },
-    { key: 'bill', header: 'Bill', cell: (p) => <IdTag title={p.billId}>{shortId(p.billId)}</IdTag> },
+    {
+      key: 'bill',
+      header: 'Bill',
+      cell: (p) => {
+        const b = billById.get(p.billId);
+        return b ? <span className="text-subtle">{formatPeriod(b.billYear, b.billMonth)}</span> : <IdTag title={p.billId}>{shortId(p.billId)}</IdTag>;
+      },
+    },
+    {
+      key: 'receipt',
+      header: <span className="sr-only">Receipt</span>,
+      align: 'right',
+      cell: (p) => (
+        <Button variant="ghost" size="sm" onClick={() => setReceipt(p)} aria-label={`Receipt for ${formatCurrency(p.amountPaid)} on ${formatDate(p.paymentDate)}`}>
+          <Receipt /> Receipt
+        </Button>
+      ),
+    },
   ];
 
   if (bills.isLoading) return <Section><LoadingRows rows={4} /></Section>;
@@ -173,6 +193,7 @@ function PaymentContent() {
           empty={{ icon: Receipt, title: 'No payments yet' }}
         />
       </Section>
+      <ReceiptDialog payment={receipt} bill={receipt ? billById.get(receipt.billId) : null} onOpenChange={(o) => !o && setReceipt(null)} />
     </div>
   );
 }

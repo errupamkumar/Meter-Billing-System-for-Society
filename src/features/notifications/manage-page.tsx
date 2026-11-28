@@ -18,6 +18,7 @@ import type { AccountRole, CreateNotificationRequest, NotificationTargetType } f
 import { useBuildingsInComplex, useComplexLookup, useResidentsFromUnits } from '@/features/property/api';
 import { useUsersByRole } from '@/features/people/api';
 import { useSendNotification } from './api';
+import { ChannelPreferences } from './channel-preferences';
 import { NotificationInbox } from './inbox';
 
 type Portal = 'admin' | 'staff';
@@ -106,8 +107,9 @@ function ManageNotifications({ portal }: { portal: Portal }) {
           </Button>
         }
       />
-      <div className="max-w-3xl">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <NotificationInbox title="Your notifications" />
+        <ChannelPreferences />
       </div>
 
       <FormDialog open={open} onOpenChange={setOpen} title="New notification" description="Recipients see it in their inbox and in real time if they are online." form={form} onSubmit={onSubmit} submitLabel="Send notification" pending={send.isPending}>

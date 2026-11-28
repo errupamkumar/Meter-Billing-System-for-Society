@@ -8,13 +8,13 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { BellPlus, LogOut, Menu, Moon, Sun } from 'lucide-react';
+import { BellPlus, Ellipsis, LogOut, Menu, Moon, Search, Sun } from 'lucide-react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { cn } from '@/lib/utils';
 import { site } from '@/config/site';
-import { isActive, NOTIFICATIONS_HREF, PORTALS, visibleGroups, type NavGroup } from '@/config/navigation';
-import { clearSession, PORTAL_HOME, useSession, type PortalRole } from '@/lib/auth/session';
+import { isActive, mobileTabItems, NOTIFICATIONS_HREF, PORTALS, visibleGroups, type NavGroup, type NavItem } from '@/config/navigation';
+import { canEnterPortal, clearSession, PORTAL_HOME, useSession, type PortalRole } from '@/lib/auth/session';
 import { initials } from '@/lib/format';
 import { Button } from '@/components/ui/button';
 import { Dialog, SheetContent } from '@/components/ui/dialog';
@@ -27,8 +27,10 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/menu';
 import { useFeatures } from '@/features/society/api';
+import { useFinanceMe } from '@/features/finance/api';
 import { useNotificationStream, usePush } from '@/features/notifications/live';
 import { BrandMark } from './brand';
+import { CommandPalette, useCommandPaletteShortcut } from './command-palette';
 import { NotificationBell } from './notification-bell';
 import { useTheme } from './theme';
 
@@ -86,15 +88,63 @@ function SidebarBody({ role, groups, onNavigate }: { role: PortalRole; groups: N
   );
 }
 
-function UserMenu({ name, email, accountRole }: { name: string; email: string; accountRole: string | null }) {
+function useSignOut() {
   const router = useRouter();
   const qc = useQueryClient();
-  const { theme, setTheme } = useTheme();
-  const signOut = () => {
+  return () => {
     clearSession();
     qc.clear();
     router.replace('/');
   };
+}
+
+/** Bottom tab bar on phones (residents and field staff): the main destinations stay one tap away. */
+function MobileTabBar({ items, home, onMore }: { items: NavItem[]; home: string; onMore: () => void }) {
+  const pathname = usePathname();
+  if (!items.length) return null;
+  return (
+    <nav
+      aria-label="Quick"
+      className="no-print fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-[2px] lg:hidden"
+    >
+      <ul className="grid" style={{ gridTemplateColumns: `repeat(${items.length + 1}, minmax(0, 1fr))` }}>
+        {items.map((item) => {
+          const active = isActive(pathname, item.href, home);
+          const Icon = item.icon;
+          return (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                aria-current={active ? 'page' : undefined}
+                className={cn(
+                  'flex h-14 flex-col items-center justify-center gap-1 text-[11px] transition-colors duration-150',
+                  active ? 'font-medium text-primary' : 'text-subtle hover:text-foreground',
+                )}
+              >
+                <Icon className="size-5" strokeWidth={1.5} />
+                <span className="max-w-full truncate px-1">{item.label}</span>
+              </Link>
+            </li>
+          );
+        })}
+        <li>
+          <button
+            type="button"
+            onClick={onMore}
+            className="flex h-14 w-full flex-col items-center justify-center gap-1 text-[11px] text-subtle transition-colors duration-150 hover:text-foreground"
+          >
+            <Ellipsis className="size-5" strokeWidth={1.5} />
+            More
+          </button>
+        </li>
+      </ul>
+    </nav>
+  );
+}
+
+function UserMenu({ name, email, accountRole }: { name: string; email: string; accountRole: string | null }) {
+  const { theme, setTheme } = useTheme();
+  const signOut = useSignOut();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -134,16 +184,22 @@ export function AppShell({ role, children }: { role: PortalRole; children: React
   const session = useSession();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = React.useState(false);
-  const authorized = !!session && session.role === role;
+  const [paletteOpen, setPaletteOpen] = React.useState(false);
+  const { theme, setTheme } = useTheme();
+  const signOut = useSignOut();
+  useCommandPaletteShortcut(setPaletteOpen);
+  const authorized = !!session && canEnterPortal(session.role, role);
 
   // Portal guard: send signed-out users to sign in, and users to their own portal.
   React.useEffect(() => {
     if (session === undefined) return; // not hydrated yet
     if (session === null) router.replace('/');
-    else if (session.role !== role) router.replace(PORTAL_HOME[session.role]);
+    else if (!canEnterPortal(session.role, role)) router.replace(PORTAL_HOME[session.role]);
   }, [session, role, router]);
 
   const { data: features } = useFeatures(authorized);
+  // The finance portal shows what the user's finance permissions and the society's finance modules allow.
+  const financeMe = useFinanceMe(authorized && role === 'finance');
   useNotificationStream(authorized);
   const push = usePush(authorized);
 
@@ -155,7 +211,18 @@ export function AppShell({ role, children }: { role: PortalRole; children: React
     );
   }
 
-  const groups = visibleGroups(PORTALS[role], features, session.accountRole);
+  const financeFilter =
+    role === 'finance'
+      ? (item: NavItem) => {
+          const perms = financeMe.data?.permissions ?? [];
+          const needed = item.permission === undefined ? [] : Array.isArray(item.permission) ? item.permission : [item.permission];
+          const permitted = needed.length === 0 || needed.some((p) => (perms as string[]).includes(p));
+          const moduleOn = !item.financeModule || financeMe.data?.modules?.[item.financeModule] !== false;
+          return permitted && moduleOn;
+        }
+      : undefined;
+  const groups = visibleGroups(PORTALS[role], features, session.accountRole, financeFilter);
+  const tabs = mobileTabItems(PORTALS[role], groups);
 
   return (
     <div className="min-h-dvh bg-background">
@@ -182,21 +249,44 @@ export function AppShell({ role, children }: { role: PortalRole; children: React
           <div className="lg:hidden">
             <BrandMark />
           </div>
+          <button
+            type="button"
+            onClick={() => setPaletteOpen(true)}
+            className="hidden h-9 w-72 items-center gap-2 rounded-md border bg-card px-3 text-[13px] text-muted-foreground transition-colors duration-150 hover:bg-hover lg:flex"
+          >
+            <Search className="size-4" strokeWidth={1.5} />
+            <span>Search or jump to…</span>
+            <kbd className="ml-auto rounded border px-1.5 font-mono text-[11px]">Ctrl K</kbd>
+          </button>
           <div className="ml-auto flex items-center gap-1">
+            <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Search" onClick={() => setPaletteOpen(true)}>
+              <Search strokeWidth={1.5} />
+            </Button>
             {push.supported && push.permission === 'default' && (
               <Button variant="ghost" size="sm" onClick={() => void push.enable()} className="hidden sm:inline-flex">
                 <BellPlus strokeWidth={1.5} />
                 Enable alerts
               </Button>
             )}
-            {(features?.NOTIFICATIONS ?? true) && <NotificationBell viewAllHref={NOTIFICATIONS_HREF[role]} />}
+            {role !== 'finance' && (features?.NOTIFICATIONS ?? true) && <NotificationBell viewAllHref={NOTIFICATIONS_HREF[role]} />}
             <UserMenu name={session.name} email={session.email} accountRole={session.accountRole} />
           </div>
         </header>
-        <main id="main" className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main id="main" className={cn('mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8', tabs.length > 0 && 'pb-24 lg:pb-8')}>
           {children}
         </main>
       </div>
+
+      <MobileTabBar items={tabs} home={PORTALS[role].home} onMore={() => setMobileOpen(true)} />
+      <CommandPalette
+        open={paletteOpen}
+        onOpenChange={setPaletteOpen}
+        role={role}
+        groups={groups}
+        theme={theme}
+        onToggleTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+        onSignOut={signOut}
+      />
     </div>
   );
 }

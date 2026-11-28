@@ -14,7 +14,9 @@ import { cn } from '@/lib/utils';
 import { formatDateTime, formatNumber, formatPeriod } from '@/lib/format';
 import type { MeterReading } from '@/types/api';
 import { meterTypeLabel, useMeters } from '@/features/meters/api';
-import { useReadingSearch } from './api';
+import { readingsApi, useReadingSearch, type ReadingSearch } from './api';
+import { ExportCsvButton, EXPORT_LIMIT } from '@/components/shared/export-button';
+import { csvFileName } from '@/lib/csv';
 
 const ALL = 'all';
 
@@ -37,14 +39,13 @@ function ReadingsContent() {
   const setTo = resetting(setToRaw);
   const setFlagged = resetting(setFlaggedRaw);
 
-  const query = useReadingSearch({
+  const filters: Omit<ReadingSearch, 'page' | 'size'> = {
     meterId: meterId === ALL ? undefined : meterId,
     startDate: from ? `${from}T00:00:00` : undefined,
     endDate: to ? `${to}T23:59:59` : undefined,
     flagged: flagged ? true : undefined,
-    page,
-    size: 10,
-  });
+  };
+  const query = useReadingSearch({ ...filters, page, size: 10 });
   const filtered = meterId !== ALL || !!from || !!to || flagged;
 
   const columns: Column<MeterReading>[] = [
@@ -115,6 +116,25 @@ function ReadingsContent() {
           </Button>
         )}
         <span className="text-[13px] text-muted-foreground sm:ml-auto tabular">{query.data?.totalElements ?? 0} readings</span>
+        <ExportCsvButton<MeterReading>
+          noun="readings"
+          fileName={csvFileName('readings', flagged ? 'flagged' : undefined, from || undefined, to || undefined)}
+          disabled={!query.data?.totalElements}
+          fetchRows={async () => {
+            const all = await readingsApi.search({ ...filters, page: 0, size: EXPORT_LIMIT });
+            return { rows: all.content, total: all.totalElements };
+          }}
+          columns={[
+            { header: 'Meter ID', value: (r) => r.meterId },
+            { header: 'Meter', value: (r) => r.meterLocationDescription },
+            { header: 'Reading (kWh)', value: (r) => Number(r.readingValue) },
+            { header: 'Read on', value: (r) => r.readingDate },
+            { header: 'Period', value: (r) => formatPeriod(r.readingYear, r.readingMonth) },
+            { header: 'Entered by', value: (r) => r.enteredByUserName },
+            { header: 'Flagged', value: (r) => (r.flagged ? 'Yes' : 'No') },
+            { header: 'Notes', value: (r) => r.notes },
+          ]}
+        />
       </Toolbar>
       <DataTable
         caption="Meter readings"

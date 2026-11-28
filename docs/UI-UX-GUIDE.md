@@ -63,8 +63,10 @@ Every text/background pair meets WCAG 2.1 AA, which axe-core checks in E2E `A11Y
 ## 3. Layout
 
 * **Shell**: a 248 px sidebar with grouped navigation (Property, People, Finance, Engagement,
-  Configuration for admins) and a 56 px top bar holding the bell and account menu. On small screens
-  the sidebar becomes a sheet behind the menu button. Content is capped at 1440 px.
+  Configuration for admins) and a 56 px top bar holding search (Ctrl/⌘ + K), the bell and the
+  account menu. On small screens the sidebar becomes a sheet behind the menu button. Residents and
+  staff also get a bottom tab bar with their four main destinations plus *More* (§7). Content is
+  capped at 1440 px.
 * **Page**: `PageHeader` (title, one-line description, primary action on the right) → content in
   `Section` cards. Grids align to the top (`items-start`), so cards never stretch to fill space.
 * **Tables**: `DataTable` with a search and filter toolbar, row
@@ -112,7 +114,23 @@ Every text/background pair meets WCAG 2.1 AA, which axe-core checks in E2E `A11Y
 * Colour is never the only signal. Every status dot has a text label, and flagged readings say "Flagged".
 * Checked automatically by axe-core in E2E (WCAG 2.1 A/AA), with 0 serious or critical violations.
 
-## 7. Checklist for a new screen
+## 7. Patterns added after the market review
+
+Background and sources: [MARKET-RESEARCH.md](MARKET-RESEARCH.md).
+
+| Pattern | Rule | Where |
+|---|---|---|
+| **Command palette** | Ctrl/⌘ + K anywhere, or the search box in the top bar. Groups in a fixed order (Actions, Pages, People, Preferences). People appear only once the user types. Arrows, Enter and Escape. The empty result suggests what to type. Combobox/listbox ARIA. | `components/layout/command-palette.tsx`, `lib/commands.ts` |
+| **Bottom tab bar** | Phones only (`< lg`), for portals with `mobileTabs` in `navigation.ts`. Four destinations plus *More* (opens the full menu). Active tab in the accent colour. Respects disabled modules and the safe-area inset. Toasts sit above it. | `app-shell.tsx` |
+| **Progress bar** | A thin 6 px track (`raised`) with an accent fill. Use it only for one headline ratio per page (collection rate, round progress), always with a text value and an accessible name. | Collections, Reading round |
+| **Segmented filter** | Buttons with `aria-pressed` inside a hairline group. Each shows its count. Use it for 2–4 mutually exclusive views of the same list. | Collections, Reading round |
+| **Inline row entry** | For repetitive data entry, put the input in the row. Enter saves and moves focus to the next row. Validation and consequences ("Lower than the last reading … will be flagged") sit under the input. A risky save needs a second, relabelled click ("Save as flagged"). | Reading round |
+| **Follow-up lists** | Sort by urgency first (overdue → part-paid → due → the rest), then naturally by unit number. Primary row action visible; secondary actions in the row menu. | Collections |
+| **Documents** | Bills and receipts share one print surface (white, black text, hairline boxes) with Print and Download PDF. Identifiers (bill and receipt numbers, cheque numbers) in mono. | `bill-document.tsx`, `payments/receipt.tsx` |
+| **Export** | "Export CSV" in the page header or toolbar. It exports every matching row with the current filters, says so in the toast, and says if the list was capped. | `components/shared/export-button.tsx`, `lib/csv.ts` |
+| **Settings in context** | Personal preferences live next to what they affect (notification channels sit beside the inbox), not on a separate settings page. | Notifications |
+
+## 8. Checklist for a new screen
 
 - [ ] The title names the subject, not a greeting. One-line description.
 - [ ] Uses shared components and no hard-coded colours (tokens only).

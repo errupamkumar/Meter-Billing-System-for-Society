@@ -358,6 +358,112 @@ async function seedSociety(superToken, def) {
     channels: ['IN_APP'],
   });
   log('notifications sent');
+
+  await seedFinance(admin);
+}
+
+/** yyyy-MM-dd in local time */
+function isoDay(d) {
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+/**
+ * Finance and accounting demo data: the finance team, opening balances, customers and vendors,
+ * invoices in every state, three months of expenses, and society billing posted to the books.
+ */
+async function seedFinance(admin) {
+  const team = [
+    { name: 'Asha Rao', email: 'accountant@soca.com', role: 'ACCOUNTANT', phone: '+919876500401' },
+    { name: 'Bilal Khan', email: 'billing@soca.com', role: 'BILLING_USER', phone: '+919876500402' },
+    { name: 'Vera Joseph', email: 'viewer@soca.com', role: 'VIEWER', phone: '+919876500403' },
+  ];
+  for (const u of team) await call(admin, 'POST', '/users', { ...u, password: PASSWORD, status: 'ACTIVE' });
+  log('finance team: accountant, billing user, viewer');
+
+  const accountant = await login('accountant@soca.com');
+  const billing = await login('billing@soca.com');
+  const accounts = await call(accountant, 'GET', '/finance/accounts');
+  const acc = (code) => accounts.find((a) => a.code === code).id;
+  const now = new Date();
+  const fyStart = new Date(now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1, 3, 1);
+  const day = (monthsBack, d) => isoDay(monthsAgo(monthsBack, d));
+  const voucher = (type, date, narration, lines, reference) => call(accountant, 'POST', '/finance/vouchers', { type, date, narration, reference, lines });
+
+  await voucher('RECEIPT', isoDay(fyStart), 'Opening balance: corpus fund held in the society bank account', [
+    { accountId: acc('3100'), debit: 350000 },
+    { accountId: acc('1000'), credit: 350000 },
+  ]);
+  await voucher('RECEIPT', isoDay(fyStart), 'Opening balance: sinking fund', [
+    { accountId: acc('3100'), debit: 120000 },
+    { accountId: acc('1100'), credit: 120000 },
+  ]);
+  await voucher('CONTRA', day(2, 2), 'Cash withdrawn for petty expenses', [
+    { accountId: acc('3000'), debit: 25000 },
+    { accountId: acc('3100'), credit: 25000 },
+  ], 'CHQ 000231');
+  await voucher('PAYMENT', day(2, 10), 'Fixed deposit placed with SBI for 1 year', [
+    { accountId: acc('3500'), debit: 100000 },
+    { accountId: acc('3100'), credit: 100000 },
+  ], 'FD 44120');
+  await voucher('RECEIPT', day(1, 28), 'Interest on savings account credited', [
+    { accountId: acc('3100'), debit: 1850 },
+    { accountId: acc('4200'), credit: 1850 },
+  ]);
+  log('opening balances, contra, FD and interest vouchers');
+
+  const party = (body) => call(accountant, 'POST', '/finance/parties', body);
+  const sharma = await party({ name: 'Sharma Caterers', type: 'CUSTOMER', gstin: '20AAACS1234F1Z5', email: 'accounts@sharmacaterers.in', phone: '+919431000111', address: 'Main Road, Bistupur, Jamshedpur' });
+  const greenleaf = await party({ name: 'Green Leaf Events', type: 'CUSTOMER', gstin: '20AABCG5678K1Z2', phone: '+919431000222', address: 'Sakchi, Jamshedpur' });
+  const towers = await party({ name: 'Indus Towers Ltd', type: 'CUSTOMER', gstin: '20AAACI1234M1ZQ', email: 'billing@industowers.example', address: 'Ranchi' });
+  const secure = await party({ name: 'SecureGuard Services', type: 'VENDOR', gstin: '20AAFCS9087P1Z9', phone: '+919431000333' });
+  const jusco = await party({ name: 'Tata Steel UISL (power)', type: 'VENDOR' });
+  const raju = await party({ name: 'Raju Plumbing Works', type: 'VENDOR', phone: '+919431000444' });
+  const sparkle = await party({ name: 'Sparkle Housekeeping', type: 'VENDOR', gstin: '20AAKFS2211Q1Z3' });
+  log('7 customers and vendors');
+
+  const invoice = (token, body) => call(token, 'POST', '/finance/invoices', body);
+  const inv1 = await invoice(billing, {
+    partyId: greenleaf.id, date: day(2, 12), interState: false, issue: true, notes: 'Wedding reception, community hall',
+    lines: [
+      { description: 'Community hall hire (2 days)', hsnSac: '997212', quantity: 2, rate: 7500, taxRate: 18, accountId: acc('4100') },
+      { description: 'Cleaning charges', quantity: 1, rate: 1500, taxRate: 18, accountId: acc('4100') },
+    ],
+  });
+  await call(billing, 'POST', `/finance/invoices/${inv1.id}/receipts`, { date: day(2, 20), amount: inv1.total, accountId: acc('3100'), mode: 'Bank transfer', reference: 'UTR209881' });
+  const inv2 = await invoice(billing, {
+    partyId: sharma.id, date: day(1, 8), interState: false, issue: true, notes: 'Annual day dinner',
+    lines: [
+      { description: 'Community hall hire', hsnSac: '997212', quantity: 1, rate: 5000, taxRate: 18, accountId: acc('4100') },
+      { description: 'Sound system', hsnSac: '997329', quantity: 1, rate: 1000, taxRate: 18, accountId: acc('4100') },
+    ],
+  });
+  await call(billing, 'POST', `/finance/invoices/${inv2.id}/receipts`, { date: day(1, 15), amount: 3000, accountId: acc('3100'), mode: 'UPI', reference: 'UPI-55120' });
+  await invoice(accountant, {
+    partyId: towers.id, date: isoDay(daysFromNow(-40)), dueDate: isoDay(daysFromNow(-25)), interState: true, issue: true, notes: 'Rooftop space rent for the mobile tower, quarterly',
+    lines: [{ description: 'Rooftop space rent', hsnSac: '997212', quantity: 1, rate: 25000, taxRate: 18, accountId: acc('4300') }],
+  });
+  await invoice(billing, {
+    partyId: sharma.id, date: isoDay(now), interState: false, issue: false,
+    lines: [{ description: 'Parking for event guests', quantity: 20, rate: 100, taxRate: 18, accountId: acc('4110') }],
+  });
+  log('4 invoices (paid, part paid, overdue, draft)');
+
+  const expense = (body) => call(accountant, 'POST', '/finance/expenses', body);
+  for (const m of [2, 1]) {
+    await expense({ date: day(m, 5), accountId: acc('5100'), vendorId: secure.id, description: 'Security guards, 6 posts', amount: 45000, taxRate: 18, paidFromAccountId: acc('3100'), reference: `SG/${m}` });
+    await expense({ date: day(m, 7), accountId: acc('5000'), vendorId: jusco.id, description: 'Common area electricity', amount: 12000 + m * 900, taxRate: 0, paidFromAccountId: acc('3100') });
+    await expense({ date: day(m, 9), accountId: acc('5110'), vendorId: sparkle.id, description: 'Housekeeping contract', amount: 18000, taxRate: 18, paidFromAccountId: acc('3100') });
+  }
+  await expense({ date: day(0, 3), accountId: acc('5100'), vendorId: secure.id, description: 'Security guards, 6 posts', amount: 45000, taxRate: 18, dueDate: day(0, 20), reference: 'SG/0' });
+  await expense({ date: day(0, 4), accountId: acc('5000'), vendorId: jusco.id, description: 'Common area electricity', amount: 11800, taxRate: 0, paidFromAccountId: acc('3100') });
+  await expense({ date: day(0, 6), accountId: acc('5400'), description: 'Stationery and printing', amount: 1450, taxRate: 0, paidFromAccountId: acc('3000') });
+  await expense({ date: isoDay(daysFromNow(-20)), accountId: acc('5200'), vendorId: raju.id, description: 'Pump repair, Tower B', amount: 8500, taxRate: 18, dueDate: isoDay(daysFromNow(-5)), reference: 'RPW-118' });
+  await expense({ date: day(1, 25), accountId: acc('5500'), description: 'Bank charges', amount: 250, taxRate: 18, paidFromAccountId: acc('3100') });
+  log('11 expenses (paid, owed and overdue)');
+
+  const synced = await call(accountant, 'POST', '/finance/sync');
+  log(`society billing posted: ${synced.billsPosted} bills, ${synced.paymentsPosted} payments`);
 }
 
 async function main() {
@@ -371,6 +477,7 @@ async function main() {
   console.log('\nDone. Sign in with any seeded account, password "password":');
   console.log('  super@platform.com · admin@soca.com · staff@soca.com · res1@soca.com … res5@soca.com');
   console.log('  admin@socb.com · staff@socb.com · res1@socb.com · res2@socb.com');
+  console.log('  finance: accountant@soca.com · billing@soca.com · viewer@soca.com');
 }
 
 main().catch((e) => {

@@ -21,7 +21,7 @@ public class CreateUserDto {
     private String phone;
 
     @NotBlank(message = "Role is required.")
-    @Pattern(regexp = "ADMIN|STAFF|RESIDENT", message = "Role must be ADMIN, STAFF, or RESIDENT.") // Validate against enum values
+    @Pattern(regexp = "ADMIN|STAFF|RESIDENT|ACCOUNTANT|BILLING_USER|VIEWER", message = "Role must be ADMIN, STAFF, RESIDENT, ACCOUNTANT, BILLING_USER or VIEWER.") // Validate against enum values
     private String role;
 
     @NotBlank(message = "Status is required.")

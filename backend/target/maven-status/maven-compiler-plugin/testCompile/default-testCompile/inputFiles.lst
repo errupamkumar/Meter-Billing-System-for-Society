@@ -1,5 +1,6 @@
 D:\SRM Products\Meter-Billing System\Meter-Billing\backend\src\test\java\com\example\metermestrobackend\integration\BillingPaymentFlowIntegrationTest.java
 D:\SRM Products\Meter-Billing System\Meter-Billing\backend\src\test\java\com\example\metermestrobackend\integration\CrossTenantIsolationIntegrationTest.java
+D:\SRM Products\Meter-Billing System\Meter-Billing\backend\src\test\java\com\example\metermestrobackend\integration\FinanceAccountingIntegrationTest.java
 D:\SRM Products\Meter-Billing System\Meter-Billing\backend\src\test\java\com\example\metermestrobackend\logging\RequestLoggingFilterTest.java
 D:\SRM Products\Meter-Billing System\Meter-Billing\backend\src\test\java\com\example\metermestrobackend\security\JwtUtilTest.java
 D:\SRM Products\Meter-Billing System\Meter-Billing\backend\src\test\java\com\example\metermestrobackend\service\BookingServiceTest.java

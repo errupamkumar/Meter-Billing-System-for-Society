@@ -69,6 +69,7 @@ public class AuthController {
         return switch (role) {
             case STAFF -> "staff";
             case RESIDENT -> "resident";
+            case ACCOUNTANT, BILLING_USER, VIEWER -> "finance";
             default -> "admin"; // SUPER_ADMIN, SOCIETY_ADMIN, ADMIN → admin portal
         };
     }

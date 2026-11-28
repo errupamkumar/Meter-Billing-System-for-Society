@@ -2,16 +2,20 @@
 
 import * as React from 'react';
 import { Receipt, X } from 'lucide-react';
+import { useBill } from '@/features/billing/api';
+import { ReceiptDialog } from './receipt';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/primitives';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { DataTable, Pagination, Toolbar, type Column } from '@/components/shared/data-table';
+import { ExportCsvButton, EXPORT_LIMIT } from '@/components/shared/export-button';
 import { IdTag, PageHeader, Section, shortId } from '@/components/shared/page';
+import { csvFileName } from '@/lib/csv';
 import { formatCurrency, formatDateTime } from '@/lib/format';
 import type { Payment } from '@/types/api';
 import { useUsers } from '@/features/people/api';
-import { PAYMENT_MODES, usePaymentSearch } from './api';
+import { PAYMENT_MODES, paymentsApi, usePaymentSearch, type PaymentSearch } from './api';
 
 const ALL = 'all';
 
@@ -46,16 +50,17 @@ export function TransactionsPage() {
   const setTo = resetting(setToRaw);
   const debouncedBill = useDebounced(billId.trim());
 
-  const query = usePaymentSearch({
+  const filters: Omit<PaymentSearch, 'page' | 'size'> = {
     userId: resident === ALL ? undefined : resident,
     receivedById: recordedBy === ALL ? undefined : recordedBy,
     billId: debouncedBill || undefined,
     paymentMode: mode === ALL ? undefined : mode,
     startDate: from ? `${from}T00:00:00` : undefined,
     endDate: to ? `${to}T23:59:59` : undefined,
-    page,
-    size: 10,
-  });
+  };
+  const query = usePaymentSearch({ ...filters, page, size: 10 });
+  const [receipt, setReceipt] = React.useState<Payment | null>(null);
+  const receiptBill = useBill(receipt?.billId);
 
   const residents = (users.data ?? []).filter((u) => u.role === 'RESIDENT');
   const recorders = (users.data ?? []).filter((u) => u.role !== 'RESIDENT');
@@ -87,12 +92,46 @@ export function TransactionsPage() {
       ),
     },
     { key: 'by', header: 'Recorded by', cell: (p) => <span className="text-subtle">{p.receivedByUserName || p.receivedByUserId || 'System'}</span> },
+    {
+      key: 'receipt',
+      header: <span className="sr-only">Receipt</span>,
+      align: 'right',
+      cell: (p) => (
+        <Button variant="ghost" size="sm" onClick={() => setReceipt(p)} aria-label={`Receipt for ${p.userName ?? 'payment'}, ${formatCurrency(p.amountPaid)}`}>
+          <Receipt /> Receipt
+        </Button>
+      ),
+    },
   ];
 
   const data = query.data;
   return (
     <>
-      <PageHeader title="Transactions" description="Every payment recorded against bills, newest first." />
+      <PageHeader
+        title="Transactions"
+        description="Every payment recorded against bills, newest first."
+        actions={
+          <ExportCsvButton<Payment>
+            noun="payments"
+            fileName={csvFileName('transactions', from || undefined, to || undefined)}
+            disabled={!data?.totalElements}
+            fetchRows={async () => {
+              const all = await paymentsApi.search({ ...filters, page: 0, size: EXPORT_LIMIT });
+              return { rows: all.content, total: all.totalElements };
+            }}
+            columns={[
+              { header: 'Date', value: (p) => p.paymentDate },
+              { header: 'Resident', value: (p) => p.userName ?? p.userId },
+              { header: 'Amount', value: (p) => Number(p.amountPaid) },
+              { header: 'Mode', value: (p) => p.paymentMode },
+              { header: 'Reference', value: (p) => p.transactionId },
+              { header: 'Notes', value: (p) => p.notes },
+              { header: 'Bill ID', value: (p) => p.billId },
+              { header: 'Recorded by', value: (p) => p.receivedByUserName ?? p.receivedByUserId ?? 'System' },
+            ]}
+          />
+        }
+      />
       <Section flush>
         <Toolbar className="sm:items-end">
           <div className="grid w-full gap-3 sm:grid-cols-2 lg:grid-cols-6">
@@ -175,6 +214,7 @@ export function TransactionsPage() {
         />
         <Pagination page={page} totalPages={data?.totalPages ?? 0} totalElements={data?.totalElements} onPageChange={setPage} disabled={query.isFetching} />
       </Section>
+      <ReceiptDialog payment={receipt} bill={receiptBill.data} onOpenChange={(o) => !o && setReceipt(null)} />
     </>
   );
 }

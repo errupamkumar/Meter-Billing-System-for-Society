@@ -51,6 +51,7 @@ docker exec metermaestro-sql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P
 | `super@platform.com` | Platform super admin (onboards societies). Created by the backend's `demo` profile |
 | `admin@soca.com` / `staff@soca.com` / `res1@soca.com` … `res5@soca.com` | Society A: Ashiana Greens |
 | `admin@socb.com` / `staff@socb.com` / `res1@socb.com` / `res2@socb.com` | Society B: Palm Meadows |
+| `accountant@soca.com` / `billing@soca.com` / `viewer@soca.com` | Finance portal for Ashiana Greens: accountant, billing user, read-only viewer |
 
 The sign-in page shows shortcuts for these accounts when `NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS=true` (in the
 local `.env`). Keep it `false` in production.
@@ -87,9 +88,9 @@ Set these before running `start-backend.cmd` (for example, in PowerShell:
 
 | Command | Needs |
 |---|---|
-| `cd backend && mvn test` (39 tests) | Nothing; runs on in-memory H2 |
-| `npm run verify` (typecheck, lint, 56 unit tests, build) | Nothing |
-| `npm run test:e2e` (59 tests) | Backend + frontend running, freshly seeded database |
+| `cd backend && mvn test` (49 tests) | Nothing; runs on in-memory H2 |
+| `npm run verify` (typecheck, lint, 86 unit tests, build) | Nothing |
+| `npm run test:e2e` (80 tests) | Backend + frontend running, freshly seeded database |
 | `npm run demo:record` | Same, on a freshly seeded database |
 
 Reports: `qa/playwright-report/index.html`, `qa/e2e-results.xml`, `qa/unit-results.xml`. Results

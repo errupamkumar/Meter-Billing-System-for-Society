@@ -25,7 +25,7 @@ const schema = z
     name: z.string().trim().min(2, 'Name must be at least 2 characters'),
     email: z.string().trim().email('Enter a valid email address'),
     phone: z.string().optional(),
-    role: z.enum(['ADMIN', 'STAFF', 'RESIDENT'], { error: 'Select a role' }),
+    role: z.enum(['ADMIN', 'STAFF', 'RESIDENT', 'ACCOUNTANT', 'BILLING_USER', 'VIEWER'], { error: 'Select a role' }),
     status: z.enum(['ACTIVE', 'INACTIVE']),
     password: z.string().optional(),
   })

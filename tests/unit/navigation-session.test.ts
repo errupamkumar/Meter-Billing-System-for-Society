@@ -31,9 +31,12 @@ describe('portal navigation', () => {
     expect(NOTIFICATIONS_HREF.admin).toBe('/admin/notifications');
     expect(NOTIFICATIONS_HREF.staff).toBe('/staff/notifications');
   });
-  it('every nav link points inside its portal', () => {
+  it('every nav link points inside its portal, except the admin ↔ finance links admins use', () => {
+    const crossPortal = new Set(['admin:/finance/dashboard', 'finance:/admin/dashboard']);
     for (const portal of Object.values(PORTALS)) {
-      for (const item of portal.groups.flatMap((g) => g.items)) expect(item.href.startsWith(portal.basePath)).toBe(true);
+      for (const item of portal.groups.flatMap((g) => g.items)) {
+        expect(item.href.startsWith(portal.basePath) || crossPortal.has(`${portal.role}:${item.href}`)).toBe(true);
+      }
     }
   });
 });
@@ -75,6 +78,6 @@ describe('session', () => {
     expect(decodeJwtPayload('nope')).toBeNull();
   });
   it('routes each role to its portal home', () => {
-    expect(PORTAL_HOME).toEqual({ admin: '/admin/dashboard', staff: '/staff/dashboard', resident: '/user/dashboard' });
+    expect(PORTAL_HOME).toEqual({ admin: '/admin/dashboard', staff: '/staff/dashboard', resident: '/user/dashboard', finance: '/finance/dashboard' });
   });
 });

@@ -63,4 +63,7 @@ export const ROLE_OPTIONS: { value: AccountRole; label: string }[] = [
   { value: 'ADMIN', label: 'Admin' },
   { value: 'STAFF', label: 'Staff' },
   { value: 'RESIDENT', label: 'Resident' },
+  { value: 'ACCOUNTANT', label: 'Accountant' },
+  { value: 'BILLING_USER', label: 'Billing user' },
+  { value: 'VIEWER', label: 'Viewer (read-only finance)' },
 ];

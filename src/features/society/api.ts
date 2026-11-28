@@ -49,4 +49,5 @@ export const FEATURE_LABELS: Record<FeatureKey, { label: string; description: st
   SUPPORT: { label: 'Support tickets', description: 'Residents raise issues, staff resolve them' },
   BOOKINGS: { label: 'Amenity bookings', description: 'Clubhouse, gym and other shared spaces' },
   SOCIAL: { label: 'Community channels', description: 'Announcements and neighbourhood discussion' },
+  ACCOUNTING: { label: 'Finance and accounting', description: 'Invoices, expenses, books of account and financial reports' },
 };

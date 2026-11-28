@@ -1,13 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight, PencilLine } from 'lucide-react';
+import { ArrowRight, PencilLine, Route } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ErrorState, PageHeader, Section, Stat } from '@/components/shared/page';
 import { formatNumber } from '@/lib/format';
 import { useStaffStats } from './api';
 
 const NEXT = [
+  { href: '/staff/collections', label: 'Collections', hint: 'Record office payments and send reminders' },
   { href: '/staff/view-readings?flagged=true', label: 'Review flagged readings', hint: 'Readings lower than the previous one' },
   { href: '/staff/generate-bills', label: 'Generate bills', hint: 'For a unit, a building or a whole complex' },
   { href: '/staff/monthly-bill-generation', label: 'Monthly bill run', hint: 'All billable units in a complex at once' },
@@ -22,11 +23,18 @@ export function StaffDashboardPage() {
         title="Overview"
         description="Today’s meter-reading work."
         actions={
-          <Button asChild>
-            <Link href="/staff/enter-reading">
-              <PencilLine /> Enter reading
-            </Link>
-          </Button>
+          <>
+            <Button variant="secondary" asChild>
+              <Link href="/staff/enter-reading">
+                <PencilLine /> Enter one reading
+              </Link>
+            </Button>
+            <Button asChild>
+              <Link href="/staff/reading-round">
+                <Route /> Start reading round
+              </Link>
+            </Button>
+          </>
         }
       />
       {error ? (
@@ -36,7 +44,7 @@ export function StaffDashboardPage() {
       ) : (
         <div className="flex flex-col gap-6 animate-enter">
           <div className="grid gap-4 sm:grid-cols-3">
-            <Stat label="Readings due" value={formatNumber(data?.readingsDue)} hint="Estimate for this period" loading={isLoading} href="/staff/enter-reading" />
+            <Stat label="Readings due" value={formatNumber(data?.readingsDue)} hint="Estimate for this period" loading={isLoading} href="/staff/reading-round" />
             <Stat label="Entered today" value={formatNumber(data?.readingsEnteredToday)} loading={isLoading} href="/staff/view-readings" />
             <Stat
               label="Flagged readings"

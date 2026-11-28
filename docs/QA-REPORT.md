@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Build under test | Backend `metermestro-backend-1.0.0.jar` (Spring Boot 4.2.0) · Frontend `metermaestro-web@1.0.0` (Next.js 16.4.6, production build) |
-| Date | 27 November 2026 |
+| Date | 28 November 2026 (finance and accounting module added) |
 | Environment | Windows 11, Java 21.0.8, Node 22.12, SQL Server 2022 (Docker), Chromium (Playwright 1.65.1), 1440×900 and 390×844 viewports |
 | Data | Fresh database seeded by `npm run seed:demo` before every full run |
 | Verdict | **Pass.** All automated gates are green. Ten pre-existing business-logic defects are documented below and were deliberately not changed (scope: "do not change business logic"). |
@@ -12,10 +12,10 @@
 
 | Suite | Tool | Tests | Pass | Fail | Flaky |
 |---|---|---|---|---|---|
-| Backend unit + integration | JUnit 5, Spring Boot Test, H2 | 39 | 39 | 0 | 0 |
-| Frontend unit | vitest + Testing Library | 56 | 56 | 0 | 0 |
-| End-to-end, real stack | Playwright | 59 | 59 | 0 | 0 |
-| Accessibility (within E2E) | axe-core, WCAG 2.1 A/AA + keyboard | 14 screen/dialog scans + keyboard check | 0 serious/critical | — | — |
+| Backend unit + integration | JUnit 5, Spring Boot Test, H2 | 49 | 49 | 0 | 0 |
+| Frontend unit | vitest + Testing Library | 86 | 86 | 0 | 0 |
+| End-to-end, real stack | Playwright | 80 | 80 | 0 | 0 |
+| Accessibility (within E2E) | axe-core, WCAG 2.1 A/AA + keyboard | 27 screen/dialog scans + keyboard check | 0 serious/critical | — | — |
 | Static checks | `tsc --noEmit`, ESLint 9 | — | clean | — | — |
 | Production build | `next build` | — | succeeds | — | — |
 
@@ -25,7 +25,7 @@ Evidence:
 * `qa/e2e-results.json`, `qa/e2e-results.xml`: machine-readable E2E results (JUnit XML for CI).
 * `qa/unit-results.xml`: frontend unit results.
 * `backend/target/surefire-reports/`: backend results.
-* `demo/`: recorded walkthrough and 43 screenshots.
+* `demo/`: recorded walkthrough and 72 screenshots.
 
 Re-run everything:
 
@@ -53,7 +53,7 @@ npm run test:e2e
 
 ## 3. End-to-end test matrix
 
-All 59 cases passed on a freshly seeded database (run of 27 Nov 2026, 2.1 min, 0 retries used).
+All 80 cases passed on a freshly seeded database (run of 28 Nov 2026, 3.3 min, 0 retries used, 0 flaky).
 
 ### Authentication and access (`01-auth.spec.ts`)
 
@@ -125,6 +125,41 @@ All 59 cases passed on a freshly seeded database (run of 27 Nov 2026, 2.1 min, 0
 | RES-08 | Help: raise a request (validation) and reply | Pass |
 | RES-09 | Notifications: bell preview and mark all read (F-02) | Pass |
 
+### UX enhancements from the market review (`06-enhancements.spec.ts`)
+
+See [MARKET-RESEARCH.md](MARKET-RESEARCH.md) for why each feature exists.
+
+| ID | Scenario | Result |
+|---|---|---|
+| ENH-01 | Command palette: Ctrl+K opens focused; jump to a page; find a resident by name; empty state; Escape closes | Pass |
+| ENH-02 | Collections: rate bar, part-paid and not-billed statuses, unpaid listed first, Unpaid filter, search, CSV export file name | Pass |
+| ENH-03 | Record an office payment: outstanding pre-filled, cheque reference label, amount validation, success toast, unit turns Paid | Pass |
+| ENH-04 | Payment reminder to the unit owner; the owner sees it in their inbox | Pass |
+| ENH-05 | Admin receipt for a recorded payment (cheque number, mode), PDF download name | Pass |
+| ENH-06 | Resident payment history opens a receipt | Pass |
+| ENH-07 | Reading round: two-decimal rule, Enter saves, usage preview, lower reading needs "Save as flagged", flagged count | Pass |
+| ENH-08 | Notification channels: in-app locked on, SMS off/on persists across reload | Pass |
+| ENH-09 | Phones: resident tab bar (active tab, navigation, More opens the menu); admins keep the drawer | Pass |
+| A11Y-05 | axe on Collections, the record-payment dialog, the command palette, the reading round and notification channels | Pass (0 serious/critical) |
+
+### Finance and accounting (`07-finance.spec.ts`)
+
+See [FINANCE.md](FINANCE.md) for the module design.
+
+| ID | Scenario | Result |
+|---|---|---|
+| FIN-01 | Viewer, billing user and admin see only their permitted menus; admins move between administration and finance; residents are sent back to their portal | Pass |
+| FIN-02 | Dashboard KPI cards compared with the previous period; day, month and financial-year views; trend chart | Pass |
+| FIN-03 | Billing user raises an invoice: validation, live GST and totals, Enter adds a line, issue posts it, supplier GSTIN printed, over-receipt refused, full receipt marks it Paid, PDF | Pass |
+| FIN-04 | Accountant records a vendor bill (vendor required), it appears in payables, then pays it | Pass |
+| FIN-05 | Journal cannot be posted until debits equal credits; cancelling needs a reason and hides it from the day book unless asked | Pass |
+| FIN-06 | Viewer opens profit and loss, a balanced balance sheet, trial balance, cash flow, daily summary (CSV) and a ledger | Pass |
+| FIN-07 | Add a ledger to the chart of accounts and delete it | Pass |
+| FIN-08 | Admin changes the invoice number format (live preview) and turns on approval; billing user can only save drafts; admin approves and it is numbered in the new format | Pass |
+| FIN-09 | Admin hides a KPI card; grants and resets a role permission, which the viewer sees immediately | Pass |
+| FIN-10 | Turning the society's finance module off withdraws all finance access | Pass |
+| A11Y-06 | axe on eight finance screens | Pass (0 serious/critical) |
+
 ### Platform, accessibility, responsive (`05-platform-a11y.spec.ts`)
 
 | ID | Scenario | Result |
@@ -139,7 +174,7 @@ All 59 cases passed on a freshly seeded database (run of 27 Nov 2026, 2.1 min, 0
 
 ## 4. Unit and integration tests
 
-**Frontend (56)**: error-message mapping (Spring `ErrorResponse`, field errors, plain text, network,
+**Frontend (86)**: finance (invoice totals and GST split matching the server, voucher balancing, financial-year presets, finance portal access and menu gating); collections maths (status buckets, outstanding, rate, follow-up order, reminder text), reading-round checks (two-decimal rule, lower readings, read-this-month, route order), command-palette matching, mobile tab gating, CSV quoting and formula neutralisation, receipt numbers; error-message mapping (Spring `ErrorResponse`, field errors, plain text, network,
 403), Spring `Page` normalisation (both shapes), parameter cleaning, bill-to-pay selection rules,
 payable statuses, "Due" labelling, usage calculation (no negative usage for flagged readings),
 chart series, billing period defaults across year boundaries, INR formatting, Java `LocalDate`
@@ -147,10 +182,11 @@ parsing without time-zone shift, navigation gating by module and account role, p
 links, session storage compatibility with v1 keys, JWT decoding, role routing, StatusBadge, DataTable
 states and search.
 
-**Backend (39)**:
+**Backend (49)**:
 
 | Class | Tests | Covers |
 |---|---|---|
+| `FinanceAccountingIntegrationTest` | 10 | Finance roles and default permissions, default chart, invoice issue and GST, receipts limited to the balance, vendor bills and payments, balanced journals, P&L / balance sheet / trial balance / cash flow / ledger / ageing / dashboard figures that tie out, cancellation rules, tenant isolation, configurable permissions and invoice format, approval workflow, idempotent maintenance sync |
 | `BillingPaymentFlowIntegrationTest` | 4 | Admin builds the hierarchy and generates a bill; staff payment is searchable and tenant-scoped; resident sees unit and ledger; create ignores client-supplied ids (Hibernate 7) |
 | `CrossTenantIsolationIntegrationTest` | 1 | Society A cannot read society B over HTTP |
 | `RequestLoggingFilterTest` | 3 | SSE responses are not buffered (regression for the live-notification defect) |
@@ -171,6 +207,8 @@ states and search.
 | M-01 | Critical | Backend / SSE | The request-logging filter buffered `/api/notifications/stream`, so each connection closed after one event. That caused a reconnect storm, leaked emitters and stalled requests. | Filter skips event streams | `RequestLoggingFilterTest`, ADM-06, RES-09 |
 | M-02 | High | Backend / Hibernate 7 | Creating a company or building with `"id": ""` returned 500 | Server clears the id on create | `createIgnoresClientSuppliedIds`, ADM-02, ADM-04 |
 | M-03 | High | Backend | Transactions endpoint used by the UI did not exist | `GET /api/payments` with filters | ADM-12 |
+| M-04 | Medium | Frontend / a11y | Notification items had an `aria-label` with only the title while showing the message too (WCAG 2.5.3 label-in-name). Found by the new A11Y-05 scan | Name now comes from the visible text; unread state announced via screen-reader text | A11Y-05 |
+| M-05 | Medium | Finance (new code) | With approval on, "save and issue" by a billing user reported a missing custom field before the missing permission | Permission checked before validation | `adminsConfigurePermissionsAndInvoiceFormat` |
 | F-01…F-21 | Low to critical | Frontend | v1 UI defects (crashes, mock data, wrong fields, dead links, raw IDs, 403 actions) | Rebuilt screens | See [MIGRATION.md §4.5](MIGRATION.md#45-v1-frontend-defects-fixed) and the IDs in §3 |
 
 ### 5.2 Pre-existing defects in business logic

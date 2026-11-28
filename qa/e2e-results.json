@@ -165,12 +165,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 841,
+                      "duration": 1017,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:23:25.583Z",
+                      "startTime": "2026-11-28T16:46:26.247Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -199,12 +199,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 724,
+                      "duration": 776,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:23:26.586Z",
+                      "startTime": "2026-11-28T16:46:27.410Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -233,12 +233,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1107,
+                      "duration": 841,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:23:27.318Z",
+                      "startTime": "2026-11-28T16:46:28.196Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -267,12 +267,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 814,
+                      "duration": 1015,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:23:28.435Z",
+                      "startTime": "2026-11-28T16:46:29.049Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -301,12 +301,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1042,
+                      "duration": 1048,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:23:29.258Z",
+                      "startTime": "2026-11-28T16:46:30.077Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -335,12 +335,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 367,
+                      "duration": 332,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:23:30.311Z",
+                      "startTime": "2026-11-28T16:46:31.138Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -369,12 +369,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1006,
+                      "duration": 1337,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:23:30.686Z",
+                      "startTime": "2026-11-28T16:46:31.478Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -403,12 +403,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1305,
+                      "duration": 1240,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:23:31.703Z",
+                      "startTime": "2026-11-28T16:46:32.826Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -437,12 +437,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 982,
+                      "duration": 926,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:23:33.021Z",
+                      "startTime": "2026-11-28T16:46:34.076Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -471,12 +471,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1039,
+                      "duration": 1081,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:23:34.016Z",
+                      "startTime": "2026-11-28T16:46:35.014Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -531,12 +531,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1225,
+                      "duration": 987,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:23:35.085Z",
+                      "startTime": "2026-11-28T16:46:36.119Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -583,12 +583,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 3016,
+                      "duration": 3049,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:23:36.321Z",
+                      "startTime": "2026-11-28T16:46:37.116Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -635,12 +635,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1442,
+                      "duration": 1400,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:23:39.349Z",
+                      "startTime": "2026-11-28T16:46:40.175Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -687,12 +687,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 3419,
+                      "duration": 3316,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:23:40.802Z",
+                      "startTime": "2026-11-28T16:46:41.583Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -739,12 +739,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 3902,
+                      "duration": 4128,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:23:44.231Z",
+                      "startTime": "2026-11-28T16:46:44.907Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -791,12 +791,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 4167,
+                      "duration": 4210,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:23:48.142Z",
+                      "startTime": "2026-11-28T16:46:49.045Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -843,12 +843,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 4548,
+                      "duration": 4569,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:23:52.319Z",
+                      "startTime": "2026-11-28T16:46:53.264Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -895,12 +895,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1973,
+                      "duration": 1649,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:23:56.874Z",
+                      "startTime": "2026-11-28T16:46:57.841Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -947,12 +947,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1356,
+                      "duration": 1184,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:23:58.859Z",
+                      "startTime": "2026-11-28T16:46:59.499Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -999,12 +999,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1240,
+                      "duration": 1106,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:24:00.237Z",
+                      "startTime": "2026-11-28T16:47:00.693Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -1051,12 +1051,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 4786,
+                      "duration": 4545,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:24:01.492Z",
+                      "startTime": "2026-11-28T16:47:01.808Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -1103,12 +1103,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2234,
+                      "duration": 2388,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:24:06.287Z",
+                      "startTime": "2026-11-28T16:47:06.362Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -1155,12 +1155,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2065,
+                      "duration": 1884,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:24:08.531Z",
+                      "startTime": "2026-11-28T16:47:08.759Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -1207,12 +1207,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1568,
+                      "duration": 1404,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:24:10.606Z",
+                      "startTime": "2026-11-28T16:47:10.651Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -1259,12 +1259,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1861,
+                      "duration": 1728,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:24:12.189Z",
+                      "startTime": "2026-11-28T16:47:12.066Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -1311,12 +1311,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1641,
+                      "duration": 1593,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:24:14.060Z",
+                      "startTime": "2026-11-28T16:47:13.803Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -1363,12 +1363,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2343,
+                      "duration": 2117,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:24:15.711Z",
+                      "startTime": "2026-11-28T16:47:15.406Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -1415,12 +1415,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2735,
+                      "duration": 2838,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:24:18.064Z",
+                      "startTime": "2026-11-28T16:47:17.531Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -1467,12 +1467,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2337,
+                      "duration": 2235,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:24:20.810Z",
+                      "startTime": "2026-11-28T16:47:20.380Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -1536,12 +1536,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1301,
+                      "duration": 1362,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:24:23.187Z",
+                      "startTime": "2026-11-28T16:47:22.652Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -1588,12 +1588,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1707,
+                      "duration": 1743,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:24:24.499Z",
+                      "startTime": "2026-11-28T16:47:24.024Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -1640,12 +1640,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2251,
+                      "duration": 2098,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:24:26.217Z",
+                      "startTime": "2026-11-28T16:47:25.781Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -1692,12 +1692,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1628,
+                      "duration": 1722,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:24:28.475Z",
+                      "startTime": "2026-11-28T16:47:27.889Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -1744,12 +1744,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1497,
+                      "duration": 1514,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:24:30.112Z",
+                      "startTime": "2026-11-28T16:47:29.624Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -1796,12 +1796,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 3107,
+                      "duration": 3307,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:24:31.618Z",
+                      "startTime": "2026-11-28T16:47:31.150Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -1848,12 +1848,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 4416,
+                      "duration": 4320,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:24:34.736Z",
+                      "startTime": "2026-11-28T16:47:34.464Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -1900,12 +1900,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2720,
+                      "duration": 2829,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:24:39.165Z",
+                      "startTime": "2026-11-28T16:47:38.794Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -1952,12 +1952,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 3477,
+                      "duration": 3441,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:24:41.897Z",
+                      "startTime": "2026-11-28T16:47:41.630Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -2004,12 +2004,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1117,
+                      "duration": 1224,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:24:45.385Z",
+                      "startTime": "2026-11-28T16:47:45.083Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -2056,12 +2056,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1460,
+                      "duration": 1549,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:24:46.513Z",
+                      "startTime": "2026-11-28T16:47:46.326Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -2108,12 +2108,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1152,
+                      "duration": 1252,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:24:47.982Z",
+                      "startTime": "2026-11-28T16:47:47.886Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -2160,12 +2160,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2138,
+                      "duration": 2351,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:24:49.145Z",
+                      "startTime": "2026-11-28T16:47:49.149Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -2212,12 +2212,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2503,
+                      "duration": 2430,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:24:51.291Z",
+                      "startTime": "2026-11-28T16:47:51.509Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -2281,12 +2281,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1221,
+                      "duration": 1213,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:24:53.815Z",
+                      "startTime": "2026-11-28T16:47:53.960Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -2333,12 +2333,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1665,
+                      "duration": 1519,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:24:55.045Z",
+                      "startTime": "2026-11-28T16:47:55.187Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -2385,12 +2385,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2129,
+                      "duration": 2323,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:24:56.722Z",
+                      "startTime": "2026-11-28T16:47:56.717Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -2437,12 +2437,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1206,
+                      "duration": 1299,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:24:58.866Z",
+                      "startTime": "2026-11-28T16:47:59.051Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -2489,12 +2489,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1163,
+                      "duration": 1169,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:25:00.083Z",
+                      "startTime": "2026-11-28T16:48:00.362Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -2541,12 +2541,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1725,
+                      "duration": 1723,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:25:01.259Z",
+                      "startTime": "2026-11-28T16:48:01.546Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -2593,12 +2593,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1520,
+                      "duration": 1453,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:25:02.997Z",
+                      "startTime": "2026-11-28T16:48:03.281Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -2645,12 +2645,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2418,
+                      "duration": 2580,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:25:04.528Z",
+                      "startTime": "2026-11-28T16:48:04.744Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -2697,12 +2697,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1286,
+                      "duration": 1500,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:25:06.955Z",
+                      "startTime": "2026-11-28T16:48:07.334Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -2766,12 +2766,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2857,
+                      "duration": 2977,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:25:08.329Z",
+                      "startTime": "2026-11-28T16:48:08.908Z",
                       "annotations": [
                         {
                           "type": "serial",
@@ -2822,12 +2822,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 816,
+                      "duration": 1058,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:25:11.195Z",
+                      "startTime": "2026-11-28T16:48:11.897Z",
                       "annotations": [
                         {
                           "type": "axe",
@@ -2886,12 +2886,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7072,
+                      "duration": 7243,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:25:12.022Z",
+                      "startTime": "2026-11-28T16:48:12.967Z",
                       "annotations": [
                         {
                           "type": "axe",
@@ -2974,12 +2974,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 8680,
+                      "duration": 8550,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:25:19.104Z",
+                      "startTime": "2026-11-28T16:48:20.223Z",
                       "annotations": [
                         {
                           "type": "axe",
@@ -3037,12 +3037,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 924,
+                      "duration": 1095,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:25:27.796Z",
+                      "startTime": "2026-11-28T16:48:28.782Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -3079,12 +3079,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1236,
+                      "duration": 1412,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:25:28.728Z",
+                      "startTime": "2026-11-28T16:48:29.885Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -3113,12 +3113,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1002,
+                      "duration": 1096,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T04:25:29.972Z",
+                      "startTime": "2026-11-28T16:48:31.306Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -3134,13 +3134,1013 @@
           ]
         }
       ]
+    },
+    {
+      "title": "06-enhancements.spec.ts",
+      "file": "06-enhancements.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "ENH-06 resident: payment history has receipts",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "qa",
+              "projectName": "qa",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1150,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T16:48:42.361Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2715060cd2aadf7191f3-4a9de2f6ee939558e42e",
+          "file": "06-enhancements.spec.ts",
+          "line": 104,
+          "column": 1
+        },
+        {
+          "title": "ENH-07 staff reading round: validation, save with Enter, lower reading needs a second confirmation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "qa",
+              "projectName": "qa",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1491,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T16:48:43.519Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2715060cd2aadf7191f3-10c693d9f27b22948587",
+          "file": "06-enhancements.spec.ts",
+          "line": 111,
+          "column": 1
+        },
+        {
+          "title": "ENH-08 notification channels: a resident turns SMS off and on; in-app stays on",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "qa",
+              "projectName": "qa",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1500,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T16:48:45.018Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2715060cd2aadf7191f3-2f722764d0e79326c438",
+          "file": "06-enhancements.spec.ts",
+          "line": 138,
+          "column": 1
+        },
+        {
+          "title": "ENH-09 phones: residents get a bottom tab bar; admins keep the drawer",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "qa",
+              "projectName": "qa",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2150,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T16:48:46.531Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2715060cd2aadf7191f3-75c4cb5d7f214fac031e",
+          "file": "06-enhancements.spec.ts",
+          "line": 152,
+          "column": 1
+        },
+        {
+          "title": "A11Y-05 new screens and dialogs pass axe (WCAG 2.1 AA)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "qa",
+              "projectName": "qa",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7908,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T16:48:48.692Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2715060cd2aadf7191f3-367b00e2848989b2d2f6",
+          "file": "06-enhancements.spec.ts",
+          "line": 173,
+          "column": 1
+        }
+      ],
+      "suites": [
+        {
+          "title": "Collections and payments (admin)",
+          "file": "06-enhancements.spec.ts",
+          "line": 16,
+          "column": 15,
+          "specs": [
+            {
+              "title": "ENH-01 command palette: Ctrl+K jumps to a page and finds a resident by name",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\06-enhancements.spec.ts",
+                        "line": 16,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1556,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-28T16:48:32.424Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\06-enhancements.spec.ts",
+                            "line": 16,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "2715060cd2aadf7191f3-f41f0f7dab2d9c776121",
+              "file": "06-enhancements.spec.ts",
+              "line": 19,
+              "column": 3
+            },
+            {
+              "title": "ENH-02 collections: rate, outstanding, unpaid-first list, filters and CSV export",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\06-enhancements.spec.ts",
+                        "line": 16,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1355,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-28T16:48:33.991Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\06-enhancements.spec.ts",
+                            "line": 16,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "2715060cd2aadf7191f3-650d7fb797b635dafdbd",
+              "file": "06-enhancements.spec.ts",
+              "line": 41,
+              "column": 3
+            },
+            {
+              "title": "ENH-03 record an office payment with validation; the unit turns Paid",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\06-enhancements.spec.ts",
+                        "line": 16,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2519,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-28T16:48:35.359Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\06-enhancements.spec.ts",
+                            "line": 16,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "2715060cd2aadf7191f3-eb4b9f3ba3f91ce40ddc",
+              "file": "06-enhancements.spec.ts",
+              "line": 58,
+              "column": 3
+            },
+            {
+              "title": "ENH-04 send a payment reminder; the owner receives it",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\06-enhancements.spec.ts",
+                        "line": 16,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2868,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-28T16:48:37.887Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\06-enhancements.spec.ts",
+                            "line": 16,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "2715060cd2aadf7191f3-43edccbef6feb95ae6ff",
+              "file": "06-enhancements.spec.ts",
+              "line": 78,
+              "column": 3
+            },
+            {
+              "title": "ENH-05 receipts: printable receipt for any recorded payment",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\06-enhancements.spec.ts",
+                        "line": 16,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1586,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-28T16:48:40.766Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\06-enhancements.spec.ts",
+                            "line": 16,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "2715060cd2aadf7191f3-9d7b29fe3280d8a287fe",
+              "file": "06-enhancements.spec.ts",
+              "line": 91,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "07-finance.spec.ts",
+      "file": "07-finance.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "A11Y-06 finance screens pass axe (WCAG 2.1 AA)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "qa",
+              "projectName": "qa",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12689,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T16:49:31.546Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9b96bc0d9b65afa6767e-b17774892d423a6a15cf",
+          "file": "07-finance.spec.ts",
+          "line": 296,
+          "column": 1
+        }
+      ],
+      "suites": [
+        {
+          "title": "Finance roles and navigation",
+          "file": "07-finance.spec.ts",
+          "line": 26,
+          "column": 6,
+          "specs": [
+            {
+              "title": "FIN-01 each finance role lands in the finance portal and sees only what it may use",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4909,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-28T16:48:56.624Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9b96bc0d9b65afa6767e-c3a7482fb703e5b325b6",
+              "file": "07-finance.spec.ts",
+              "line": 27,
+              "column": 3
+            },
+            {
+              "title": "FIN-02 dashboard: KPI cards compared with the previous period, by day, month and year",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1659,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-28T16:49:01.546Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9b96bc0d9b65afa6767e-273cf4559777057940c4",
+              "file": "07-finance.spec.ts",
+              "line": 57,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Billing and books",
+          "file": "07-finance.spec.ts",
+          "line": 73,
+          "column": 15,
+          "specs": [
+            {
+              "title": "FIN-03 billing user raises an invoice; totals and GST add up as they type; it is posted when issued",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\07-finance.spec.ts",
+                        "line": 73,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3236,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-28T16:49:03.217Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\07-finance.spec.ts",
+                            "line": 73,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9b96bc0d9b65afa6767e-00aa8e829a09814ff86c",
+              "file": "07-finance.spec.ts",
+              "line": 74,
+              "column": 3
+            },
+            {
+              "title": "FIN-04 accountant records a vendor bill, then pays it (accounts payable)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\07-finance.spec.ts",
+                        "line": 73,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4599,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-28T16:49:06.463Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\07-finance.spec.ts",
+                            "line": 73,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9b96bc0d9b65afa6767e-4156526f96435ee28894",
+              "file": "07-finance.spec.ts",
+              "line": 115,
+              "column": 3
+            },
+            {
+              "title": "FIN-05 journal voucher cannot be posted until debits equal credits; it can be cancelled with a reason",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\07-finance.spec.ts",
+                        "line": 73,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3992,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-28T16:49:11.071Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\07-finance.spec.ts",
+                            "line": 73,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9b96bc0d9b65afa6767e-dc9c06d783647586bd3a",
+              "file": "07-finance.spec.ts",
+              "line": 144,
+              "column": 3
+            },
+            {
+              "title": "FIN-06 statements are generated from the books and tie out",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\07-finance.spec.ts",
+                        "line": 73,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2567,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-28T16:49:15.075Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\07-finance.spec.ts",
+                            "line": 73,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9b96bc0d9b65afa6767e-5d7902c2ce2bff8d7874",
+              "file": "07-finance.spec.ts",
+              "line": 171,
+              "column": 3
+            },
+            {
+              "title": "FIN-07 chart of accounts: add a ledger, it shows under its group, delete it",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\07-finance.spec.ts",
+                        "line": 73,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2743,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-28T16:49:17.654Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\07-finance.spec.ts",
+                            "line": 73,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9b96bc0d9b65afa6767e-b946e8bce58362991aca",
+              "file": "07-finance.spec.ts",
+              "line": 195,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Configuration",
+          "file": "07-finance.spec.ts",
+          "line": 212,
+          "column": 15,
+          "specs": [
+            {
+              "title": "FIN-08 admin configures the invoice format and approval workflow",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\07-finance.spec.ts",
+                        "line": 212,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5166,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-28T16:49:20.407Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\07-finance.spec.ts",
+                            "line": 212,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9b96bc0d9b65afa6767e-a4f265d7feb52ab1e560",
+              "file": "07-finance.spec.ts",
+              "line": 213,
+              "column": 3
+            },
+            {
+              "title": "FIN-09 admin customises the dashboard cards and role permissions",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\07-finance.spec.ts",
+                        "line": 212,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3729,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-28T16:49:25.583Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\07-finance.spec.ts",
+                            "line": 212,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9b96bc0d9b65afa6767e-d5432cb6d4a76985c9ab",
+              "file": "07-finance.spec.ts",
+              "line": 254,
+              "column": 3
+            },
+            {
+              "title": "FIN-10 admin can switch the whole finance module off for the society",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\07-finance.spec.ts",
+                        "line": 212,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "qa",
+                  "projectName": "qa",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2212,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-28T16:49:29.323Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\SRM Products\\Meter-Billing System\\Meter-Billing\\tests\\e2e\\07-finance.spec.ts",
+                            "line": 212,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9b96bc0d9b65afa6767e-5e6c5fa0618b6e1d4ab9",
+              "file": "07-finance.spec.ts",
+              "line": 281,
+              "column": 3
+            }
+          ]
+        }
+      ]
     }
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-11-27T04:23:24.596Z",
-    "duration": 126871.931,
-    "expected": 59,
+    "startTime": "2026-11-28T16:46:25.485Z",
+    "duration": 199479.18999999997,
+    "expected": 80,
     "skipped": 0,
     "unexpected": 0,
     "flaky": 0

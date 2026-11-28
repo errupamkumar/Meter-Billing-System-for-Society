@@ -1,14 +1,14 @@
 # MeterMaestro 2.0
 
 Meter readings, maintenance billing, payments and community for housing societies.
-It has three portals (society admin, staff, resident) plus a platform super-admin, and it is
-multi-tenant by society.
+It has four portals (society admin, staff, resident, and a Tally-style finance and accounting
+portal) plus a platform super-admin, and it is multi-tenant by society.
 
 | | |
 |---|---|
 | Frontend | Next.js 16 · React 19 · TypeScript (strict) · Tailwind CSS 4 · Radix UI · TanStack Query · zod |
 | Backend | Spring Boot 4.2 · Java 21 · Spring Security 7 (JWT) · Hibernate 7 · SQL Server |
-| Quality | 39 backend tests · 56 unit tests · 59 Playwright E2E tests (incl. axe-core WCAG 2.1 AA) |
+| Quality | 49 backend tests · 86 unit tests · 80 Playwright E2E tests (incl. axe-core WCAG 2.1 AA) |
 
 ## Get started
 
@@ -23,7 +23,7 @@ npm run seed:demo
 ```
 
 Open http://localhost:9002 and sign in as `admin@soca.com`, `staff@soca.com` or `res1@soca.com`
-(password `password`). The API reference is at http://localhost:8080/swagger-ui.html.
+(password `password`); finance: `accountant@soca.com`, `billing@soca.com`, `viewer@soca.com`. The API reference is at http://localhost:8080/swagger-ui.html.
 
 ## Scripts
 
@@ -43,6 +43,8 @@ Open http://localhost:9002 and sign in as `admin@soca.com`, `staff@soca.com` or 
 |---|---|
 | [RUN.md](RUN.md) | Running locally, configuration, integrations |
 | [docs/MIGRATION.md](docs/MIGRATION.md) | What changed from v1, versions, deployment and rollback |
+| [docs/FINANCE.md](docs/FINANCE.md) | Finance and accounting module: design, posting rules, roles, configuration, reports, API |
+| [docs/MARKET-RESEARCH.md](docs/MARKET-RESEARCH.md) | Competitor review, gap analysis and the UX enhancements built from it |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Structure, data flow, adding a feature |
 | [docs/UI-UX-GUIDE.md](docs/UI-UX-GUIDE.md) | Design direction, tokens, components, writing, accessibility |
 | [docs/QA-REPORT.md](docs/QA-REPORT.md) | Test matrix, results, known defects |

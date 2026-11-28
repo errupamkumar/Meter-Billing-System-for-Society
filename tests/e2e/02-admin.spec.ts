@@ -12,7 +12,7 @@ test.describe.serial('Admin portal', () => {
       await expect(page.getByText(label, { exact: true }).first()).toBeVisible();
     }
     const nav = page.getByRole('navigation', { name: 'Main' });
-    for (const group of ['Property', 'People', 'Finance', 'Engagement', 'Configuration']) await expect(nav.getByText(group)).toBeVisible();
+    for (const group of ['Property', 'People', 'Finance', 'Engagement', 'Configuration']) await expect(nav.getByText(group, { exact: true })).toBeVisible();
     await expect(nav.getByRole('link', { name: 'Societies' })).toHaveCount(0); // super-admin only
   });
 

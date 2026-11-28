@@ -8,7 +8,7 @@ and how to roll back. It is the single reference for developers and reviewers ta
 | Scope | Backend (Spring Boot), frontend (Next.js), configuration, tooling, tests, demo data |
 | Business logic | **Unchanged.** Billing, tax, ledger, tariff, tenancy, payment and notification rules behave as in v1. Defects found in those rules are documented, not altered ([QA report](QA-REPORT.md#pre-existing-defects-in-business-logic)). |
 | Pre-migration copy | `../_original-backup/Meter-Billing` (420 files, taken before any change) |
-| Companion docs | [ARCHITECTURE.md](ARCHITECTURE.md) · [UI-UX-GUIDE.md](UI-UX-GUIDE.md) · [QA-REPORT.md](QA-REPORT.md) · [../RUN.md](../RUN.md) · [../demo/DEMO.md](../demo/DEMO.md) |
+| Companion docs | [FINANCE.md](FINANCE.md) · [MARKET-RESEARCH.md](MARKET-RESEARCH.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [UI-UX-GUIDE.md](UI-UX-GUIDE.md) · [QA-REPORT.md](QA-REPORT.md) · [../RUN.md](../RUN.md) · [../demo/DEMO.md](../demo/DEMO.md) |
 
 ---
 
@@ -24,8 +24,8 @@ and how to roll back. It is the single reference for developers and reviewers ta
    interface follows the *unslop* design direction (restrained, professional, no AI-template look).
 3. **Defects** found in v1 were fixed where they were UI or wiring bugs (crashes, wrong endpoints,
    mock data, lost fields). Defects inside business rules were documented and left as they are.
-4. **Quality gates** were added: TypeScript strict, ESLint 9, 56 unit tests, 39 backend tests,
-   59 end-to-end tests against the real stack (including axe-core WCAG 2.1 AA checks), a demo data
+4. **Quality gates** were added: TypeScript strict, ESLint 9, 86 unit tests, 49 backend tests,
+   80 end-to-end tests against the real stack (including axe-core WCAG 2.1 AA checks), a demo data
    seeder and a recorded demo.
 
 ---
@@ -175,8 +175,8 @@ Details and the "add a feature" walkthrough: [ARCHITECTURE.md](ARCHITECTURE.md).
 | Portal | Routes |
 |---|---|
 | Public | `/` (sign in) |
-| Admin (`ADMIN`, plus `SUPER_ADMIN` account role) | `/admin/dashboard`, `companies`, `complexes`, `buildings`, `units`, `users`, `residents`, `residents/[residentId]`, `meters`, `readings` *(new)*, `billing`, `transactions`, `notifications`, `support` *(new)*, `settings`, `society-config`, `api-integration`, `societies` *(new, super-admin only)* |
-| Staff | `/staff/dashboard`, `enter-reading`, `view-readings`, `generate-bills`, `monthly-bill-generation`, `bookings`, `support`, `broadcast`, `notifications` |
+| Admin (`ADMIN`, plus `SUPER_ADMIN` account role) | `/admin/dashboard`, `companies`, `complexes`, `buildings`, `units`, `users`, `residents`, `residents/[residentId]`, `meters`, `readings` *(new)*, `collections` *(new)*, `billing`, `transactions`, `notifications`, `support` *(new)*, `settings`, `society-config`, `api-integration`, `societies` *(new, super-admin only)* |
+| Staff | `/staff/dashboard`, `reading-round` *(new)*, `collections` *(new)*, `enter-reading`, `view-readings`, `generate-bills`, `monthly-bill-generation`, `bookings`, `support`, `broadcast`, `notifications` |
 | Resident | `/user/dashboard`, `bills`, `payment`, `ledger`, `history`, `bookings`, `community`, `support`, `notifications` |
 
 New routes expose screens that v1 linked to but never built (`/admin/readings`, `/admin/support`),
@@ -300,20 +300,59 @@ No schema or data migration is involved, so rollback is a redeploy:
 
 | Gate | Command | Result (27 Nov 2026) |
 |---|---|---|
-| Backend unit + integration | `cd backend && mvn test` | **39 / 39 pass** (10 classes) |
+| Backend unit + integration | `cd backend && mvn test` | **49 / 49 pass** (11 classes) |
 | Frontend types | `npm run typecheck` | clean |
 | Frontend lint | `npm run lint` | clean |
-| Frontend unit | `npm test` | **56 / 56 pass** |
+| Frontend unit | `npm test` | **86 / 86 pass** |
 | Production build | `npm run build` | all routes compiled, no type or lint errors |
-| End-to-end (real stack, fresh seed) | `npm run test:e2e` | **59 / 59 pass**, 0 flaky |
+| End-to-end (real stack, fresh seed) | `npm run test:e2e` | **80 / 80 pass**, 0 flaky |
 | Accessibility | E2E `A11Y-01…04` (axe-core, WCAG 2.1 A/AA) | 0 serious/critical violations |
-| Demo | `npm run demo:record` | walkthrough video + 43 screenshots |
+| Demo | `npm run demo:record` | walkthrough video + 72 screenshots |
 
 Full matrix, defects and evidence: [QA-REPORT.md](QA-REPORT.md).
 
 ---
 
-## 9. Known limitations and recommended follow-ups
+## 9. UX update after the market review
+
+A review of Indian society apps (ADDA, MyGate, NoBrokerHood, ApnaComplex), property-management
+portals (AppFolio, Buildium) and utility meter-reading tools led to ten enhancements. All of them use
+endpoints the backend already had, so no business rule changed. Full findings, gap analysis and
+sources: [MARKET-RESEARCH.md](MARKET-RESEARCH.md).
+
+| Added | Where |
+|---|---|
+| Collections board, record office payments, payment reminders | `/admin/collections`, `/staff/collections` |
+| Receipts (print/PDF) | Resident *Pay* history, admin *Transactions* |
+| Reading round (route-ordered bulk entry with progress) | `/staff/reading-round` |
+| Command palette (Ctrl/⌘ + K) | All portals |
+| Bottom tab bar on phones | Resident and staff portals |
+| Notification channel preferences | Notifications page, all portals |
+| CSV export | Collections, Transactions, Readings |
+
+New code: `src/features/collections/`, `src/features/readings/{round.ts,reading-round-page.tsx}`,
+`src/features/payments/{record-payment-dialog.tsx,receipt.tsx}`,
+`src/features/notifications/channel-preferences.tsx`, `src/components/layout/command-palette.tsx`,
+`src/components/shared/export-button.tsx`, `src/lib/{commands.ts,csv.ts}`; `mobileTabs` in
+`src/config/navigation.ts`. Tests: `tests/unit/enhancements.test.ts` (17) and
+`tests/e2e/06-enhancements.spec.ts` (10).
+
+## 10. Finance and accounting module
+
+Added after the migration, as a new module (it does not change existing business rules). Full guide:
+[FINANCE.md](FINANCE.md).
+
+| Change | Detail |
+|---|---|
+| New roles | `ACCOUNTANT`, `BILLING_USER`, `VIEWER` (`User.Role`; `CreateUserDto`/`UpdateUserDto` accept them). Login returns portal role `finance` |
+| New portal | `/finance` (dashboard, invoices, expenses, customers and vendors, receivables, payables, vouchers and day book, chart of accounts, ledger, financial statements, daily/monthly/yearly, expense and invoice reports, settings). Society admins open it from *Finance → Finance and accounts* |
+| New module flag | `FeatureKey.ACCOUNTING` (*Society → Modules → Finance and accounting*) |
+| New tables | `fin_account`, `fin_voucher`, `fin_voucher_line`, `fin_party`, `fin_invoice`, `fin_invoice_line`, `fin_expense`, `fin_settlement`, `fin_settings`, `fin_role_permission`, `fin_sequence`. No existing table changes |
+| New API | `/api/finance/**`, every endpoint permission-checked |
+| Integration with billing | Maintenance bills and payments are posted to the books by an idempotent sync; billing code is unchanged |
+| Rollback | Remove the finance package and routes, and drop the `fin_*` tables; nothing else depends on them |
+
+## 11. Known limitations and recommended follow-ups
 
 These are **pre-existing business-logic issues**. They were left unchanged on purpose, and each
 needs a product decision before anyone fixes it (details in the QA report):

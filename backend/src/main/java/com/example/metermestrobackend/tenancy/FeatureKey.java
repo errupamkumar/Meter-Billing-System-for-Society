@@ -15,5 +15,6 @@ public enum FeatureKey {
     NOTIFICATIONS,  // central notifications / notice board
     SUPPORT,        // support tickets
     BOOKINGS,       // amenity & community-hall booking (Phase 1)
-    SOCIAL          // community social channels (Phase 1)
+    SOCIAL,         // community social channels (Phase 1)
+    ACCOUNTING      // finance portal: invoices, expenses, accounting, financial reports
 }

@@ -20,7 +20,7 @@ public class UpdateUserDto {
     private String phone;
 
     @NotBlank(message = "Role is required.")
-    @Pattern(regexp = "ADMIN|STAFF|RESIDENT", message = "Role must be ADMIN, STAFF, or RESIDENT.")
+    @Pattern(regexp = "ADMIN|STAFF|RESIDENT|ACCOUNTANT|BILLING_USER|VIEWER", message = "Role must be ADMIN, STAFF, RESIDENT, ACCOUNTANT, BILLING_USER or VIEWER.")
     private String role;
 
     @NotBlank(message = "Status is required.")

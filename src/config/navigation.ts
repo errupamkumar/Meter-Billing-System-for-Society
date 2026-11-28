@@ -4,7 +4,17 @@
  * `accountRoles` restricts it to specific account roles (e.g. the platform super-admin).
  */
 import {
+  ArrowLeft,
+  BookOpen,
   BookUser,
+  CalendarRange,
+  Contact,
+  FileChartColumn,
+  HandCoins,
+  NotebookPen,
+  ReceiptIndianRupee,
+  Scale,
+  Settings2,
   Building,
   BuildingComplex,
   CalendarCheck,
@@ -24,10 +34,12 @@ import {
   PencilLine,
   Plug,
   Receipt,
+  Route,
   Settings,
   SlidersHorizontal,
   UserRound,
   Users,
+  Wallet,
   Bell,
   type LucideIcon,
 } from 'lucide-react';
@@ -40,7 +52,14 @@ export interface NavItem {
   icon: LucideIcon;
   feature?: FeatureKey;
   accountRoles?: string[];
+  /** Finance portal: shown only with this permission (any of, when an array). */
+  permission?: string | string[];
+  /** Finance portal: shown only while this finance module is on. */
+  financeModule?: 'invoicing' | 'expenses' | 'accounting' | 'reports';
 }
+
+/** Extra visibility rule for portals with their own permissions (the finance portal). */
+export type NavPredicate = (item: NavItem) => boolean;
 
 export interface NavGroup {
   label?: string;
@@ -53,6 +72,8 @@ export interface PortalConfig {
   home: string;
   basePath: string;
   groups: NavGroup[];
+  /** Up to four destinations shown in the bottom tab bar on phones (a "More" tab opens the full menu). */
+  mobileTabs?: string[];
 }
 
 export const PORTALS: Record<PortalRole, PortalConfig> = {
@@ -84,6 +105,8 @@ export const PORTALS: Record<PortalRole, PortalConfig> = {
       {
         label: 'Finance',
         items: [
+          { href: '/admin/collections', label: 'Collections', icon: Wallet, feature: 'BILLING' },
+          { href: '/finance/dashboard', label: 'Finance and accounts', icon: Scale, feature: 'ACCOUNTING' },
           { href: '/admin/billing', label: 'Bill items', icon: FileText },
           { href: '/admin/transactions', label: 'Transactions', icon: Receipt },
         ],
@@ -111,11 +134,13 @@ export const PORTALS: Record<PortalRole, PortalConfig> = {
     title: 'Operations',
     home: '/staff/dashboard',
     basePath: '/staff',
+    mobileTabs: ['/staff/dashboard', '/staff/reading-round', '/staff/collections', '/staff/bookings'],
     groups: [
       { items: [{ href: '/staff/dashboard', label: 'Overview', icon: LayoutDashboard }] },
       {
         label: 'Readings',
         items: [
+          { href: '/staff/reading-round', label: 'Reading round', icon: Route, feature: 'METER_READINGS' },
           { href: '/staff/enter-reading', label: 'Enter reading', icon: PencilLine, feature: 'METER_READINGS' },
           { href: '/staff/view-readings', label: 'Readings', icon: ListChecks, feature: 'METER_READINGS' },
         ],
@@ -123,6 +148,7 @@ export const PORTALS: Record<PortalRole, PortalConfig> = {
       {
         label: 'Billing',
         items: [
+          { href: '/staff/collections', label: 'Collections', icon: Wallet, feature: 'BILLING' },
           { href: '/staff/generate-bills', label: 'Generate bills', icon: FileText, feature: 'BILLING' },
           { href: '/staff/monthly-bill-generation', label: 'Monthly run', icon: CalendarCog, feature: 'BILLING' },
         ],
@@ -143,6 +169,7 @@ export const PORTALS: Record<PortalRole, PortalConfig> = {
     title: 'Resident',
     home: '/user/dashboard',
     basePath: '/user',
+    mobileTabs: ['/user/dashboard', '/user/bills', '/user/payment', '/user/bookings'],
     groups: [
       { items: [{ href: '/user/dashboard', label: 'Overview', icon: LayoutDashboard }] },
       {
@@ -165,13 +192,59 @@ export const PORTALS: Record<PortalRole, PortalConfig> = {
       },
     ],
   },
+  finance: {
+    role: 'finance',
+    title: 'Finance and accounts',
+    home: '/finance/dashboard',
+    basePath: '/finance',
+    mobileTabs: ['/finance/dashboard', '/finance/invoices', '/finance/expenses', '/finance/reports'],
+    groups: [
+      { items: [{ href: '/finance/dashboard', label: 'Dashboard', icon: LayoutDashboard, permission: 'FINANCE_VIEW' }] },
+      {
+        label: 'Billing',
+        items: [
+          { href: '/finance/invoices', label: 'Invoices', icon: ReceiptIndianRupee, permission: 'FINANCE_VIEW', financeModule: 'invoicing' },
+          { href: '/finance/expenses', label: 'Expenses', icon: HandCoins, permission: 'FINANCE_VIEW', financeModule: 'expenses' },
+          { href: '/finance/parties', label: 'Customers and vendors', icon: Contact, permission: 'FINANCE_VIEW' },
+          { href: '/finance/receivables', label: 'Receivables', icon: Wallet, permission: 'FINANCE_VIEW', financeModule: 'invoicing' },
+          { href: '/finance/payables', label: 'Payables', icon: CreditCard, permission: 'FINANCE_VIEW', financeModule: 'expenses' },
+        ],
+      },
+      {
+        label: 'Accounting',
+        items: [
+          { href: '/finance/vouchers', label: 'Vouchers and day book', icon: NotebookPen, permission: ['REPORTS_VIEW', 'JOURNAL_POST'], financeModule: 'accounting' },
+          { href: '/finance/accounts', label: 'Chart of accounts', icon: BookOpen, permission: 'FINANCE_VIEW', financeModule: 'accounting' },
+          { href: '/finance/ledger', label: 'Ledger', icon: BookUser, permission: 'REPORTS_VIEW', financeModule: 'accounting' },
+        ],
+      },
+      {
+        label: 'Reports',
+        items: [
+          { href: '/finance/reports', label: 'Financial statements', icon: Scale, permission: 'REPORTS_VIEW', financeModule: 'reports' },
+          { href: '/finance/reports/periodic', label: 'Daily, monthly, yearly', icon: CalendarRange, permission: 'REPORTS_VIEW', financeModule: 'reports' },
+          { href: '/finance/reports/expenses', label: 'Expense report', icon: ChartColumn, permission: 'REPORTS_VIEW', financeModule: 'reports' },
+          { href: '/finance/reports/invoices', label: 'Invoice report', icon: FileChartColumn, permission: 'REPORTS_VIEW', financeModule: 'reports' },
+        ],
+      },
+      {
+        label: 'Configuration',
+        items: [
+          { href: '/finance/settings', label: 'Finance settings', icon: Settings2, permission: 'SETTINGS_MANAGE' },
+          { href: '/admin/dashboard', label: 'Back to administration', icon: ArrowLeft, accountRoles: ['ADMIN', 'SOCIETY_ADMIN', 'SUPER_ADMIN'] },
+        ],
+      },
+    ],
+  },
 };
+
 
 /** Groups with hidden items removed (disabled features, role-restricted items) and empty groups dropped. */
 export function visibleGroups(
   portal: PortalConfig,
   features: Partial<Record<FeatureKey, boolean>> | undefined,
   accountRole: string | null,
+  extra?: NavPredicate,
 ): NavGroup[] {
   return portal.groups
     .map((g) => ({
@@ -179,10 +252,17 @@ export function visibleGroups(
       items: g.items.filter(
         (i) =>
           (!i.feature || !features || features[i.feature] !== false) &&
-          (!i.accountRoles || (accountRole !== null && i.accountRoles.includes(accountRole))),
+          (!i.accountRoles || (accountRole !== null && i.accountRoles.includes(accountRole))) &&
+          (!extra || extra(i)),
       ),
     }))
     .filter((g) => g.items.length > 0);
+}
+
+/** Bottom-tab destinations for phones: the portal's `mobileTabs` that are visible to this user. */
+export function mobileTabItems(portal: PortalConfig, groups: NavGroup[]): NavItem[] {
+  const all = groups.flatMap((g) => g.items);
+  return (portal.mobileTabs ?? []).map((href) => all.find((i) => i.href === href)).filter((i): i is NavItem => !!i);
 }
 
 /** Active when on the item's page or one of its sub-pages (portal home matches exactly). */
@@ -196,4 +276,5 @@ export const NOTIFICATIONS_HREF: Record<PortalRole, string> = {
   admin: '/admin/notifications',
   staff: '/staff/notifications',
   resident: '/user/notifications',
+  finance: '/finance/dashboard',
 };

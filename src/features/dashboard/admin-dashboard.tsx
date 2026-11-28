@@ -8,8 +8,8 @@ import { useSession } from '@/lib/auth/session';
 import { useAdminStats } from './api';
 
 const TASKS = [
+  { href: '/admin/collections', label: 'Follow up collections', hint: 'Unpaid bills, reminders, office payments' },
   { href: '/admin/units', label: 'Add or update units', hint: 'Area and residents drive billing' },
-  { href: '/admin/meters', label: 'Register a meter', hint: 'Unit and common-area meters' },
   { href: '/admin/billing', label: 'Review bill items', hint: 'Rates, taxability and validity' },
   { href: '/admin/transactions', label: 'Check transactions', hint: 'Payments recorded this month' },
   { href: '/admin/settings', label: 'Billing settings', hint: 'GST, late fee, electricity rate' },

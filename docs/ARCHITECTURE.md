@@ -15,7 +15,7 @@ Browser (Next.js 16, React 19)                       Spring Boot 4.2 (Java 21)  
                                                      └──────────────────────────────────┘
 ```
 
-* **Three portals, one app.** `/admin`, `/staff` and `/user` share one shell (`AppShell`). The
+* **Four portals, one app.** `/admin`, `/staff`, `/user` and `/finance` share one shell (`AppShell`); society admins may also open `/finance`. The
   shell guards the route by role, renders the role's navigation and opens the live notification stream.
 * **Multi-tenant by society.** Each request runs with the caller's `societyId`. Hibernate's
   `tenantFilter` limits every read, and `TenantEntityListener` stamps every write. The platform
@@ -85,7 +85,8 @@ mutations
 | API URL, demo shortcuts | `.env` (`NEXT_PUBLIC_API_BASE_URL`, `NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS`) |
 | Company name, product name, logo | `src/config/site.ts` |
 | Colours, radii, fonts, motion | tokens in `src/app/globals.css` (see [UI-UX-GUIDE.md](UI-UX-GUIDE.md)) |
-| Menus per portal | `src/config/navigation.ts` |
+| Menus per portal, phone tab bar (`mobileTabs`) | `src/config/navigation.ts` |
+| Command-palette quick actions per role | `ACTIONS` in `src/components/layout/command-palette.tsx` |
 | Status labels and tones (bill, ticket, booking, account) | `src/components/shared/status.tsx` |
 | Currency/date formats | `src/lib/format.ts` |
 | Bill document layout | `src/features/billing/bill-document.tsx` |

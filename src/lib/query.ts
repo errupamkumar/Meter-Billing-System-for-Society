@@ -65,7 +65,12 @@ export const keys = {
     bill: (id?: string) => ['billing', 'bill', id] as const,
     myBills: ['billing', 'mine'] as const,
   },
-  payments: { search: (params: unknown) => ['payments', params] as const, mine: ['payments', 'mine'] as const },
+  payments: {
+    search: (params: unknown) => ['payments', params] as const,
+    mine: ['payments', 'mine'] as const,
+    forBill: (billId?: string | null) => ['payments', 'bill', billId] as const,
+  },
+  notificationPreferences: ['notifications', 'preferences'] as const,
   ledger: (params: unknown) => ['ledger', params] as const,
   dashboard: {
     admin: ['dashboard', 'admin'] as const,

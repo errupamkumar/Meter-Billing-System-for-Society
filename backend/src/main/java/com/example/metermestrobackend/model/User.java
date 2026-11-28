@@ -63,7 +63,10 @@ public class User implements UserDetails, TenantOwned {
     public enum Role {
         // SUPER_ADMIN  = platform owner (cross-tenant); SOCIETY_ADMIN = per-society admin.
         // ADMIN is retained for backward compatibility with existing data/authorization rules.
-        SUPER_ADMIN, SOCIETY_ADMIN, ADMIN, STAFF, RESIDENT // Ensure these match exactly (case-sensitive)
+        SUPER_ADMIN, SOCIETY_ADMIN, ADMIN, STAFF, RESIDENT, // Ensure these match exactly (case-sensitive)
+        // Finance & accounting roles (finance portal). What each may do is set per society in the
+        // permission matrix (finance.model.Permission, finance.service.PermissionService).
+        ACCOUNTANT, BILLING_USER, VIEWER
     }
 
     public enum Status {

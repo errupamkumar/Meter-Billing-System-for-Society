@@ -44,12 +44,13 @@ export function NotificationInbox({ title = 'Inbox' }: { title?: string }) {
                 type="button"
                 onClick={() => !n.read && markRead.mutate(n.id)}
                 className={cn('flex w-full gap-3 px-5 py-4 text-left transition-colors hover:bg-hover', !n.read && 'bg-primary-soft')}
-                aria-label={n.read ? n.title : `${n.title}, unread. Mark as read`}
               >
                 <span className={cn('mt-1.5 size-2 shrink-0 rounded-full', n.read ? 'bg-transparent' : 'bg-primary')} aria-hidden />
                 <span className="flex min-w-0 flex-1 flex-col gap-1">
                   <span className="flex items-baseline justify-between gap-3">
                     <span className={cn('truncate text-sm', n.read ? 'text-foreground' : 'font-medium text-foreground')}>{n.title}</span>
+                    {/* Name comes from the visible text (WCAG 2.5.3); unread state is announced, not shown twice. */}
+                    {!n.read && <span className="sr-only">Unread. Select to mark as read.</span>}
                     <span className="shrink-0 text-xs text-muted-foreground tabular" title={formatDateTime(n.createdAt)}>
                       {formatRelative(n.createdAt)}
                     </span>

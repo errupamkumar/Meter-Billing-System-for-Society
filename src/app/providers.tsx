@@ -13,6 +13,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <TooltipProvider delayDuration={300}>{children}</TooltipProvider>
       <Toaster
         position="bottom-right"
+        // Phones: sit above the bottom tab bar (56px + safe area) instead of covering it.
+        mobileOffset={{ bottom: 'calc(64px + env(safe-area-inset-bottom))' }}
         closeButton
         toastOptions={{
           classNames: {

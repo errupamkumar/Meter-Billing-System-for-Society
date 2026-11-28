@@ -8,7 +8,7 @@
 import type { Numeric } from '@/lib/format';
 
 // ---------------------------------------------------------------- enums
-export type AccountRole = 'ADMIN' | 'STAFF' | 'RESIDENT';
+export type AccountRole = 'ADMIN' | 'STAFF' | 'RESIDENT' | 'ACCOUNTANT' | 'BILLING_USER' | 'VIEWER';
 export type AccountStatus = 'ACTIVE' | 'INACTIVE';
 export type RelationshipType = 'OWNER' | 'TENANT' | 'FAMILY_MEMBER' | 'RESIDENT';
 export type MeterType = 'UNIT' | 'BUILDING_COMMON' | 'COMPLEX_COMMON';
@@ -25,7 +25,7 @@ export type NotificationTargetType = 'USER' | 'BUILDING' | 'COMPLEX' | 'ROLE' | 
 export type NotificationChannel = 'IN_APP' | 'EMAIL' | 'SMS' | 'WHATSAPP' | 'PUSH';
 export type NotificationCategory = 'GENERAL' | 'BILLING' | 'BOOKING' | 'MAINTENANCE' | 'SOCIAL' | 'EMERGENCY';
 export type LedgerEntryType = 'DEBIT' | 'CREDIT' | 'OPENING_BALANCE';
-export type FeatureKey = 'BILLING' | 'METER_READINGS' | 'PAYMENTS' | 'NOTIFICATIONS' | 'SUPPORT' | 'BOOKINGS' | 'SOCIAL';
+export type FeatureKey = 'BILLING' | 'METER_READINGS' | 'PAYMENTS' | 'NOTIFICATIONS' | 'SUPPORT' | 'BOOKINGS' | 'SOCIAL' | 'ACCOUNTING';
 export type FeatureMap = Record<FeatureKey, boolean>;
 
 // ---------------------------------------------------------------- auth

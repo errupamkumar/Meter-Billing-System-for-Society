@@ -1,298 +1,298 @@
-<testsuites id="" name="" tests="59" failures="0" skipped="0" errors="0" time="126.871931">
-<testsuite name="01-auth.spec.ts" timestamp="2026-11-27T04:23:24.930Z" hostname="qa" tests="10" failures="0" skipped="0" time="9.227" errors="0">
-<testcase name="Authentication and portal access › AUTH-01 rejects a wrong password with a clear message" classname="01-auth.spec.ts" time="0.841">
+<testsuites id="" name="" tests="80" failures="0" skipped="0" errors="0" time="199.47918999999996">
+<testsuite name="01-auth.spec.ts" timestamp="2026-11-28T16:46:25.678Z" hostname="qa" tests="10" failures="0" skipped="0" time="9.613" errors="0">
+<testcase name="Authentication and portal access › AUTH-01 rejects a wrong password with a clear message" classname="01-auth.spec.ts" time="1.017">
 </testcase>
-<testcase name="Authentication and portal access › AUTH-02 validates the form before calling the server" classname="01-auth.spec.ts" time="0.724">
+<testcase name="Authentication and portal access › AUTH-02 validates the form before calling the server" classname="01-auth.spec.ts" time="0.776">
 </testcase>
-<testcase name="Authentication and portal access › AUTH-03 admin lands on their own portal" classname="01-auth.spec.ts" time="1.107">
+<testcase name="Authentication and portal access › AUTH-03 admin lands on their own portal" classname="01-auth.spec.ts" time="0.841">
 </testcase>
-<testcase name="Authentication and portal access › AUTH-03 staff lands on their own portal" classname="01-auth.spec.ts" time="0.814">
+<testcase name="Authentication and portal access › AUTH-03 staff lands on their own portal" classname="01-auth.spec.ts" time="1.015">
 </testcase>
-<testcase name="Authentication and portal access › AUTH-03 resident lands on their own portal" classname="01-auth.spec.ts" time="1.042">
+<testcase name="Authentication and portal access › AUTH-03 resident lands on their own portal" classname="01-auth.spec.ts" time="1.048">
 </testcase>
-<testcase name="Authentication and portal access › AUTH-04 signed-out users are sent to sign in" classname="01-auth.spec.ts" time="0.367">
+<testcase name="Authentication and portal access › AUTH-04 signed-out users are sent to sign in" classname="01-auth.spec.ts" time="0.332">
 </testcase>
-<testcase name="Authentication and portal access › AUTH-05 a resident cannot open the admin portal" classname="01-auth.spec.ts" time="1.006">
+<testcase name="Authentication and portal access › AUTH-05 a resident cannot open the admin portal" classname="01-auth.spec.ts" time="1.337">
 </testcase>
-<testcase name="Authentication and portal access › AUTH-06 sign out clears the session" classname="01-auth.spec.ts" time="1.305">
+<testcase name="Authentication and portal access › AUTH-06 sign out clears the session" classname="01-auth.spec.ts" time="1.24">
 </testcase>
-<testcase name="Authentication and portal access › AUTH-07 the session stores the full identity (v1 stored only the token)" classname="01-auth.spec.ts" time="0.982">
+<testcase name="Authentication and portal access › AUTH-07 the session stores the full identity (v1 stored only the token)" classname="01-auth.spec.ts" time="0.926">
 </testcase>
-<testcase name="Authentication and portal access › AUTH-08 demo account shortcuts fill the form" classname="01-auth.spec.ts" time="1.039">
-</testcase>
-</testsuite>
-<testsuite name="02-admin.spec.ts" timestamp="2026-11-27T04:23:24.930Z" hostname="qa" tests="19" failures="0" skipped="0" time="47.858" errors="0">
-<testcase name="Admin portal › ADM-01 overview shows society totals and grouped navigation" classname="02-admin.spec.ts" time="1.225">
-<properties>
-<property name="serial" value="">
-</property>
-</properties>
-</testcase>
-<testcase name="Admin portal › ADM-02 companies: create, edit and delete" classname="02-admin.spec.ts" time="3.016">
-<properties>
-<property name="serial" value="">
-</property>
-</properties>
-</testcase>
-<testcase name="Admin portal › ADM-03 complexes list and validation" classname="02-admin.spec.ts" time="1.442">
-<properties>
-<property name="serial" value="">
-</property>
-</properties>
-</testcase>
-<testcase name="Admin portal › ADM-04 buildings: create with type and capacity, then delete" classname="02-admin.spec.ts" time="3.419">
-<properties>
-<property name="serial" value="">
-</property>
-</properties>
-</testcase>
-<testcase name="Admin portal › ADM-05 user accounts: create a resident, filter by role, edit" classname="02-admin.spec.ts" time="3.902">
-<properties>
-<property name="serial" value="">
-</property>
-</properties>
-</testcase>
-<testcase name="Admin portal › ADM-06 units: create, assign and remove a resident (dialog updates live)" classname="02-admin.spec.ts" time="4.167">
-<properties>
-<property name="serial" value="">
-</property>
-</properties>
-</testcase>
-<testcase name="Admin portal › ADM-07 meters: columns are populated (v1 left type and date blank) and CRUD works" classname="02-admin.spec.ts" time="4.548">
-<properties>
-<property name="serial" value="">
-</property>
-</properties>
-</testcase>
-<testcase name="Admin portal › ADM-08 unit clean-up after meter removal" classname="02-admin.spec.ts" time="1.973">
-<properties>
-<property name="serial" value="">
-</property>
-</properties>
-</testcase>
-<testcase name="Admin portal › ADM-09 residents directory and detail page" classname="02-admin.spec.ts" time="1.356">
-<properties>
-<property name="serial" value="">
-</property>
-</properties>
-</testcase>
-<testcase name="Admin portal › ADM-10 readings opens filtered from ?flagged=true (v1 ignored it)" classname="02-admin.spec.ts" time="1.24">
-<properties>
-<property name="serial" value="">
-</property>
-</properties>
-</testcase>
-<testcase name="Admin portal › ADM-11 bill items: taxable flag round-trips (v1 sent a field the API ignored)" classname="02-admin.spec.ts" time="4.786">
-<properties>
-<property name="serial" value="">
-</property>
-</properties>
-</testcase>
-<testcase name="Admin portal › ADM-12 transactions: real search with filters (the v1 endpoint did not exist)" classname="02-admin.spec.ts" time="2.234">
-<properties>
-<property name="serial" value="">
-</property>
-</properties>
-</testcase>
-<testcase name="Admin portal › ADM-13 notifications: compose to all residents" classname="02-admin.spec.ts" time="2.065">
-<properties>
-<property name="serial" value="">
-</property>
-</properties>
-</testcase>
-<testcase name="Admin portal › ADM-14 billing settings save all six fields (v1 reset two of them to 0)" classname="02-admin.spec.ts" time="1.568">
-<properties>
-<property name="serial" value="">
-</property>
-</properties>
-</testcase>
-<testcase name="Admin portal › ADM-15 integrations: real API key lifecycle (v1 used a browser-only mock)" classname="02-admin.spec.ts" time="1.861">
-<properties>
-<property name="serial" value="">
-</property>
-</properties>
-</testcase>
-<testcase name="Admin portal › ADM-16 integrations: Salesforce form uses the backend field names" classname="02-admin.spec.ts" time="1.641">
-<properties>
-<property name="serial" value="">
-</property>
-</properties>
-</testcase>
-<testcase name="Admin portal › ADM-17 support desk: admins can assign tickets" classname="02-admin.spec.ts" time="2.343">
-<properties>
-<property name="serial" value="">
-</property>
-</properties>
-</testcase>
-<testcase name="Admin portal › ADM-18 society modules: disabling one hides it for residents, re-enabling restores it" classname="02-admin.spec.ts" time="2.735">
-<properties>
-<property name="serial" value="">
-</property>
-</properties>
-</testcase>
-<testcase name="Admin portal › ADM-19 tenant isolation: society B admin sees none of society A" classname="02-admin.spec.ts" time="2.337">
-<properties>
-<property name="serial" value="">
-</property>
-</properties>
+<testcase name="Authentication and portal access › AUTH-08 demo account shortcuts fill the form" classname="01-auth.spec.ts" time="1.081">
 </testcase>
 </testsuite>
-<testsuite name="03-staff.spec.ts" timestamp="2026-11-27T04:23:24.930Z" hostname="qa" tests="14" failures="0" skipped="0" time="30.474" errors="0">
-<testcase name="Staff portal › STF-01 overview shows reading work and links to flagged readings" classname="03-staff.spec.ts" time="1.301">
+<testsuite name="02-admin.spec.ts" timestamp="2026-11-28T16:46:25.678Z" hostname="qa" tests="19" failures="0" skipped="0" time="46.33" errors="0">
+<testcase name="Admin portal › ADM-01 overview shows society totals and grouped navigation" classname="02-admin.spec.ts" time="0.987">
 <properties>
 <property name="serial" value="">
 </property>
 </properties>
 </testcase>
-<testcase name="Staff portal › STF-02 enter a normal reading" classname="03-staff.spec.ts" time="1.707">
+<testcase name="Admin portal › ADM-02 companies: create, edit and delete" classname="02-admin.spec.ts" time="3.049">
 <properties>
 <property name="serial" value="">
 </property>
 </properties>
 </testcase>
-<testcase name="Staff portal › STF-03 a lower reading asks for confirmation and is flagged" classname="03-staff.spec.ts" time="2.251">
+<testcase name="Admin portal › ADM-03 complexes list and validation" classname="02-admin.spec.ts" time="1.4">
 <properties>
 <property name="serial" value="">
 </property>
 </properties>
 </testcase>
-<testcase name="Staff portal › STF-04 reading validation" classname="03-staff.spec.ts" time="1.628">
+<testcase name="Admin portal › ADM-04 buildings: create with type and capacity, then delete" classname="02-admin.spec.ts" time="3.316">
 <properties>
 <property name="serial" value="">
 </property>
 </properties>
 </testcase>
-<testcase name="Staff portal › STF-05 readings list filters by meter" classname="03-staff.spec.ts" time="1.497">
+<testcase name="Admin portal › ADM-05 user accounts: create a resident, filter by role, edit" classname="02-admin.spec.ts" time="4.128">
 <properties>
 <property name="serial" value="">
 </property>
 </properties>
 </testcase>
-<testcase name="Staff portal › STF-06 single unit: check status, open the bill, download PDF" classname="03-staff.spec.ts" time="3.107">
+<testcase name="Admin portal › ADM-06 units: create, assign and remove a resident (dialog updates live)" classname="02-admin.spec.ts" time="4.21">
 <properties>
 <property name="serial" value="">
 </property>
 </properties>
 </testcase>
-<testcase name="Staff portal › STF-07 batch generation for a building and period" classname="03-staff.spec.ts" time="4.416">
+<testcase name="Admin portal › ADM-07 meters: columns are populated (v1 left type and date blank) and CRUD works" classname="02-admin.spec.ts" time="4.569">
 <properties>
 <property name="serial" value="">
 </property>
 </properties>
 </testcase>
-<testcase name="Staff portal › STF-08 a vacant unit explains why it cannot be billed" classname="03-staff.spec.ts" time="2.72">
+<testcase name="Admin portal › ADM-08 unit clean-up after meter removal" classname="02-admin.spec.ts" time="1.649">
 <properties>
 <property name="serial" value="">
 </property>
 </properties>
 </testcase>
-<testcase name="Staff portal › STF-09 monthly run excludes units without an owner and reports the result" classname="03-staff.spec.ts" time="3.477">
+<testcase name="Admin portal › ADM-09 residents directory and detail page" classname="02-admin.spec.ts" time="1.184">
 <properties>
 <property name="serial" value="">
 </property>
 </properties>
 </testcase>
-<testcase name="Staff portal › STF-10 approve a pending amenity booking (resident names, not IDs)" classname="03-staff.spec.ts" time="1.117">
+<testcase name="Admin portal › ADM-10 readings opens filtered from ?flagged=true (v1 ignored it)" classname="02-admin.spec.ts" time="1.106">
 <properties>
 <property name="serial" value="">
 </property>
 </properties>
 </testcase>
-<testcase name="Staff portal › STF-11 add an amenity" classname="03-staff.spec.ts" time="1.46">
+<testcase name="Admin portal › ADM-11 bill items: taxable flag round-trips (v1 sent a field the API ignored)" classname="02-admin.spec.ts" time="4.545">
 <properties>
 <property name="serial" value="">
 </property>
 </properties>
 </testcase>
-<testcase name="Staff portal › STF-12 broadcast to the whole society" classname="03-staff.spec.ts" time="1.152">
+<testcase name="Admin portal › ADM-12 transactions: real search with filters (the v1 endpoint did not exist)" classname="02-admin.spec.ts" time="2.388">
 <properties>
 <property name="serial" value="">
 </property>
 </properties>
 </testcase>
-<testcase name="Staff portal › STF-13 support: reply and change status; assigning is admin-only" classname="03-staff.spec.ts" time="2.138">
+<testcase name="Admin portal › ADM-13 notifications: compose to all residents" classname="02-admin.spec.ts" time="1.884">
 <properties>
 <property name="serial" value="">
 </property>
 </properties>
 </testcase>
-<testcase name="Staff portal › STF-14 staff can notify a specific resident" classname="03-staff.spec.ts" time="2.503">
+<testcase name="Admin portal › ADM-14 billing settings save all six fields (v1 reset two of them to 0)" classname="02-admin.spec.ts" time="1.404">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="Admin portal › ADM-15 integrations: real API key lifecycle (v1 used a browser-only mock)" classname="02-admin.spec.ts" time="1.728">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="Admin portal › ADM-16 integrations: Salesforce form uses the backend field names" classname="02-admin.spec.ts" time="1.593">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="Admin portal › ADM-17 support desk: admins can assign tickets" classname="02-admin.spec.ts" time="2.117">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="Admin portal › ADM-18 society modules: disabling one hides it for residents, re-enabling restores it" classname="02-admin.spec.ts" time="2.838">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="Admin portal › ADM-19 tenant isolation: society B admin sees none of society A" classname="02-admin.spec.ts" time="2.235">
 <properties>
 <property name="serial" value="">
 </property>
 </properties>
 </testcase>
 </testsuite>
-<testsuite name="04-resident.spec.ts" timestamp="2026-11-27T04:23:24.930Z" hostname="qa" tests="9" failures="0" skipped="0" time="14.333" errors="0">
-<testcase name="Resident portal › RES-01 overview: unit, current bill, usage chart and recent bills" classname="04-resident.spec.ts" time="1.221">
+<testsuite name="03-staff.spec.ts" timestamp="2026-11-28T16:46:25.678Z" hostname="qa" tests="14" failures="0" skipped="0" time="31.142" errors="0">
+<testcase name="Staff portal › STF-01 overview shows reading work and links to flagged readings" classname="03-staff.spec.ts" time="1.362">
 <properties>
 <property name="serial" value="">
 </property>
 </properties>
 </testcase>
-<testcase name="Resident portal › RES-02 bills: open a bill and download it (v1 showed &quot;not implemented&quot;)" classname="04-resident.spec.ts" time="1.665">
+<testcase name="Staff portal › STF-02 enter a normal reading" classname="03-staff.spec.ts" time="1.743">
 <properties>
 <property name="serial" value="">
 </property>
 </properties>
 </testcase>
-<testcase name="Resident portal › RES-03 pay: outstanding bill is offered; checkout reports gateway status" classname="04-resident.spec.ts" time="2.129">
+<testcase name="Staff portal › STF-03 a lower reading asks for confirmation and is flagged" classname="03-staff.spec.ts" time="2.098">
 <properties>
 <property name="serial" value="">
 </property>
 </properties>
 </testcase>
-<testcase name="Resident portal › RES-04 statement shows debits, credits and the running balance (v1 crashed here)" classname="04-resident.spec.ts" time="1.206">
+<testcase name="Staff portal › STF-04 reading validation" classname="03-staff.spec.ts" time="1.722">
 <properties>
 <property name="serial" value="">
 </property>
 </properties>
 </testcase>
-<testcase name="Resident portal › RES-05 usage history from the unit meter (v1 page was always empty)" classname="04-resident.spec.ts" time="1.163">
+<testcase name="Staff portal › STF-05 readings list filters by meter" classname="03-staff.spec.ts" time="1.514">
 <properties>
 <property name="serial" value="">
 </property>
 </properties>
 </testcase>
-<testcase name="Resident portal › RES-06 amenities: validation, instant booking and cancellation" classname="04-resident.spec.ts" time="1.725">
+<testcase name="Staff portal › STF-06 single unit: check status, open the bill, download PDF" classname="03-staff.spec.ts" time="3.307">
 <properties>
 <property name="serial" value="">
 </property>
 </properties>
 </testcase>
-<testcase name="Resident portal › RES-07 community: post and comment (authors no longer shown as raw IDs)" classname="04-resident.spec.ts" time="1.52">
+<testcase name="Staff portal › STF-07 batch generation for a building and period" classname="03-staff.spec.ts" time="4.32">
 <properties>
 <property name="serial" value="">
 </property>
 </properties>
 </testcase>
-<testcase name="Resident portal › RES-08 help: raise a request and reply to it" classname="04-resident.spec.ts" time="2.418">
+<testcase name="Staff portal › STF-08 a vacant unit explains why it cannot be billed" classname="03-staff.spec.ts" time="2.829">
 <properties>
 <property name="serial" value="">
 </property>
 </properties>
 </testcase>
-<testcase name="Resident portal › RES-09 notifications: bell preview and inbox mark-all-read" classname="04-resident.spec.ts" time="1.286">
+<testcase name="Staff portal › STF-09 monthly run excludes units without an owner and reports the result" classname="03-staff.spec.ts" time="3.441">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="Staff portal › STF-10 approve a pending amenity booking (resident names, not IDs)" classname="03-staff.spec.ts" time="1.224">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="Staff portal › STF-11 add an amenity" classname="03-staff.spec.ts" time="1.549">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="Staff portal › STF-12 broadcast to the whole society" classname="03-staff.spec.ts" time="1.252">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="Staff portal › STF-13 support: reply and change status; assigning is admin-only" classname="03-staff.spec.ts" time="2.351">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="Staff portal › STF-14 staff can notify a specific resident" classname="03-staff.spec.ts" time="2.43">
 <properties>
 <property name="serial" value="">
 </property>
 </properties>
 </testcase>
 </testsuite>
-<testsuite name="05-platform-a11y.spec.ts" timestamp="2026-11-27T04:23:24.930Z" hostname="qa" tests="7" failures="0" skipped="0" time="22.587" errors="0">
-<testcase name="Platform administration › PLT-01 super-admin onboards a society whose admin can then sign in" classname="05-platform-a11y.spec.ts" time="2.857">
+<testsuite name="04-resident.spec.ts" timestamp="2026-11-28T16:46:25.678Z" hostname="qa" tests="9" failures="0" skipped="0" time="14.779" errors="0">
+<testcase name="Resident portal › RES-01 overview: unit, current bill, usage chart and recent bills" classname="04-resident.spec.ts" time="1.213">
 <properties>
 <property name="serial" value="">
 </property>
 </properties>
 </testcase>
-<testcase name="Accessibility (axe-core, WCAG 2.1 AA) › A11Y-01 sign-in" classname="05-platform-a11y.spec.ts" time="0.816">
+<testcase name="Resident portal › RES-02 bills: open a bill and download it (v1 showed &quot;not implemented&quot;)" classname="04-resident.spec.ts" time="1.519">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="Resident portal › RES-03 pay: outstanding bill is offered; checkout reports gateway status" classname="04-resident.spec.ts" time="2.323">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="Resident portal › RES-04 statement shows debits, credits and the running balance (v1 crashed here)" classname="04-resident.spec.ts" time="1.299">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="Resident portal › RES-05 usage history from the unit meter (v1 page was always empty)" classname="04-resident.spec.ts" time="1.169">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="Resident portal › RES-06 amenities: validation, instant booking and cancellation" classname="04-resident.spec.ts" time="1.723">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="Resident portal › RES-07 community: post and comment (authors no longer shown as raw IDs)" classname="04-resident.spec.ts" time="1.453">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="Resident portal › RES-08 help: raise a request and reply to it" classname="04-resident.spec.ts" time="2.58">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="Resident portal › RES-09 notifications: bell preview and inbox mark-all-read" classname="04-resident.spec.ts" time="1.5">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="05-platform-a11y.spec.ts" timestamp="2026-11-28T16:46:25.678Z" hostname="qa" tests="7" failures="0" skipped="0" time="23.431" errors="0">
+<testcase name="Platform administration › PLT-01 super-admin onboards a society whose admin can then sign in" classname="05-platform-a11y.spec.ts" time="2.977">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="Accessibility (axe-core, WCAG 2.1 AA) › A11Y-01 sign-in" classname="05-platform-a11y.spec.ts" time="1.058">
 <properties>
 <property name="axe" value="sign-in: 0 violations (0 serious/critical)">
 </property>
 </properties>
 </testcase>
-<testcase name="Accessibility (axe-core, WCAG 2.1 AA) › A11Y-02 admin tables, forms and dialogs" classname="05-platform-a11y.spec.ts" time="7.072">
+<testcase name="Accessibility (axe-core, WCAG 2.1 AA) › A11Y-02 admin tables, forms and dialogs" classname="05-platform-a11y.spec.ts" time="7.243">
 <properties>
 <property name="axe" value="/admin/dashboard: 0 violations (0 serious/critical)">
 </property>
@@ -308,7 +308,7 @@
 </property>
 </properties>
 </testcase>
-<testcase name="Accessibility (axe-core, WCAG 2.1 AA) › A11Y-03 staff and resident screens" classname="05-platform-a11y.spec.ts" time="8.68">
+<testcase name="Accessibility (axe-core, WCAG 2.1 AA) › A11Y-03 staff and resident screens" classname="05-platform-a11y.spec.ts" time="8.55">
 <properties>
 <property name="axe" value="/staff/enter-reading: 0 violations (0 serious/critical)">
 </property>
@@ -326,11 +326,109 @@
 </property>
 </properties>
 </testcase>
-<testcase name="Accessibility (axe-core, WCAG 2.1 AA) › A11Y-04 keyboard: skip link and visible focus" classname="05-platform-a11y.spec.ts" time="0.924">
+<testcase name="Accessibility (axe-core, WCAG 2.1 AA) › A11Y-04 keyboard: skip link and visible focus" classname="05-platform-a11y.spec.ts" time="1.095">
 </testcase>
-<testcase name="Responsive layout › RSP-01 mobile navigation drawer" classname="05-platform-a11y.spec.ts" time="1.236">
+<testcase name="Responsive layout › RSP-01 mobile navigation drawer" classname="05-platform-a11y.spec.ts" time="1.412">
 </testcase>
-<testcase name="Responsive layout › RSP-02 tables scroll horizontally instead of breaking the layout" classname="05-platform-a11y.spec.ts" time="1.002">
+<testcase name="Responsive layout › RSP-02 tables scroll horizontally instead of breaking the layout" classname="05-platform-a11y.spec.ts" time="1.096">
+</testcase>
+</testsuite>
+<testsuite name="06-enhancements.spec.ts" timestamp="2026-11-28T16:46:25.678Z" hostname="qa" tests="10" failures="0" skipped="0" time="24.083" errors="0">
+<testcase name="Collections and payments (admin) › ENH-01 command palette: Ctrl+K jumps to a page and finds a resident by name" classname="06-enhancements.spec.ts" time="1.556">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="Collections and payments (admin) › ENH-02 collections: rate, outstanding, unpaid-first list, filters and CSV export" classname="06-enhancements.spec.ts" time="1.355">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="Collections and payments (admin) › ENH-03 record an office payment with validation; the unit turns Paid" classname="06-enhancements.spec.ts" time="2.519">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="Collections and payments (admin) › ENH-04 send a payment reminder; the owner receives it" classname="06-enhancements.spec.ts" time="2.868">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="Collections and payments (admin) › ENH-05 receipts: printable receipt for any recorded payment" classname="06-enhancements.spec.ts" time="1.586">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="ENH-06 resident: payment history has receipts" classname="06-enhancements.spec.ts" time="1.15">
+</testcase>
+<testcase name="ENH-07 staff reading round: validation, save with Enter, lower reading needs a second confirmation" classname="06-enhancements.spec.ts" time="1.491">
+</testcase>
+<testcase name="ENH-08 notification channels: a resident turns SMS off and on; in-app stays on" classname="06-enhancements.spec.ts" time="1.5">
+</testcase>
+<testcase name="ENH-09 phones: residents get a bottom tab bar; admins keep the drawer" classname="06-enhancements.spec.ts" time="2.15">
+</testcase>
+<testcase name="A11Y-05 new screens and dialogs pass axe (WCAG 2.1 AA)" classname="06-enhancements.spec.ts" time="7.908">
+</testcase>
+</testsuite>
+<testsuite name="07-finance.spec.ts" timestamp="2026-11-28T16:46:25.678Z" hostname="qa" tests="11" failures="0" skipped="0" time="47.501" errors="0">
+<testcase name="Finance roles and navigation › FIN-01 each finance role lands in the finance portal and sees only what it may use" classname="07-finance.spec.ts" time="4.909">
+</testcase>
+<testcase name="Finance roles and navigation › FIN-02 dashboard: KPI cards compared with the previous period, by day, month and year" classname="07-finance.spec.ts" time="1.659">
+</testcase>
+<testcase name="Billing and books › FIN-03 billing user raises an invoice; totals and GST add up as they type; it is posted when issued" classname="07-finance.spec.ts" time="3.236">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="Billing and books › FIN-04 accountant records a vendor bill, then pays it (accounts payable)" classname="07-finance.spec.ts" time="4.599">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="Billing and books › FIN-05 journal voucher cannot be posted until debits equal credits; it can be cancelled with a reason" classname="07-finance.spec.ts" time="3.992">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="Billing and books › FIN-06 statements are generated from the books and tie out" classname="07-finance.spec.ts" time="2.567">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="Billing and books › FIN-07 chart of accounts: add a ledger, it shows under its group, delete it" classname="07-finance.spec.ts" time="2.743">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="Configuration › FIN-08 admin configures the invoice format and approval workflow" classname="07-finance.spec.ts" time="5.166">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="Configuration › FIN-09 admin customises the dashboard cards and role permissions" classname="07-finance.spec.ts" time="3.729">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="Configuration › FIN-10 admin can switch the whole finance module off for the society" classname="07-finance.spec.ts" time="2.212">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="A11Y-06 finance screens pass axe (WCAG 2.1 AA)" classname="07-finance.spec.ts" time="12.689">
 </testcase>
 </testsuite>
 </testsuites>

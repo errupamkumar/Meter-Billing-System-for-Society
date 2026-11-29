@@ -151,6 +151,7 @@ public class BookingService {
     @Transactional
     public AmenityBooking cancel(String bookingId) {
         AmenityBooking booking = getBooking(bookingId);
+        com.example.metermestrobackend.security.SecurityUtils.requireOwnerOrOffice(booking.getUserId(), "bookings");
         if (booking.getStatus() == BookingStatus.CANCELLED || booking.getStatus() == BookingStatus.REJECTED) {
             throw new IllegalStateException("Booking is already " + booking.getStatus() + ".");
         }

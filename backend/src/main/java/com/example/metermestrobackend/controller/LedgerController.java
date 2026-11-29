@@ -30,7 +30,7 @@ public class LedgerController {
     private LedgerService ledgerService;
 
     @GetMapping
-    @PreAuthorize("isAuthenticated()") // Or more specific role like hasRole('RESIDENT') or #userId == authentication.principal.id
+    @PreAuthorize("@access.isSelfOrOffice(#userId) and @access.canViewUnit(#unitId)")
     public ResponseEntity<List<LedgerEntryDto>> getLedger(
             @RequestParam @NotBlank String userId,
             @RequestParam @NotBlank String unitId, // Resident might have multiple units, so specify

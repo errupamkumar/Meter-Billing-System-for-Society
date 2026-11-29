@@ -32,7 +32,7 @@ describe('portal navigation', () => {
     expect(NOTIFICATIONS_HREF.staff).toBe('/staff/notifications');
   });
   it('every nav link points inside its portal, except the admin ↔ finance links admins use', () => {
-    const crossPortal = new Set(['admin:/finance/dashboard', 'finance:/admin/dashboard']);
+    const crossPortal = new Set(['admin:/finance/dashboard', 'admin:/finance/maintenance/collections', 'finance:/admin/dashboard']);
     for (const portal of Object.values(PORTALS)) {
       for (const item of portal.groups.flatMap((g) => g.items)) {
         expect(item.href.startsWith(portal.basePath) || crossPortal.has(`${portal.role}:${item.href}`)).toBe(true);

@@ -132,10 +132,45 @@ const SOCIETIES = [
       ['PC-11', 0, '980.00', { name: 'Neha Joshi', email: 'res1@socb.com', phone: '+919876500401' }, 'OWNER'],
       ['PC-12', 0, '1020.00', { name: 'Vikram Rao', email: 'res2@socb.com', phone: '+919876500402' }, 'OWNER'],
     ],
+    // Society B bills like a typical co-operative housing society (configuration only, no special code):
+    // annual per-sq-ft funds billed monthly, fixed service charges, parking per unit, non-occupancy as
+    // 10% of service charges for tenanted flats, 21% a year interest on arrears, no GST, society-standard bill.
     configs: [
-      { description: 'Maintenance charge', buildingType: null, rate: '3.0000', rateUnit: 'sq.ft.', calculationBasis: 'AREA', taxable: true, displayOrder: 10, sacCode: '995419' },
-      { description: 'Electricity consumption', buildingType: null, rate: '9.0000', rateUnit: 'kWh', calculationBasis: 'USAGE', taxable: false, displayOrder: 20, sacCode: null },
+      { description: 'Sinking Fund', buildingType: null, rate: '2.5000', rateUnit: 'sq.ft.', calculationBasis: 'AREA', ratePeriod: 'ANNUAL', taxable: false, displayOrder: 10, sacCode: null },
+      { description: 'Repair Fund', buildingType: null, rate: '7.5000', rateUnit: 'sq.ft.', calculationBasis: 'AREA', ratePeriod: 'ANNUAL', taxable: false, displayOrder: 20, sacCode: null },
+      { description: 'Service Charges', buildingType: null, rate: '1200.0000', rateUnit: 'fixed', calculationBasis: 'FIXED_AMOUNT', taxable: false, displayOrder: 30, sacCode: null },
+      { description: 'Parking Charges', buildingType: null, rate: '0.0000', rateUnit: 'fixed', calculationBasis: 'FIXED_AMOUNT', taxable: false, displayOrder: 40, sacCode: null },
+      { description: 'Non-Occupancy Charges', buildingType: null, rate: '10.0000', rateUnit: 'Other', calculationBasis: 'PERCENT_OF_HEAD', baseOf: 'Service Charges', applicability: 'TENANT_OCCUPIED', taxable: false, displayOrder: 50, sacCode: null },
+      { description: 'Electricity consumption', buildingType: null, rate: '9.0000', rateUnit: 'kWh', calculationBasis: 'USAGE', taxable: false, displayOrder: 60, sacCode: null },
     ],
+    unitCharges: [['PC-12', 'Parking Charges', 300, 'Car and two-wheeler slot']],
+    profile: {
+      billNumberFormat: '{SEQ}/{FY}',
+      billNumberPrefix: '',
+      billNumberPadding: 1,
+      billDateRule: 'FIRST_OF_PERIOD',
+      dueRule: 'DAY_OF_MONTH',
+      dueDayOfMonth: 15,
+      interestMethod: 'ANNUAL_RATE_MONTHLY',
+      interestRateAnnual: 21,
+      interestLabel: 'Interest@{RATE}%',
+      interestRounding: 'NEAREST_RUPEE',
+      gstApplicable: false,
+      lineRounding: 'NEAREST_RUPEE',
+      totalRounding: 'NEAREST_RUPEE',
+      layout: 'SOCIETY_STANDARD',
+      billTitle: 'Maintenance Bill',
+      registrationNumber: 'Regn. No. NBOM/CIDCO/HSG/(TC)/4521/2012',
+      unitLabel: 'Flat No',
+      commercialUnitLabel: 'Shop No',
+      showZeroLines: true,
+      notes: 'Overdue interest is charged at 21% a year.\nShare your payment details with the treasurer.',
+      payeeName: 'Palm Meadows CHS Ltd',
+      bankDetails: 'Demo Bank A/C 000111222333, IFSC DEMO0000001',
+      signatoryFor: 'For {SOCIETY}',
+      signatoryTitle: 'Hon. Chairman / Secretary / Treasurer',
+      footerNote: 'This is a computer-generated document. No signature is required.',
+    },
     settings: { gstRate: 18, lateFeePercentage: 1.5, electricityRate: 9, paymentGatewayEnabled: false, reminderDaysBeforeDueDate: 5, defaultDueDaysOffset: 10 },
     full: false,
   },
@@ -249,16 +284,31 @@ async function seedSociety(superToken, def) {
   }
   log('readings entered');
 
-  // Billing configuration
-  for (const c of def.configs) {
-    await call(admin, 'POST', '/billing-config', {
+  // Bill format and rules (societies without one keep the default numbering)
+  if (def.profile) {
+    const current = await call(admin, 'GET', '/billing-profile');
+    await call(admin, 'PUT', '/billing-profile', { ...current, ...def.profile, sampleBillNumber: undefined, warnings: undefined });
+    log('bill format and rules saved');
+  }
+
+  // Charge heads (a percentage head names its base head by description)
+  const headIds = {};
+  for (const { baseOf, ...c } of def.configs) {
+    const saved = await call(admin, 'POST', '/billing-config', {
       ...c,
+      baseConfigId: baseOf ? headIds[baseOf] : null,
       housingComplexId: societyId,
       validFrom: `${new Date().getFullYear() - 1}-04-01`,
       validUntil: null,
     });
+    headIds[c.description] = saved.id;
   }
-  log(`${def.configs.length} bill items`);
+  log(`${def.configs.length} charge heads`);
+  for (const [unitNumber, head, amount, note] of def.unitCharges ?? []) {
+    const unit = units.find((u) => u.number === unitNumber);
+    await call(admin, 'PUT', '/unit-charges', { unitId: unit.id, billItemConfigId: headIds[head], amount, excluded: false, note });
+  }
+  if (def.unitCharges?.length) log(`${def.unitCharges.length} unit charges`);
 
   // Bills for last month (generated by staff), then payments
   const last = monthsAgo(1, 1);

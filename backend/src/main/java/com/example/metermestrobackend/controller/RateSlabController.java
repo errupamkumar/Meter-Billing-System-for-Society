@@ -30,14 +30,14 @@ public class RateSlabController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF') or @perm.billing('BILLING_CONFIGURE')")
     public ResponseEntity<RateSlab> add(@PathVariable String configId, @RequestBody RateSlab slab) {
         slab.setBillItemConfigId(configId);
         return ResponseEntity.ok(slabTariffService.addSlab(slab));
     }
 
     @DeleteMapping("/{slabId}")
-    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF') or @perm.billing('BILLING_CONFIGURE')")
     public ResponseEntity<Void> delete(@PathVariable String configId, @PathVariable String slabId) {
         slabTariffService.deleteSlab(slabId);
         return ResponseEntity.noContent().build();

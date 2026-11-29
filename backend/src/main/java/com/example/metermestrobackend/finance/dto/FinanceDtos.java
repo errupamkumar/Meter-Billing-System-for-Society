@@ -61,8 +61,12 @@ public final class FinanceDtos {
     public record Organisation(String societyName, String address, String state, String stateCode, String companyName,
                                String companyAddress, String gstin, String pan) {}
 
+    /**
+     * @param permissions        finance permissions (empty while the accounting module is off)
+     * @param billingPermissions maintenance-billing permissions, independent of the accounting module
+     */
     public record MeDto(String role, String name, List<String> permissions, Modules modules, boolean invoiceApprovalRequired,
-                        Organisation organisation) {}
+                        Organisation organisation, List<String> billingPermissions, boolean accountingEnabled) {}
 
     // ------------------------------------------------------------------ accounts
     public record AccountDto(String id, String code, String name, AccountGroup group, String groupLabel, String nature,

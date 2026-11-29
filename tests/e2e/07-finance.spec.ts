@@ -284,12 +284,19 @@ test.describe.serial('Configuration', () => {
     const sw = page.getByRole('switch', { name: /Finance and accounting/ });
     await sw.click();
     await expect(toast(page, /Disabled for everyone/)).toBeVisible();
-    const acct = await (await browser.newContext()).newPage();
-    await signIn(acct, FIN.accountant);
-    await expect(acct.getByText('You do not have access to this page')).toBeVisible();
-    await acct.context().close();
-    await sw.click();
-    await expect(toast(page, /Enabled for everyone/)).toBeVisible();
+    try {
+      const acct = await (await browser.newContext()).newPage();
+      await signIn(acct, FIN.accountant);
+      // Accounting pages explain the module is off and point to maintenance billing, which keeps working.
+      await expect(acct.getByText('Accounting is turned off for this society')).toBeVisible();
+      await expect(acct.getByRole('link', { name: 'Go to maintenance collections' })).toBeVisible();
+      await expect(acct.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Generate bills', exact: true })).toBeVisible();
+      await acct.context().close();
+    } finally {
+      // Always switch it back on so later tests are not affected by a failure here.
+      await sw.click();
+      await expect(toast(page, /Enabled for everyone/)).toBeVisible();
+    }
   });
 });
 

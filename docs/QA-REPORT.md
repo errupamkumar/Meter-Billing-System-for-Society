@@ -3,19 +3,19 @@
 | | |
 |---|---|
 | Build under test | Backend `metermestro-backend-1.0.0.jar` (Spring Boot 4.2.0) · Frontend `metermaestro-web@1.0.0` (Next.js 16.4.6, production build) |
-| Date | 28 November 2026 (finance and accounting module added) |
+| Date | 29 November 2026 (configurable maintenance billing, single finance home, security hardening) |
 | Environment | Windows 11, Java 21.0.8, Node 22.12, SQL Server 2022 (Docker), Chromium (Playwright 1.65.1), 1440×900 and 390×844 viewports |
 | Data | Fresh database seeded by `npm run seed:demo` before every full run |
-| Verdict | **Pass.** All automated gates are green. Ten pre-existing business-logic defects are documented below and were deliberately not changed (scope: "do not change business logic"). |
+| Verdict | **Pass.** All automated gates are green on a fresh database. Seven security gaps and defect D-06 were fixed in this round (§5.3). The remaining pre-existing business-logic defects are documented below and were deliberately not changed. |
 
 ## 1. Results
 
 | Suite | Tool | Tests | Pass | Fail | Flaky |
 |---|---|---|---|---|---|
-| Backend unit + integration | JUnit 5, Spring Boot Test, H2 | 49 | 49 | 0 | 0 |
-| Frontend unit | vitest + Testing Library | 86 | 86 | 0 | 0 |
-| End-to-end, real stack | Playwright | 80 | 80 | 0 | 0 |
-| Accessibility (within E2E) | axe-core, WCAG 2.1 A/AA + keyboard | 27 screen/dialog scans + keyboard check | 0 serious/critical | — | — |
+| Backend unit + integration | JUnit 5, Spring Boot Test, H2 | 104 | 104 | 0 | 0 |
+| Frontend unit | vitest + Testing Library | 99 | 99 | 0 | 0 |
+| End-to-end, real stack | Playwright | 88 | 88 | 0 | 0 |
+| Accessibility (within E2E) | axe-core, WCAG 2.1 A/AA + keyboard | 31 screen/dialog scans + keyboard check | 0 serious/critical | — | — |
 | Static checks | `tsc --noEmit`, ESLint 9 | — | clean | — | — |
 | Production build | `next build` | — | succeeds | — | — |
 
@@ -182,10 +182,28 @@ parsing without time-zone shift, navigation gating by module and account role, p
 links, session storage compatibility with v1 keys, JWT decoding, role routing, StatusBadge, DataTable
 states and search.
 
-**Backend (49)**:
+**Frontend, new in this round (13, `maintenance-billing.test.ts`)**:
+
+- Bill numbers match the server (`139/26-27`, prefix, unit, year, month, padding).
+- Indian FY labels; format validation (needs `{SEQ}`, unknown tokens, unsafe characters).
+- Interest label and society placeholders; amount in words (lakh, crore, paise).
+- Plain-language interest summary; annual-to-monthly charge maths.
+- The live preview reproduces the client bill (1628 + 28 + 1628 = 3284, 1st/15th dates).
+- No page appears in both the admin and finance menus; old admin billing routes are gone from the
+  admin menu.
+- Maintenance pages follow billing permissions with accounting off, and disappear when billing is
+  switched off.
+
+**Backend (104)**:
 
 | Class | Tests | Covers |
 |---|---|---|
+| `ClientBillReproductionIntegrationTest` | 8 | **The client's bill reproduced by configuration only**: profile, heads, unit charge, occupancy. Sept 1628, Oct 77 + 231 + 1200 + 0 + 120 + 28 interest + 1628 outstanding = **3284**, words, `{SEQ}/{FY}` numbers, 1st/15th dates. Defaults keep the old behaviour; format, percentage-head and unit-charge validation; role rules (treasurer configures, clerk generates, viewer and residents can't); per-society numbering; residents see only their unit; another society gets 404 |
+| `AccessControlIntegrationTest` | 6 | Audit regression: residents refused office and configuration endpoints (generate, eligible units, settings, companies, complexes, lookups, meters, readings search, monthly run, notifications); own-unit-only bills, payments, ledger, meter and checkout; finance roles work without admin; another society's bill, payments, unit and payment recording give 404; owner-only post edit and delete; login throttling gives 429 with `Retry-After`; malformed JSON gives 400 |
+| `BillMathTest` | 16 | Annual per-sq-ft rates billed monthly (client sheet: 370 → 77 / 231, 306 → 64 / 191, 643, 704), rate periods, percentage of a head, rounding modes, interest methods (21% monthly: 1628 → 28, 38181 → 668; daily; flat; fixed; none), interest label |
+| `AmountInWordsTest` | 15 | 3284 in words, Indian system to crores, paise, zero, negative |
+| `BillNumberFormatTest` | 4 | Client format `139/26-27`, tokens and padding, FY labels, validation |
+| `LoginThrottleTest` | 4 | Per-account and per-client limits, window expiry, reset on success |
 | `FinanceAccountingIntegrationTest` | 10 | Finance roles and default permissions, default chart, invoice issue and GST, receipts limited to the balance, vendor bills and payments, balanced journals, P&L / balance sheet / trial balance / cash flow / ledger / ageing / dashboard figures that tie out, cancellation rules, tenant isolation, configurable permissions and invoice format, approval workflow, idempotent maintenance sync |
 | `BillingPaymentFlowIntegrationTest` | 4 | Admin builds the hierarchy and generates a bill; staff payment is searchable and tenant-scoped; resident sees unit and ledger; create ignores client-supplied ids (Hibernate 7) |
 | `CrossTenantIsolationIntegrationTest` | 1 | Society A cannot read society B over HTTP |
@@ -196,7 +214,7 @@ states and search.
 | `SlabTariffServiceTest` | 3 | Slab electricity tariff |
 | `ChannelPreferenceServiceTest` | 3 | Notification channel preferences |
 | `RazorpaySignatureTest` | 6 | Payment and webhook signature verification |
-| `TenantEntityListenerTest` | 3 | Society stamping on writes |
+| `TenantEntityListenerTest` | 5 | Society stamping on writes; **another society's row refused on load**; global rows, system jobs and super admins not restricted |
 
 ## 5. Defects
 
@@ -218,7 +236,7 @@ decision. Where it matters, the UI explains the behaviour, or the tests and demo
 
 | ID | Severity | Where | Behaviour | Impact | How 2.0 handles it | Recommended fix |
 |---|---|---|---|---|---|---|
-| **D-06** | **High** | `BillingService.generateBillNumber` | The bill number is `ARG/<FY>/<unit>-<n>`, where *n* = bills in that month + 1. It has no month in it, so the same unit gets the same number in two months whenever *n* matches, and the unique key on `bill_number` rejects the second bill (`Violation of UNIQUE KEY … ARG/26-27/A-101-0001`). | Single, batch and monthly generation can fail for some units, depending on order. The failure is surfaced as "Bill generation failed for unit …" / "N bills generated, M failed". | The failure is shown per unit, and batch summaries count failures. Tests bill a period in an unbilled year. | Include the month in the number, or use a per-society sequence |
+| ~~D-06~~ **fixed (5.3)** | High | `BillingService.generateBillNumber` | The bill number is `ARG/<FY>/<unit>-<n>`, where *n* = bills in that month + 1. It has no month in it, so the same unit gets the same number in two months whenever *n* matches, and the unique key on `bill_number` rejects the second bill (`Violation of UNIQUE KEY … ARG/26-27/A-101-0001`). | Single, batch and monthly generation can fail for some units, depending on order. The failure is surfaced as "Bill generation failed for unit …" / "N bills generated, M failed". | The failure is shown per unit, and batch summaries count failures. Tests bill a period in an unbilled year. | Include the month in the number, or use a per-society sequence |
 | D-02 | High | `MonthlyBillingService` | The monthly run is one transaction, so one unit's failure (e.g. D-06) rolls back every unit ("Transaction silently rolled back because it has been marked as rollback-only"). | The whole run fails with 500 | Excludes units it knows will fail (no owner) before submitting; shows the server error | One transaction per unit, and report failures |
 | D-01 | Medium | `LedgerService` | Bills are posted to the unit **owner**; a unit with only a tenant, or vacant, cannot be billed (the bill is rolled back). | Tenant-only units can't be billed | Explains the rule in the error and in the monthly run's exclusion list; the seed makes every billed unit owner-occupied | Decide whom tenant-occupied units bill to |
 | D-04 | Medium | `BillingService` (line 176) | Regenerating an existing bill sets its status back to `GENERATED`, even when it is PAID or PARTIALLY_PAID. | A paid bill can show as Due again | Single and batch generation offer *Generate* only for units without a bill; the monthly run states that existing bills are recalculated; tests and the demo avoid regenerating paid periods | Keep the payment status, or block regeneration of paid bills |
@@ -229,6 +247,26 @@ decision. Where it matters, the UI explains the behaviour, or the tests and demo
 | D-09 | Low | `AdminDashboardService` | "Recent readings" counts readings in the last 30 days, not meters read | Can overstate coverage | Labelled "Readings in the last 30 days" | Clarify the metric |
 | D-10 | Low | `GlobalSettings.paymentGatewayEnabled` | The flag is stored but never read; the gateway is on whenever Razorpay keys are configured | The settings switch would mislead | Switch hidden in Settings; payment page reports the server's gateway status | Honour the flag, or remove it |
 | D-11 | Info | SSE + Spring Security | When a browser disconnects from the stream, the async error dispatch logs "Unable to handle the Spring Security Exception because the response is already committed" | Log noise only | — | Permit the async/error dispatch for the stream, or lower that logger |
+
+### 5.3 Found and fixed in the billing and security round (November 2026)
+
+| ID | Severity | Area | Defect | Fix | Regression test |
+|---|---|---|---|---|---|
+| S-01 | **Critical** | Tenancy | `findById` bypasses the Hibernate tenant filter, so a guessed id opened another society's bill, unit or payment, or recorded a payment against it | `TenantEntityListener` refuses other-society rows on load and update; answered 404 | `anotherSocietysRecordsCannotBeOpenedById`, `residentsSeeOnlyTheirOwnUnitsBills`, `TenantEntityListenerTest` |
+| S-02 | **Critical** | Authorisation | Any signed-in user could generate bills, change billing settings, and create, edit or delete companies and complexes | Role and permission guards | `residentsCannotUseOfficeOrConfigurationEndpoints` |
+| S-03 | High | Authorisation | Residents could read any unit's bills, payments, ledger (any `userId`), meter, readings and the unit lookups | `@access.canViewBill / canViewUnit / canViewMeter / isSelfOrOffice`; lookups office-only | `residentsSeeOnlyTheirOwnUnit` |
+| S-04 | High | Ownership | Members could edit or delete other members' posts and cancel their bookings | Owner-or-office check | `membersCanOnlyChangeTheirOwnPosts` |
+| S-05 | High | Authentication | No limit on password guessing | `LoginThrottle` (5 per account, 20 per client in 15 min, 429 + `Retry-After`) | `LoginThrottleTest`, `repeatedWrongPasswordsAreThrottled` |
+| S-06 | Medium | Errors | Malformed JSON returned 500 | 400 with a readable message | `residentsCannotUseOfficeOrConfigurationEndpoints` |
+| S-07 | Medium | Finance roles | Finance users (accountant, billing clerk) were refused maintenance billing pages that admins and staff could use; with accounting off they lost billing entirely | `@perm.billing(...)` permissions that work with accounting off | `financeRolesWorkWithoutBeingAdmins`, MB-02, FIN-10 |
+| **D-06** | High | Billing | Bill numbers could collide (see 5.2) | Per-society locked sequence; configurable format; uniqueness per society | `billNumbersAreUniquePerSocietyNotGlobally`, `BillNumberFormatTest` |
+| B-01 | Medium | Billing | Amount in words printed digits ("Rupees 6355 Only") | Indian-system words | `AmountInWordsTest`, STF bill test |
+| B-02 | Medium | Duplication | Collections, bill items, transactions and billing settings existed in the admin portal while finance lived in `/finance` | One home under Finance → Maintenance billing; old URLs redirect | MB-01, unit test "one home" |
+
+New E2E tests: MB-01 to MB-07 and A11Y-07 (`08-maintenance-billing.spec.ts`). FIN-10 now checks the
+accounting-off notice and always switches accounting back on, so a failure can't leak into later
+tests. Updated for the moved pages: ADM-11, ADM-12, ADM-14, ADM-19, A11Y-02, ENH-01 to ENH-05,
+A11Y-05, and the staff bill test (amount in words).
 
 ## 6. Test-stability notes
 

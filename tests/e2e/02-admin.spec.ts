@@ -163,38 +163,39 @@ test.describe.serial('Admin portal', () => {
     await expect(page.getByRole('row').filter({ hasText: 'Normal' })).toHaveCount(0);
   });
 
-  test('ADM-11 bill items: taxable flag round-trips (v1 sent a field the API ignored)', async ({ page }) => {
-    await page.goto('/admin/billing');
-    await page.getByRole('button', { name: 'Add bill item' }).click();
-    await page.getByLabel('Description').fill(`QA lift fund ${id}`);
+  test('ADM-11 charge heads: taxable flag round-trips (v1 sent a field the API ignored)', async ({ page }) => {
+    await page.goto('/admin/billing'); // old address redirects to the finance portal
+    await expect(page).toHaveURL('/finance/maintenance/charge-heads');
+    await page.getByRole('button', { name: 'Add charge head' }).click();
+    await page.getByLabel('Name on the bill').fill(`QA lift fund ${id}`);
     await choose(page, 'Calculation basis', 'Fixed amount');
     await page.getByLabel('Rate (₹)').fill('150');
     await choose(page, 'Per', 'fixed');
     await expect(page.getByRole('switch', { name: 'GST applies' })).toBeChecked();
     await page.getByLabel('Valid until').fill('2020-01-01');
-    await dialog(page).getByRole('button', { name: 'Add bill item' }).click();
+    await dialog(page).getByRole('button', { name: 'Add charge head' }).click();
     await expect(page.getByText('Valid-until cannot be before valid-from')).toBeVisible();
     await page.getByLabel('Valid until').fill('');
-    await dialog(page).getByRole('button', { name: 'Add bill item' }).click();
-    await expect(toast(page, 'Bill item added')).toBeVisible();
+    await dialog(page).getByRole('button', { name: 'Add charge head' }).click();
+    await expect(toast(page, 'Charge head added')).toBeVisible();
     await page.reload();
     const item = row(page, `QA lift fund ${id}`);
     await expect(item).toContainText('Taxable');
     await expect(item).toContainText('Active');
 
-    await rowAction(page, `QA lift fund ${id}`, 'Edit bill item');
+    await rowAction(page, `QA lift fund ${id}`, 'Edit charge head');
     await page.getByRole('switch', { name: 'GST applies' }).click();
     await dialog(page).getByRole('button', { name: 'Save changes' }).click();
-    await expect(toast(page, 'Bill item updated')).toBeVisible();
+    await expect(toast(page, 'Charge head updated')).toBeVisible();
     await expect(row(page, `QA lift fund ${id}`)).toContainText('Exempt');
 
-    await rowAction(page, `QA lift fund ${id}`, 'Delete bill item');
-    await page.getByRole('alertdialog').getByRole('button', { name: 'Delete bill item' }).click();
-    await expect(toast(page, 'Bill item deleted')).toBeVisible();
+    await rowAction(page, `QA lift fund ${id}`, 'Delete charge head');
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Delete charge head' }).click();
+    await expect(toast(page, 'Charge head deleted')).toBeVisible();
   });
 
-  test('ADM-12 transactions: real search with filters (the v1 endpoint did not exist)', async ({ page }) => {
-    await page.goto('/admin/transactions');
+  test('ADM-12 maintenance receipts: real search with filters (the v1 endpoint did not exist)', async ({ page }) => {
+    await page.goto('/finance/maintenance/receipts');
     await expect(row(page, 'Anil Verma')).toBeVisible();
     await expect(page.getByRole('row')).toHaveCount(4); // header + 3 seeded payments
     await choose(page, 'Mode', 'Cash');
@@ -216,7 +217,8 @@ test.describe.serial('Admin portal', () => {
   });
 
   test('ADM-14 billing settings save all six fields (v1 reset two of them to 0)', async ({ page }) => {
-    await page.goto('/admin/settings');
+    await page.goto('/admin/settings'); // old address redirects to Bill format and rules
+    await expect(page).toHaveURL('/finance/maintenance/bill-format');
     await expect(page.getByLabel('Days to pay')).toHaveValue('15');
     await page.getByLabel('Late fee (%)').fill('2.5');
     await page.getByRole('button', { name: 'Save settings' }).click();
@@ -296,7 +298,8 @@ test.describe.serial('Admin portal', () => {
     await page.goto('/admin/units');
     await expect(row(page, 'PC-11')).toBeVisible();
     await expect(row(page, 'A-101')).toHaveCount(0);
-    await page.goto('/admin/transactions');
+    await page.goto('/finance/maintenance/receipts');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(row(page, 'Anil Verma')).toHaveCount(0);
     await page.context().close();
   });

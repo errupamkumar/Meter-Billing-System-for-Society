@@ -73,9 +73,6 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/meter-readings/my-history").authenticated() // Example: User reading history
                         // Billing Config Access: Allow GET for all authenticated, POST/PUT/DELETE for Admin/Staff
                         .requestMatchers(HttpMethod.GET, "/api/billing-config", "/api/billing-config/**").authenticated()
-                        .requestMatchers(HttpMethod.POST, "/api/billing-config").hasAnyRole("ADMIN", "STAFF")
-                        .requestMatchers(HttpMethod.PUT, "/api/billing-config/**").hasAnyRole("ADMIN", "STAFF")
-                        .requestMatchers(HttpMethod.DELETE, "/api/billing-config/**").hasAnyRole("ADMIN", "STAFF")
 
                         .requestMatchers(HttpMethod.POST, "/api/units").hasAnyRole("ADMIN", "STAFF") // Allow creating units
                         .requestMatchers(HttpMethod.PUT, "/api/units/**").hasAnyRole("ADMIN", "STAFF") // Allow updating units
@@ -90,7 +87,6 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/support-tickets/*/assign").hasRole("ADMIN")
 
                         // Notification Endpoints
-                        .requestMatchers(HttpMethod.POST, "/api/notifications").hasAnyRole("ADMIN", "STAFF")
                         .requestMatchers(HttpMethod.GET, "/api/notifications", "/api/notifications/**").authenticated()
                         .requestMatchers(HttpMethod.PUT, "/api/notifications/**").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/notifications/stream").authenticated() // SSE Stream

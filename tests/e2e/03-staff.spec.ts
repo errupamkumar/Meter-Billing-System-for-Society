@@ -76,7 +76,7 @@ test.describe.serial('Staff portal', () => {
     const bill = page.getByRole('article', { name: /Bill ARG\// });
     await expect(bill).toContainText('Maintenance bill');
     await expect(bill).toContainText('20AAACA1234F1Z5'); // GSTIN
-    await expect(bill).toContainText('Rupees 6355 Only'); // backend amount in words
+    await expect(bill).toContainText('Rupees Six Thousand Three Hundred Fifty-Five Only'); // amount in words (v1 printed digits)
     await expect(bill).not.toContainText('ashiana'); // v1 hard-coded logo text
     const download = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Download PDF' }).click();

@@ -39,7 +39,9 @@ public class FinanceController {
             return new Organisation(c.getName(), c.getAddress(), c.getState(), c.getStateCode(), co == null ? null : co.getName(),
                     co == null ? null : co.getAddress(), co == null ? null : co.getGstin(), co == null ? null : co.getPan());
         }).orElse(null);
-        return new MeDto(FinanceContext.role(), FinanceContext.userName(), granted, settings.modules(s), s.isInvoiceApprovalRequired(), org);
+        List<String> billing = perm.billingMine().stream().map(Enum::name).toList();
+        return new MeDto(FinanceContext.role(), FinanceContext.userName(), granted, settings.modules(s), s.isInvoiceApprovalRequired(), org,
+                billing, perm.moduleEnabled());
     }
 
     @GetMapping("/settings")

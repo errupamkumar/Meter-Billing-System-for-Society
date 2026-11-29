@@ -42,6 +42,8 @@ Open http://localhost:9002 and sign in as `admin@soca.com`, `staff@soca.com` or 
 | Document | For |
 |---|---|
 | [RUN.md](RUN.md) | Running locally, configuration, integrations |
+| [FEATURES.md](FEATURES.md) | Every feature in plain language: who uses it, where it is, what it does |
+| [.claude/skills/](.claude/skills/) | Skills for future changes: society maintenance billing rules and onboarding, and the definition of done |
 | [docs/MIGRATION.md](docs/MIGRATION.md) | What changed from v1, versions, deployment and rollback |
 | [docs/FINANCE.md](docs/FINANCE.md) | Finance and accounting module: design, posting rules, roles, configuration, reports, API |
 | [docs/MARKET-RESEARCH.md](docs/MARKET-RESEARCH.md) | Competitor review, gap analysis and the UX enhancements built from it |

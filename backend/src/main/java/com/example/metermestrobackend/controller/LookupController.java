@@ -1,5 +1,6 @@
 package com.example.metermestrobackend.controller;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import com.example.metermestrobackend.dto.lookup.BuildingLookupDto;
 import com.example.metermestrobackend.dto.lookup.ComplexLookupDto;
 import com.example.metermestrobackend.dto.lookup.UnitLookupDto;
@@ -35,6 +36,7 @@ public class LookupController {
     private UnitLookupMapper unitLookupMapper;
 
     @GetMapping("/complexes")
+    @PreAuthorize("@access.isOffice()")
     public ResponseEntity<List<ComplexLookupDto>> getAllComplexes() {
         log.info("GET /api/lookup/complexes called");
         List<ComplexLookupDto> complexes = complexLookupMapper.toDto(lookupService.getAllComplexes());
@@ -42,6 +44,7 @@ public class LookupController {
     }
 
     @GetMapping("/complexes/{complexId}/buildings")
+    @PreAuthorize("@access.isOffice()")
     public ResponseEntity<List<BuildingLookupDto>> getBuildingsInComplex(@PathVariable String complexId) {
         log.info("GET /api/lookup/complexes/{}/buildings called", complexId);
         List<BuildingLookupDto> buildings = buildingLookupMapper.toDto(lookupService.getBuildingsInComplex(complexId));
@@ -49,6 +52,7 @@ public class LookupController {
     }
 
     @GetMapping("/buildings") // Added endpoint to get all buildings for lookup
+    @PreAuthorize("@access.isOffice()")
     public ResponseEntity<List<BuildingLookupDto>> getAllBuildings() {
         log.info("GET /api/lookup/buildings called");
         List<BuildingLookupDto> buildings = buildingLookupMapper.toDto(lookupService.getAllBuildings());
@@ -56,6 +60,7 @@ public class LookupController {
     }
 
     @GetMapping("/buildings/{buildingId}/units")
+    @PreAuthorize("@access.isOffice()")
     public ResponseEntity<List<UnitLookupDto>> getUnitsInBuilding(@PathVariable String buildingId) {
         log.info("GET /api/lookup/buildings/{}/units called", buildingId);
         List<UnitLookupDto> units = unitLookupMapper.toDto(lookupService.getUnitsInBuildingWithResident(buildingId));
@@ -63,6 +68,7 @@ public class LookupController {
     }
 
     @GetMapping("/units") // Added endpoint to get all units for lookup
+    @PreAuthorize("@access.isOffice()")
     public ResponseEntity<List<UnitLookupDto>> getAllUnitsWithResidents() {
         log.info("GET /api/lookup/units called");
         List<UnitLookupDto> units = unitLookupMapper.toDto(lookupService.getAllUnitsWithResident());

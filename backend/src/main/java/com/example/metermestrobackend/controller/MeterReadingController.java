@@ -1,5 +1,6 @@
 package com.example.metermestrobackend.controller;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import com.example.metermestrobackend.dto.MeterReadingDto;
 import com.example.metermestrobackend.service.MeterService;
 import org.slf4j.Logger;
@@ -34,6 +35,7 @@ public class MeterReadingController {
 
 
     @GetMapping("/search")
+    @PreAuthorize("@access.isOffice()")
     public ResponseEntity<Page<MeterReadingDto>> searchReadings(
             @RequestParam(required = false) String meterId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
@@ -52,6 +54,7 @@ public class MeterReadingController {
     }
 
     @GetMapping("/my-history")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<Page<MeterReadingDto>> getMyReadingHistory(Pageable pageable) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String currentUserName = authentication.getName(); // Assuming the username is the user ID

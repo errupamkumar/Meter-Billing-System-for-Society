@@ -37,11 +37,13 @@ public class PaymentCheckoutController {
     }
 
     @PostMapping("/order")
+    @org.springframework.security.access.prepost.PreAuthorize("@access.canViewBill(#request.billId)")
     public ResponseEntity<Map<String, Object>> createOrder(@Valid @RequestBody PaymentOrderRequestDto request) {
         return ResponseEntity.ok(checkoutService.createOrder(request.getBillId()));
     }
 
     @PostMapping("/verify")
+    @org.springframework.security.access.prepost.PreAuthorize("@access.canViewBill(#request.billId)")
     public ResponseEntity<Map<String, Object>> verify(@Valid @RequestBody PaymentVerifyRequestDto request) {
         checkoutService.verifyAndRecord(request, SecurityUtils.getCurrentUser().getEmail());
         return ResponseEntity.ok(Map.of("success", true));

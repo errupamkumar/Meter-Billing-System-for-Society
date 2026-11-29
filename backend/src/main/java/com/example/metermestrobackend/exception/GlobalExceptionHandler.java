@@ -96,6 +96,22 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(errorResponse, HttpStatus.UNAUTHORIZED);
     }
 
+    /** Another society's record: answered as "not found" so record ids of other societies are not confirmed. */
+    @ExceptionHandler(com.example.metermestrobackend.tenancy.TenantEntityListener.CrossTenantAccessException.class)
+    public ResponseEntity<ErrorResponse> handleCrossTenant(RuntimeException ex, HttpServletRequest request) {
+        log.warn("Cross-society access refused for path: {}", request.getRequestURI());
+        return new ResponseEntity<>(new ErrorResponse(LocalDateTime.now(), HttpStatus.NOT_FOUND.value(), HttpStatus.NOT_FOUND.getReasonPhrase(),
+                "Not found.", request.getRequestURI()), HttpStatus.NOT_FOUND);
+    }
+
+    /** Malformed or incomplete JSON body: a client error, not a server error. */
+    @ExceptionHandler(org.springframework.http.converter.HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponse> handleUnreadable(Exception ex, HttpServletRequest request) {
+        log.warn("Unreadable request body for path: {}", request.getRequestURI());
+        return new ResponseEntity<>(new ErrorResponse(LocalDateTime.now(), HttpStatus.BAD_REQUEST.value(), HttpStatus.BAD_REQUEST.getReasonPhrase(),
+                "The request could not be read. Check the fields and try again.", request.getRequestURI()), HttpStatus.BAD_REQUEST);
+    }
+
      @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ErrorResponse> handleAccessDeniedException(AccessDeniedException ex, HttpServletRequest request) {
         log.warn("Access denied: {} for path: {}", ex.getMessage(), request.getRequestURI());

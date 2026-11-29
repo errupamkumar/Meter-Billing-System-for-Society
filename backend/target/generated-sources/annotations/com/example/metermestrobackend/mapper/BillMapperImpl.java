@@ -18,7 +18,7 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2026-11-28T22:44:15+0530",
+    date = "2026-11-29T15:28:20+0530",
     comments = "version: 1.6.3, compiler: javac, environment: Java 21.0.8 (Oracle Corporation)"
 )
 @Component
@@ -77,6 +77,8 @@ public class BillMapperImpl implements BillMapper {
         billDto.setSgstAmount( bill.getSgstAmount() );
         billDto.setIgstAmount( bill.getIgstAmount() );
         billDto.setTotalGstAmount( bill.getTotalGstAmount() );
+        billDto.setRoundOff( bill.getRoundOff() );
+        billDto.setInterestLabel( bill.getInterestLabel() );
         billDto.setStatus( bill.getStatus() );
         billDto.setPaymentDate( bill.getPaymentDate() );
         billDto.setUsageKwh( bill.getUsageKwh() );
@@ -134,6 +136,8 @@ public class BillMapperImpl implements BillMapper {
         bill.setSgstAmount( dto.getSgstAmount() );
         bill.setIgstAmount( dto.getIgstAmount() );
         bill.setTotalGstAmount( dto.getTotalGstAmount() );
+        bill.setRoundOff( dto.getRoundOff() );
+        bill.setInterestLabel( dto.getInterestLabel() );
         bill.setStatus( dto.getStatus() );
         bill.setPaymentDate( dto.getPaymentDate() );
         bill.setUsageKwh( dto.getUsageKwh() );

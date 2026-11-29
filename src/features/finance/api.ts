@@ -20,6 +20,8 @@ export type Permission =
   | 'JOURNAL_POST'
   | 'ACCOUNTS_MANAGE'
   | 'REPORTS_VIEW'
+  | 'BILLING_CONFIGURE'
+  | 'BILL_GENERATE'
   | 'SETTINGS_MANAGE';
 export type FinanceModule = 'invoicing' | 'expenses' | 'accounting' | 'reports';
 export type Modules = Record<FinanceModule, boolean>;
@@ -61,6 +63,10 @@ export interface Me {
   modules: Modules;
   invoiceApprovalRequired: boolean;
   organisation: Organisation | null;
+  /** Maintenance-billing permissions: work even while the accounting module is off. */
+  billingPermissions?: Permission[];
+  /** False when the society has switched the accounting module off. */
+  accountingEnabled?: boolean;
 }
 
 export interface CardConfig {
@@ -553,11 +559,14 @@ export function useFinanceMutation<TData, TVars>(opts: {
 export function useCan() {
   const me = useFinanceMe();
   const set = new Set(me.data?.permissions ?? []);
+  const billingSet = new Set(me.data?.billingPermissions ?? []);
   const modules = me.data?.modules ?? { invoicing: true, expenses: true, accounting: true, reports: true };
   return {
     loading: me.isLoading,
     me: me.data,
     can: (p: Permission) => set.has(p),
+    /** Maintenance billing (collections, receipts, charge heads, bill runs), independent of the accounting module. */
+    billing: (p: Permission) => billingSet.has(p),
     module: (m: FinanceModule) => modules[m] !== false,
   };
 }

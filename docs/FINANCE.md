@@ -115,7 +115,21 @@ cannot be deleted; make it inactive instead.
 | Post and cancel journal vouchers | ✓ | | | |
 | Manage the chart of accounts and opening balances | ✓ | | | |
 | View financial reports and ledgers | ✓ | | ✓ | |
+| Configure maintenance charges, unit charges, bill format and rules | ✓ | | | |
+| Generate maintenance bills | ✓ | ✓ | | |
 | Change finance settings, dashboard and permissions | | | | |
+
+The *maintenance billing* permissions are checked with `@perm.billing('…')`, so they keep working
+when the accounting module is off:
+
+- See the finance dashboard (collections, receipts, charge heads)
+- Record receipts
+- Configure maintenance charges
+- Generate maintenance bills
+
+Maintenance billing pages are under *Finance → Maintenance billing*: collections, generate bills,
+monthly run, maintenance receipts, charge heads, unit charges, and bill format and rules. See
+`FEATURES.md` and `.claude/skills/society-maintenance-billing/SKILL.md`.
 
 - **Society admins** always have every permission, so they can't lock themselves out.
 - **Residents** never have finance access.

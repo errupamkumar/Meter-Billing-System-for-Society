@@ -1,5 +1,6 @@
 package com.example.metermestrobackend.controller;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import com.example.metermestrobackend.dto.lookup.RealEstateCompanyLookupDto;
 import com.example.metermestrobackend.mapper.lookup.RealEstateCompanyLookupMapper;
 import com.example.metermestrobackend.model.RealEstateCompany;
@@ -28,6 +29,7 @@ public class RealEstateCompanyController {
     private RealEstateCompanyLookupMapper realEstateCompanyLookupMapper;
 
     @GetMapping
+    @PreAuthorize("@access.isOffice()")
     public ResponseEntity<List<RealEstateCompanyLookupDto>> getAllCompanies() {
         log.info("GET /api/companies called");
         List<RealEstateCompany> companies = realEstateCompanyRepository.findAll();
@@ -36,6 +38,7 @@ public class RealEstateCompanyController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("@access.isOffice()")
     public ResponseEntity<RealEstateCompanyLookupDto> getCompanyById(@PathVariable String id) {
         log.info("GET /api/companies/{} called", id);
         Optional<RealEstateCompany> company = realEstateCompanyRepository.findById(id);
@@ -48,6 +51,7 @@ public class RealEstateCompanyController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<RealEstateCompanyLookupDto> createCompany(@Valid @RequestBody RealEstateCompanyLookupDto companyDto) {
         log.info("POST /api/companies called");
         RealEstateCompany company = realEstateCompanyLookupMapper.toEntity(companyDto);
@@ -60,6 +64,7 @@ public class RealEstateCompanyController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<RealEstateCompanyLookupDto> updateCompany(@PathVariable String id, @Valid @RequestBody RealEstateCompanyLookupDto companyDto) {
         log.info("PUT /api/companies/{} called", id);
         if (!id.equals(companyDto.getId())) {
@@ -81,6 +86,7 @@ public class RealEstateCompanyController {
 
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteCompany(@PathVariable String id) {
         log.info("DELETE /api/companies/{} called", id);
         if (realEstateCompanyRepository.existsById(id)) {

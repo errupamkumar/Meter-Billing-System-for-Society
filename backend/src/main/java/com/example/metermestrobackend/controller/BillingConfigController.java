@@ -52,7 +52,7 @@ public class BillingConfigController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')") // Only Admin or Staff can create
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF') or @perm.billing('BILLING_CONFIGURE')")
     public ResponseEntity<BillItemConfigDto> createConfig(@Valid @RequestBody CreateBillItemConfigDto createDto) {
         log.info("POST /api/billing-config called");
         log.debug("Request body: {}", createDto);
@@ -62,7 +62,7 @@ public class BillingConfigController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')") // Only Admin or Staff can update
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF') or @perm.billing('BILLING_CONFIGURE')")
     public ResponseEntity<BillItemConfigDto> updateConfig(@PathVariable String id, @Valid @RequestBody UpdateBillItemConfigDto updateDto) {
         log.info("PUT /api/billing-config/{} called", id);
         log.debug("Request body: {}", updateDto);
@@ -82,7 +82,7 @@ public class BillingConfigController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')") // Only Admin or Staff can delete
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF') or @perm.billing('BILLING_CONFIGURE')")
     public ResponseEntity<Void> deleteConfig(@PathVariable String id) {
         log.info("DELETE /api/billing-config/{} called", id);
         boolean deleted = billingConfigService.deleteConfig(id);
@@ -96,7 +96,7 @@ public class BillingConfigController {
     }
 
     @GetMapping("/complex/{complexId}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF') or @perm.billing('FINANCE_VIEW')")
     public ResponseEntity<List<BillItemConfigDto>> getConfigsForComplexMonthly(
             @PathVariable String complexId,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate billingDate) {

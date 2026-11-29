@@ -36,7 +36,7 @@ public class PaymentController {
     private PaymentMapper paymentMapper;
 
     @PostMapping("/record")
-    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')") // Only Admin or Staff can record payments
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF') or @perm.billing('PAYMENT_RECORD')")
     public ResponseEntity<PaymentDto> recordPayment(
             @Valid @RequestBody RecordPaymentRequestDto request,
             Authentication authentication) {
@@ -50,7 +50,7 @@ public class PaymentController {
     }
 
     @GetMapping("/bill/{billId}")
-    @PreAuthorize("isAuthenticated()") // Any authenticated user can potentially see payments for a bill? Or limit?
+    @PreAuthorize("@access.canViewBill(#billId)")
     public ResponseEntity<List<PaymentDto>> getPaymentsForBill(@PathVariable String billId) {
         log.info("GET /api/payments/bill/{} called", billId);
         List<PaymentDto> payments = paymentService.getPaymentsForBill(billId);
@@ -58,7 +58,7 @@ public class PaymentController {
     }
 
     @GetMapping("/user/{userId}")
-    @PreAuthorize("hasRole('ADMIN') or #userId == authentication.principal.id") // Admin or the user themselves
+    @PreAuthorize("@access.isSelfOrOffice(#userId)")
     public ResponseEntity<List<PaymentDto>> getPaymentsForUser(@PathVariable String userId) {
          log.info("GET /api/payments/user/{} called", userId);
          List<PaymentDto> payments = paymentService.getPaymentsByUser(userId);
@@ -81,7 +81,7 @@ public class PaymentController {
      * Example: {@code GET /api/payments?paymentMode=Cash&startDate=2026-01-01T00:00:00&page=0&size=10}
      */
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF') or @perm.billing('FINANCE_VIEW')")
     public ResponseEntity<Page<PaymentDto>> searchPayments(
             @RequestParam(required = false) String userId,
             @RequestParam(required = false) String receivedById,

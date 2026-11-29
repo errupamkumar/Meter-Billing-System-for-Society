@@ -1,5 +1,6 @@
 package com.example.metermestrobackend.controller;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import com.example.metermestrobackend.dto.lookup.ComplexLookupDto;
 import com.example.metermestrobackend.mapper.lookup.ComplexLookupMapper;
 import com.example.metermestrobackend.model.HousingComplex;
@@ -29,6 +30,7 @@ public class HousingComplexController {
 
     // Get all complexes (similar to lookup but could be enhanced later)
     @GetMapping
+    @PreAuthorize("@access.isOffice()")
     public ResponseEntity<List<ComplexLookupDto>> getAllComplexes() {
         log.info("GET /api/housing-complexes called");
         List<HousingComplex> complexes = housingComplexService.getAllComplexes();
@@ -37,6 +39,7 @@ public class HousingComplexController {
 
     // Get a single complex by ID
     @GetMapping("/{id}")
+    @PreAuthorize("@access.isOffice()")
     public ResponseEntity<ComplexLookupDto> getComplexById(@PathVariable String id) {
         log.info("GET /api/housing-complexes/{} called", id);
         Optional<HousingComplex> complex = housingComplexService.getComplexById(id);
@@ -46,6 +49,7 @@ public class HousingComplexController {
 
     // Create a new complex
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ComplexLookupDto> createComplex(@Valid @RequestBody ComplexLookupDto complexDto) {
         log.info("POST /api/housing-complexes called with data: {}", complexDto);
         HousingComplex createdComplex = housingComplexService.createComplex(complexDto);
@@ -55,6 +59,7 @@ public class HousingComplexController {
 
     // Update an existing complex
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ComplexLookupDto> updateComplex(@PathVariable String id, @Valid @RequestBody ComplexLookupDto complexDto) {
         log.info("PUT /api/housing-complexes/{} called with data: {}", id, complexDto);
         // Ensure ID in path matches ID in body if present, and set the ID from the path
@@ -76,6 +81,7 @@ public class HousingComplexController {
 
     // Delete a complex
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteComplex(@PathVariable String id) {
         log.info("DELETE /api/housing-complexes/{} called", id);
         boolean deleted = housingComplexService.deleteComplex(id);

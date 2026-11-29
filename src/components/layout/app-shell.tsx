@@ -214,7 +214,7 @@ export function AppShell({ role, children }: { role: PortalRole; children: React
   const financeFilter =
     role === 'finance'
       ? (item: NavItem) => {
-          const perms = financeMe.data?.permissions ?? [];
+          const perms = item.billing ? (financeMe.data?.billingPermissions ?? []) : (financeMe.data?.permissions ?? []);
           const needed = item.permission === undefined ? [] : Array.isArray(item.permission) ? item.permission : [item.permission];
           const permitted = needed.length === 0 || needed.some((p) => (perms as string[]).includes(p));
           const moduleOn = !item.financeModule || financeMe.data?.modules?.[item.financeModule] !== false;

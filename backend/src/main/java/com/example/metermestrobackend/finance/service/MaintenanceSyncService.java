@@ -107,21 +107,24 @@ public class MaintenanceSyncService {
         return new SyncResult(posted, reposted, cancelled, paid);
     }
 
-    /** What the bill adds to the member's dues this period: current charges plus late payment charges. */
+    /** What the bill adds to the member's dues this period: current charges, interest and any round-off. */
     static BigDecimal billAmount(Bill b) {
-        return nz(b.getCurrentCharges()).add(nz(b.getDelayedPaymentCharges())).setScale(2, java.math.RoundingMode.HALF_UP);
+        return nz(b.getCurrentCharges()).add(nz(b.getDelayedPaymentCharges())).add(nz(b.getRoundOff())).setScale(2, java.math.RoundingMode.HALF_UP);
     }
 
     private void postBill(Bill b, BigDecimal amount) {
         BigDecimal gst = nz(b.getTotalGstAmount());
         BigDecimal late = nz(b.getDelayedPaymentCharges());
-        BigDecimal income = amount.subtract(gst).subtract(late);
+        BigDecimal roundOff = nz(b.getRoundOff());
+        BigDecimal income = amount.subtract(gst).subtract(late).subtract(roundOff);
         String unit = b.getUnit() == null ? "" : b.getUnit().getNumber();
         List<PostingService.Entry> entries = new ArrayList<>();
         entries.add(PostingService.Entry.dr(accounts.system(AccountService.MAINT_RECEIVABLE), amount, null, "Unit " + unit));
         if (income.signum() > 0) entries.add(PostingService.Entry.cr(accounts.system(AccountService.MAINT_INCOME), income, null, null));
         if (late.signum() > 0) entries.add(PostingService.Entry.cr(accounts.system(AccountService.LATE_FEE_INCOME), late, null, null));
         if (gst.signum() > 0) entries.add(PostingService.Entry.cr(accounts.system(AccountService.OUTPUT_GST), gst, null, null));
+        if (roundOff.signum() > 0) entries.add(PostingService.Entry.cr(accounts.system(AccountService.ROUND_OFF), roundOff, null, "Round off"));
+        if (roundOff.signum() < 0) entries.add(PostingService.Entry.dr(accounts.system(AccountService.ROUND_OFF), roundOff.negate(), null, "Round off"));
         if (income.signum() < 0) entries.add(PostingService.Entry.dr(accounts.system(AccountService.ROUND_OFF), income.negate(), null, null));
         posting.post(Voucher.Type.SALES, b.getBillDate(), "Maintenance bill " + b.getBillNumber() + " · unit " + unit, b.getBillNumber(),
                 Voucher.Source.MAINTENANCE_BILL, b.getId(), entries);

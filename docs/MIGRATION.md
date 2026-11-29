@@ -352,13 +352,86 @@ Added after the migration, as a new module (it does not change existing business
 | Integration with billing | Maintenance bills and payments are posted to the books by an idempotent sync; billing code is unchanged |
 | Rollback | Remove the finance package and routes, and drop the `fin_*` tables; nothing else depends on them |
 
-## 11. Known limitations and recommended follow-ups
+## 11. Configurable maintenance billing and security hardening (November 2026)
+
+Maintenance billing can now reproduce any society's bill from **configuration**: charge heads, unit
+charges, and *Bill format and rules*. The reference is a real client bill: 77 + 231 + 1200 + 0 +
+120 + 28 interest + 1628 outstanding = 3284, "Rupees Three Thousand Two Hundred Eighty-Four Only",
+bill no. `139/26-27`. All money and billing screens now have a single home in the finance portal.
+Domain guide: `.claude/skills/society-maintenance-billing/SKILL.md`. User guide: `FEATURES.md`.
+
+### 11.1 Schema (created by `ddl-auto=update`; one constraint replaced at start-up)
+
+| Change | Detail |
+|---|---|
+| New table `billing_profile` | One row per society: numbering, bill and due dates, interest method, rate, grace, label and rounding, GST, line and total rounding, layout, printed text, limits. No row means defaults |
+| New table `unit_charge_override` | `(society_id, unit_id, bill_item_config_id)` unique: amount or exemption per unit and head |
+| `bill_item_config` + `rate_period`, `applicability`, `base_config_id` | Null means monthly and all units (the old behaviour). New basis `PERCENT_OF_HEAD` |
+| `bill` + `round_off`, `interest_label` | Null or 0 for existing bills |
+| `bill.bill_number` uniqueness | Was unique across the whole database; now `uk_bill_society_number (societyId, billNumber)`. `SchemaUpgradeRunner` drops the old single-column constraint on SQL Server at start-up |
+
+### 11.2 Behaviour (defaults keep the old results)
+
+| Area | Before | Now |
+|---|---|---|
+| Bill number | `ARG/<FY>/<unit>-<n>`, *n* = bills in the month + 1, could collide (D-06) | The default format `{PREFIX}/{FY}/{UNIT}-{SEQ}` with prefix `ARG` and 4 digits prints the same style. `{SEQ}` is a locked per-society counter, so numbers never collide (**D-06 fixed**). Fully configurable |
+| Amount in words | Digits (`Rupees 6355 Only`) | Words, Indian system (`Rupees Six Thousand Three Hundred Fifty-Five Only`) |
+| Interest | Late-fee % of dues | Same by default (`FLAT_PERCENT`); also annual rate monthly or daily, fixed amount, grace days, rounding, label |
+| GST | Always applied to taxable heads | Same by default; `gstApplicable=false` turns it off for the society |
+| Dates | Bill dated when generated, due after N days | Same by default; optionally the 1st of the month and a fixed due day |
+| Round-off | — | Optional; posted to the *Round off* account by the finance sync |
+
+### 11.3 One home for billing (no duplicate pages)
+
+| Old admin page | New page (old URL redirects) |
+|---|---|
+| `/admin/collections` | `/finance/maintenance/collections` |
+| `/admin/billing` (Bill items) | `/finance/maintenance/charge-heads` |
+| `/admin/transactions` | `/finance/maintenance/receipts` |
+| `/admin/settings` (Billing settings) | `/finance/maintenance/bill-format` (tax, electricity and reminders are part of it) |
+| — | `/finance/maintenance/generate`, `/monthly-run`, `/unit-charges`; `/finance/vouchers/{id}` (printable voucher) |
+
+The admin menu has one *Billing and collections* link into the finance portal. The staff portal
+keeps its own operational billing pages for staff accounts, which cannot enter the finance portal.
+
+### 11.4 Permissions
+
+There are two new finance permissions:
+
+- `BILLING_CONFIGURE`: maintenance charges, unit charges, bill format and rules.
+- `BILL_GENERATE`: generate maintenance bills.
+
+Default holders are the Accountant (both) and the Billing user (`BILL_GENERATE`). Maintenance-billing
+permissions (`FINANCE_VIEW`, `PAYMENT_RECORD`, `BILLING_CONFIGURE`, `BILL_GENERATE`) are checked
+with `@perm.billing(…)`, which works even when the accounting module is off.
+`/api/finance/me` returns `billingPermissions` and `accountingEnabled`.
+
+### 11.5 Security fixes
+
+| Gap (audit, November 2026) | Fix |
+|---|---|
+| `findById` bypassed the tenant filter, so a guessed id could read another society's bill, unit or payment | `TenantEntityListener` refuses another society's row on load and update, answered **404** |
+| Any signed-in user could generate bills, change billing settings, and create, edit or delete companies and complexes | Role and permission guards on every such endpoint |
+| Residents could read any unit's bills, payments, ledger, meter and readings, and the unit lookups | `@access.canViewBill / canViewUnit / canViewMeter / isSelfOrOffice`; lookups are office-only |
+| Members could edit or delete others' posts and cancel others' bookings | Owner-or-office check |
+| Unlimited password guessing | `LoginThrottle`: 5 failures per account or 20 per client in 15 minutes gives 429 with `Retry-After` (`app.security.login.*`) |
+| Malformed JSON returned 500 | 400 with a readable message |
+
+**Rollback:**
+
+1. Restore the previous build.
+2. Optionally drop `billing_profile` and `unit_charge_override`.
+3. Restore a global unique constraint on `bill.bill_number` only if no two societies share a number.
+
+## 12. Known limitations and recommended follow-ups
 
 These are **pre-existing business-logic issues**. They were left unchanged on purpose, and each
 needs a product decision before anyone fixes it (details in the QA report):
 
 * D-01 a unit must have an OWNER to be billed · D-02 the monthly run is all-or-nothing ·
-  D-04 regenerating a paid bill resets it to GENERATED · **D-06 bill numbers omit the month and can
-  collide** · plus smaller items (D-03, D-05, D-07…D-10).
-* Security hardening outside the migration scope: move the JWT from `localStorage` to an httpOnly
-  cookie; rotate the default VAPID keys and JWT secret; add rate limiting on `/api/auth/login`.
+  D-04 regenerating a paid bill resets it to GENERATED · plus smaller items (D-03, D-05, D-07…D-10).
+  D-06 (bill-number collisions) was fixed in §11.
+* Security hardening still open: move the JWT from `localStorage` to an httpOnly cookie, and rotate
+  the default VAPID keys and JWT secret. Login rate limiting was added in §11.
+* Billing: arrears split by charge head, and bills in advance for a quarter, are not implemented.
+  Both would be profile options.

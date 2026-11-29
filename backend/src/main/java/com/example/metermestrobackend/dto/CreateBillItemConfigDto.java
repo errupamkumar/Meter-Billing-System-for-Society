@@ -37,5 +37,11 @@ public class CreateBillItemConfigDto {
     private Integer displayOrder;
 
     private String sacCode;
+    /** MONTHLY (default), QUARTERLY, HALF_YEARLY or ANNUAL */
+    private String ratePeriod;
+    /** ALL (default), OWNER_OCCUPIED or TENANT_OCCUPIED */
+    private String applicability;
+    /** For PERCENT_OF_HEAD: the base charge head's id */
+    private String baseConfigId;
 }
 

@@ -56,6 +56,8 @@ export interface NavItem {
   permission?: string | string[];
   /** Finance portal: shown only while this finance module is on. */
   financeModule?: 'invoicing' | 'expenses' | 'accounting' | 'reports';
+  /** Finance portal: a maintenance-billing page, checked against billing permissions (work with accounting off). */
+  billing?: boolean;
 }
 
 /** Extra visibility rule for portals with their own permissions (the finance portal). */
@@ -105,10 +107,9 @@ export const PORTALS: Record<PortalRole, PortalConfig> = {
       {
         label: 'Finance',
         items: [
-          { href: '/admin/collections', label: 'Collections', icon: Wallet, feature: 'BILLING' },
+          // Billing, collections and accounts are in the finance portal; this is the single entry point.
+          { href: '/finance/maintenance/collections', label: 'Billing and collections', icon: Wallet, feature: 'BILLING' },
           { href: '/finance/dashboard', label: 'Finance and accounts', icon: Scale, feature: 'ACCOUNTING' },
-          { href: '/admin/billing', label: 'Bill items', icon: FileText },
-          { href: '/admin/transactions', label: 'Transactions', icon: Receipt },
         ],
       },
       {
@@ -122,7 +123,6 @@ export const PORTALS: Record<PortalRole, PortalConfig> = {
         label: 'Configuration',
         items: [
           { href: '/admin/society-config', label: 'Society', icon: SlidersHorizontal },
-          { href: '/admin/settings', label: 'Billing settings', icon: Settings },
           { href: '/admin/api-integration', label: 'Integrations', icon: Plug },
           { href: '/admin/societies', label: 'Societies', icon: Globe, accountRoles: ['SUPER_ADMIN'] },
         ],
@@ -201,7 +201,19 @@ export const PORTALS: Record<PortalRole, PortalConfig> = {
     groups: [
       { items: [{ href: '/finance/dashboard', label: 'Dashboard', icon: LayoutDashboard, permission: 'FINANCE_VIEW' }] },
       {
-        label: 'Billing',
+        label: 'Maintenance billing',
+        items: [
+          { href: '/finance/maintenance/collections', label: 'Collections', icon: Wallet, permission: 'FINANCE_VIEW', billing: true, feature: 'BILLING' },
+          { href: '/finance/maintenance/generate', label: 'Generate bills', icon: FileText, permission: 'BILL_GENERATE', billing: true, feature: 'BILLING' },
+          { href: '/finance/maintenance/monthly-run', label: 'Monthly run', icon: CalendarCog, permission: 'BILL_GENERATE', billing: true, feature: 'BILLING' },
+          { href: '/finance/maintenance/receipts', label: 'Maintenance receipts', icon: Receipt, permission: 'FINANCE_VIEW', billing: true, feature: 'BILLING' },
+          { href: '/finance/maintenance/charge-heads', label: 'Charge heads', icon: ListChecks, permission: 'FINANCE_VIEW', billing: true, feature: 'BILLING' },
+          { href: '/finance/maintenance/unit-charges', label: 'Unit charges', icon: House, permission: 'FINANCE_VIEW', billing: true, feature: 'BILLING' },
+          { href: '/finance/maintenance/bill-format', label: 'Bill format and rules', icon: Settings, permission: 'FINANCE_VIEW', billing: true, feature: 'BILLING' },
+        ],
+      },
+      {
+        label: 'Invoices and expenses',
         items: [
           { href: '/finance/invoices', label: 'Invoices', icon: ReceiptIndianRupee, permission: 'FINANCE_VIEW', financeModule: 'invoicing' },
           { href: '/finance/expenses', label: 'Expenses', icon: HandCoins, permission: 'FINANCE_VIEW', financeModule: 'expenses' },

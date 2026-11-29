@@ -120,6 +120,42 @@ honest empty states ("Every meter here is read for this month").
 6. **Auto-pay / UPI mandates**: needs Razorpay subscriptions support.
 7. Fix pre-existing defect **D-06** (bill-number collisions) before societies rely on bulk generation.
 
+## 6. Addendum (November 2026): billing to an industry standard
+
+The trigger was a client's own Excel template and printed bill. MeterMaestro now meets or exceeds
+the common billing feature set of MyGate, NoBrokerHood and ADDA, from configuration alone:
+
+| Market capability | MeterMaestro |
+|---|---|
+| Charge heads per sq ft, fixed or metered, at different periodicities | Charge heads with basis, rate period (month, quarter, half-year, year) and applicability |
+| Non-occupancy as a % of service charges for tenanted units | `PERCENT_OF_HEAD` + `TENANT_OCCUPIED`; warns above the 10% Maharashtra cap |
+| Per-unit exceptions (parking slots, exemptions) | Unit charges |
+| Interest: flat %, annual rate monthly or daily, fixed; grace period | Bill format and rules; warns above 12% a year (Maharashtra 2026 rules) and above the society's own limit |
+| Society-specific bill numbering per financial year | Token format (`{SEQ}/{FY}`, …) with a collision-free per-society counter |
+| Society-standard printed bill (particulars, interest, outstanding, words, notes, bank details, signatory) | Society standard layout with every text configurable, and a live preview |
+| GST on or off per society, rounding to the rupee | Profile switches; round-off posted to the books |
+| Printable vouchers for the society file | Voucher print with Prepared by, Passed by and Receiver boxes |
+
+Better than the reviewed products:
+
+- **Compliance warnings before the bill run**, not after a member complains.
+- **A live bill preview** while editing rules.
+- **Double-entry books** updated by every bill and receipt.
+- **Bills that can't be mis-numbered.**
+
+Gaps that remain:
+
+- Arrears split by head.
+- Quarterly advance billing.
+- UPI auto-pay mandates.
+
+Compliance figures used (secondary sources; check the gazette and each society's bye-laws):
+
+- 12% a year simple interest cap and 10% non-occupancy cap (Maharashtra Co-operative Societies
+  (Amendment) Rules, 2026).
+- Sinking fund at least 0.25% and repairs at least 0.75% of construction cost a year (model
+  bye-laws).
+
 ## Sources
 
 - [ADDA – The Community Super App (App Store)](https://apps.apple.com/us/app/-/id753845888)
@@ -157,3 +193,11 @@ honest empty states ("Every meter here is read for this month").
 - [SaaS search and command palette UX patterns](https://www.saasui.design/blog/saas-search-command-palette-ux-patterns)
 - [Designing efficient data tables for SaaS (UX Collective)](https://uxdesign.cc/designing-efficient-data-tables-for-saas-platforms-9137835475b3)
 - [7 SaaS UI design trends 2026](https://saasui.design/blog/7-saas-ui-design-trends-2026)
+- [Maharashtra overhauls co-operative housing society rules (TaxGuru)](https://taxguru.in/corporate-law/maharashtra-overhauls-co-operative-housing-society-rules.html)
+- [Maharashtra Co-operative Societies (Amendment) Rules, 2026 (KS&K)](https://ksandk.com/real-estate/maharashtra-co-operative-societies-amendment-rules-2026/)
+- [MCS Rules 2026 bring major changes to society charges (Free Press Journal)](https://www.freepressjournal.in/mumbai/mumbai-housing-society-queries-mcs-rules-2026-bring-major-changes-to-society-charges-flat-transfers)
+- [Maharashtra new CHS rules: what you need to know (Moneylife)](https://www.moneylife.in/article/maharashtra-new-coop-housing-society-chs-rules-what-you-need-to-know/80979.html)
+- [Calculating repair and sinking fund (Moneylife)](https://moneylife.in/article/housing-society-problems-and-solutions-calculating-repair-and-sinking-fund-and-adding-property-tax-to-maintenance/71120.html)
+- [Society maintenance charges buyers should know (Housing.com)](https://housing.com/news/maintenance-charges-that-buyers-need-to-be-aware-of)
+- [Society maintenance charges rules, Maharashtra (NoBroker)](https://nobroker.in/home-loan/society-maintenance-charges-rules-maharashtra)
+- [Sahakarsutra infoseries: sinking fund](https://sahakarsutra.blogspot.com/2018/03/sahakarsutra-infoseries-how-to.html)

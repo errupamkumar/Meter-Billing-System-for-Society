@@ -19,6 +19,8 @@ public enum Permission {
     JOURNAL_POST("Post and cancel journal vouchers"),
     ACCOUNTS_MANAGE("Manage the chart of accounts and opening balances"),
     REPORTS_VIEW("View financial reports and ledgers"),
+    BILLING_CONFIGURE("Configure maintenance charges, unit charges, bill format and rules"),
+    BILL_GENERATE("Generate maintenance bills"),
     SETTINGS_MANAGE("Change finance settings, dashboard and permissions");
 
     private final String label;
@@ -31,12 +33,19 @@ public enum Permission {
         return label;
     }
 
+    /**
+     * Maintenance-billing permissions (collections, receipts, charge heads, bill generation). They work
+     * even when the society switches the accounting module off, because maintenance billing is a core
+     * module of its own (Admin → Society → Modules → Billing).
+     */
+    public static final Set<Permission> MAINTENANCE = EnumSet.of(FINANCE_VIEW, PAYMENT_RECORD, BILLING_CONFIGURE, BILL_GENERATE);
+
     /** Roles whose permissions can be configured, in display order. */
     public static final String[] CONFIGURABLE_ROLES = {"ACCOUNTANT", "BILLING_USER", "VIEWER", "STAFF"};
 
     public static final Map<String, Set<Permission>> DEFAULTS = Map.of(
             "ACCOUNTANT", EnumSet.complementOf(EnumSet.of(SETTINGS_MANAGE)),
-            "BILLING_USER", EnumSet.of(FINANCE_VIEW, INVOICE_CREATE, PAYMENT_RECORD, EXPENSE_CREATE, PARTY_MANAGE),
+            "BILLING_USER", EnumSet.of(FINANCE_VIEW, INVOICE_CREATE, PAYMENT_RECORD, EXPENSE_CREATE, PARTY_MANAGE, BILL_GENERATE),
             "VIEWER", EnumSet.of(FINANCE_VIEW, REPORTS_VIEW),
             "STAFF", EnumSet.noneOf(Permission.class));
 

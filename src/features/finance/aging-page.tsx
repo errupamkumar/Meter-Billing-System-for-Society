@@ -92,7 +92,7 @@ function AgingContent({ kind }: { kind: 'receivables' | 'payables' }) {
           <div className="flex flex-wrap items-center justify-between gap-4">
             <p className="text-2xl font-medium tabular">{formatCurrency(data.memberDues)}</p>
             {session?.role === 'admin' && (
-              <Link href="/admin/collections" className="text-[13px] text-primary hover:underline">
+              <Link href="/finance/maintenance/collections" className="text-[13px] text-primary hover:underline">
                 Follow up unit by unit in Collections
               </Link>
             )}

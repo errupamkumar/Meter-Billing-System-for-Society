@@ -13,7 +13,9 @@ export type AccountStatus = 'ACTIVE' | 'INACTIVE';
 export type RelationshipType = 'OWNER' | 'TENANT' | 'FAMILY_MEMBER' | 'RESIDENT';
 export type MeterType = 'UNIT' | 'BUILDING_COMMON' | 'COMPLEX_COMMON';
 export type UtilityType = 'ELECTRICITY' | 'WATER' | 'GAS' | 'BTU' | 'OTHER';
-export type CalculationBasis = 'AREA' | 'FIXED_AMOUNT' | 'USAGE' | 'COMPLEX_WEIGHTED_CAPACITY' | 'OTHER';
+export type CalculationBasis = 'AREA' | 'FIXED_AMOUNT' | 'USAGE' | 'COMPLEX_WEIGHTED_CAPACITY' | 'OTHER' | 'PERCENT_OF_HEAD';
+export type RatePeriod = 'MONTHLY' | 'QUARTERLY' | 'HALF_YEARLY' | 'ANNUAL';
+export type Applicability = 'ALL' | 'OWNER_OCCUPIED' | 'TENANT_OCCUPIED';
 export type BillStatus = 'DRAFT' | 'GENERATED' | 'SENT' | 'PAID' | 'PARTIALLY_PAID' | 'OVERDUE' | 'CANCELLED';
 export type UnitBillStatus = 'NOT_GENERATED' | BillStatus;
 export type TicketCategory = 'PLUMBING' | 'ELECTRICAL' | 'GENERAL_MAINTENANCE' | 'BILLING_QUERY' | 'OTHER';
@@ -177,9 +179,68 @@ export interface BillItemConfig {
   validUntil?: string | null;
   displayOrder?: number | null;
   sacCode?: string | null;
+  /** How often the rate is stated (billed monthly, pro rata). Empty means monthly. */
+  ratePeriod?: RatePeriod | null;
+  /** Which units the head applies to, by occupancy. Empty means all units. */
+  applicability?: Applicability | null;
+  /** For PERCENT_OF_HEAD: the charge head this one is a percentage of. */
+  baseConfigId?: string | null;
 }
 
 export type BillItemConfigInput = Omit<BillItemConfig, 'id'>;
+
+// ---------------------------------------------------------------- billing profile (bill format and rules)
+export type BillDateRule = 'GENERATION_DATE' | 'FIRST_OF_PERIOD';
+export type DueRule = 'DAYS_AFTER_BILL_DATE' | 'DAY_OF_MONTH';
+export type InterestMethod = 'NONE' | 'FLAT_PERCENT' | 'ANNUAL_RATE_MONTHLY' | 'ANNUAL_RATE_DAILY' | 'FIXED_AMOUNT';
+export type Rounding = 'NONE' | 'NEAREST_RUPEE' | 'UP_RUPEE' | 'DOWN_RUPEE';
+export type BillLayout = 'CLASSIC_GST' | 'SOCIETY_STANDARD';
+
+export interface BillingProfile {
+  billNumberFormat: string;
+  billNumberPrefix: string | null;
+  billNumberPadding: number;
+  fyStartMonth: number;
+  billDateRule: BillDateRule;
+  dueRule: DueRule;
+  dueDayOfMonth: number;
+  interestMethod: InterestMethod;
+  interestRateAnnual: number;
+  interestFixedAmount: number;
+  interestGraceDays: number;
+  interestLabel: string;
+  interestRounding: Rounding;
+  gstApplicable: boolean;
+  lineRounding: Rounding;
+  totalRounding: Rounding;
+  layout: BillLayout;
+  billTitle: string;
+  registrationNumber: string | null;
+  unitLabel: string;
+  commercialUnitLabel: string;
+  showZeroLines: boolean;
+  notes: string | null;
+  payeeName: string | null;
+  bankDetails: string | null;
+  signatoryFor: string | null;
+  signatoryTitle: string | null;
+  footerNote: string | null;
+  maxInterestRateAnnual: number;
+  maxPercentOfHead: number;
+  /** Read-only: an example bill number in this format. */
+  sampleBillNumber?: string;
+  /** Read-only: compliance and consistency warnings (never blocking). */
+  warnings?: string[];
+}
+
+export interface UnitChargeOverride {
+  id: string;
+  unitId: string;
+  billItemConfigId: string;
+  amount: Numeric | null;
+  excluded: boolean;
+  note: string | null;
+}
 
 export interface BillLineItem {
   id: string;
@@ -224,6 +285,10 @@ export interface Bill {
   sgstAmount: Numeric;
   igstAmount?: Numeric;
   totalGstAmount: Numeric;
+  /** Rounding of the total to whole rupees, when the society rounds bills. */
+  roundOff?: Numeric;
+  /** Printed name of the interest line, e.g. "Interest@21%". */
+  interestLabel?: string | null;
   status: BillStatus;
   paymentDate?: string | null;
   usageKwh?: Numeric;

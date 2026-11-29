@@ -1,5 +1,6 @@
 package com.example.metermestrobackend.controller;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import com.example.metermestrobackend.dto.BillDto;
 import com.example.metermestrobackend.dto.UnitBillingStatusDto; // Import DTO
 import com.example.metermestrobackend.mapper.BillMapper;
@@ -34,6 +35,7 @@ public class BillingController {
     private BillMapper billMapper;
 
     @PostMapping("/generate")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF') or @perm.billing('BILL_GENERATE')")
     public ResponseEntity<BillDto> generateBill(
             @RequestParam String unitId,
             @RequestParam @Min(2000) @Max(2100) int year,
@@ -51,6 +53,7 @@ public class BillingController {
     }
 
     @GetMapping("/unit/{unitId}")
+    @PreAuthorize("@access.canViewUnit(#unitId)")
     public ResponseEntity<List<BillDto>> getBillsForUnit(@PathVariable String unitId) {
         log.info("GET /api/billing/unit/{} called", unitId);
         List<Bill> bills = billingService.getBillsForUnit(unitId);
@@ -58,6 +61,7 @@ public class BillingController {
     }
 
     @GetMapping("/{billId}")
+    @PreAuthorize("@access.canViewBill(#billId)")
     public ResponseEntity<BillDto> getBillById(@PathVariable String billId) {
         log.info("GET /api/billing/{} called", billId);
         Optional<Bill> bill = billingService.getBillById(billId);
@@ -66,6 +70,7 @@ public class BillingController {
     }
 
     @GetMapping("/my-bills")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<List<BillDto>> getMyBills(Authentication authentication) {
         if (authentication == null || !authentication.isAuthenticated()) {
             log.warn("Unauthenticated attempt to access /my-bills");
@@ -85,6 +90,7 @@ public class BillingController {
     }
 
     @GetMapping("/eligible-units")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF') or @perm.billing('FINANCE_VIEW')")
     public ResponseEntity<List<UnitBillingStatusDto>> getEligibleUnits(
             @RequestParam(required = false) String complexId,
             @RequestParam(required = false) String buildingId,

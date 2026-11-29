@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/monthly-billing")
-@PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
+@PreAuthorize("hasAnyRole('ADMIN','STAFF') or @perm.billing('BILL_GENERATE')")
 public class MonthlyBillingController {
 
     private static final Logger log = LoggerFactory.getLogger(MonthlyBillingController.class);

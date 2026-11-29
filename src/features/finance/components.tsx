@@ -157,12 +157,33 @@ export function PeriodBar({
 
 /** Renders children only when the user holds the permission (and the finance module is on). */
 export function Gate({ permission, module, children, fallback }: { permission?: Permission; module?: FinanceModule; children: React.ReactNode; fallback?: React.ReactNode }) {
-  const { can, module: hasModule, loading } = useCan();
+  const { can, billing, module: hasModule, loading, me } = useCan();
   if (loading) {
     return (
       <Section>
         <LoadingRows />
       </Section>
+    );
+  }
+  if (me?.accountingEnabled === false && permission && !can(permission)) {
+    // Accounting is off for the society: maintenance billing still works, so point there.
+    return (
+      fallback ?? (
+        <Section>
+          <EmptyState
+            icon={Lock}
+            title="Accounting is turned off for this society"
+            description="Maintenance billing still works. An administrator can turn accounting on in Administration → Society → Modules."
+            action={
+              billing('FINANCE_VIEW') ? (
+                <a href="/finance/maintenance/collections" className="text-[13px] text-primary hover:underline">
+                  Go to maintenance collections
+                </a>
+              ) : undefined
+            }
+          />
+        </Section>
+      )
     );
   }
   if ((permission && !can(permission)) || (module && !hasModule(module))) {

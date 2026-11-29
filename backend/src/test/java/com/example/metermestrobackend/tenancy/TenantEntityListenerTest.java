@@ -39,6 +39,34 @@ class TenantEntityListenerTest {
     }
 
     @Test
+    void refusesToLoadAnotherSocietysRow() {
+        TenantContext.setSocietyId("soc-a");
+        TenantContext.setRole("SOCIETY_ADMIN");
+        Amenity other = new Amenity();
+        other.setSocietyId("soc-b");
+        assertThrows(TenantEntityListener.CrossTenantAccessException.class, () -> listener.guardTenant(other));
+
+        Amenity mine = new Amenity();
+        mine.setSocietyId("soc-a");
+        assertDoesNotThrow(() -> listener.guardTenant(mine));
+    }
+
+    @Test
+    void globalRowsSystemJobsAndSuperAdminsAreNotRestricted() {
+        Amenity other = new Amenity();
+        other.setSocietyId("soc-b");
+        assertDoesNotThrow(() -> listener.guardTenant(other), "no request tenant: system job, webhook, sign-in");
+
+        TenantContext.setSocietyId("soc-a");
+        Amenity global = new Amenity(); // no society
+        assertDoesNotThrow(() -> listener.guardTenant(global));
+
+        TenantContext.setRole("SUPER_ADMIN");
+        assertDoesNotThrow(() -> listener.guardTenant(other));
+        assertDoesNotThrow(() -> listener.guardTenant("not a tenant-owned entity"));
+    }
+
+    @Test
     void superAdminIsFlaggedCrossTenant() {
         TenantContext.setRole("SUPER_ADMIN");
         assertTrue(TenantContext.isSuperAdmin());

@@ -4,6 +4,13 @@ import com.example.metermestrobackend.model.*;
 import com.example.metermestrobackend.repository.*;
 import com.example.metermestrobackend.dto.CreateNotificationRequestDto;
 import com.example.metermestrobackend.dto.UnitBillingStatusDto; // Import DTO
+import com.example.metermestrobackend.finance.service.SequenceService;
+import com.example.metermestrobackend.service.billing.AmountInWords;
+import com.example.metermestrobackend.service.billing.BillMath;
+import com.example.metermestrobackend.service.billing.BillNumberFormat;
+import java.time.temporal.ChronoUnit;
+import java.util.HashMap;
+import java.util.Map;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -61,16 +68,20 @@ public class BillingService {
     @Autowired
     private ComplexBillingService complexBillingService;
 
+    /** Society billing rules and bill format (numbering, dates, interest, rounding, GST, layout). */
+    @Autowired
+    private BillingProfileService billingProfileService;
 
+    @Autowired
+    private UnitChargeOverrideRepository unitChargeOverrideRepository;
+
+    @Autowired
+    private SequenceService sequenceService;
+
+
+    /** Amount in words, Indian system ("Rupees Three Thousand Two Hundred Eighty-Four Only"). */
     private String numberToWords(BigDecimal number) {
-        if (number == null) return "Zero Only";
-        long longVal = number.longValue();
-        int decimalVal = number.remainder(BigDecimal.ONE).multiply(new BigDecimal(100)).intValue();
-        String words = "Rupees " + longVal;
-        if (decimalVal > 0) {
-            words += " and Paise " + decimalVal;
-        }
-        return words + " Only";
+        return AmountInWords.rupees(number);
     }
 
     private record BillingPeriodDetails(
@@ -103,7 +114,8 @@ public class BillingService {
             BigDecimal balanceCarriedForward,
             BigDecimal delayedPaymentCharges,
             BigDecimal currentCharges,
-            BigDecimal totalAmountDue
+            BigDecimal totalAmountDue,
+            BigDecimal roundOff
     ) {}
 
     private record CalculatedLineItems(List<BillDetailsLineItem> lineItems, BigDecimal currentTaxableTotal, BigDecimal currentNonTaxableTotal) {}
@@ -114,7 +126,8 @@ public class BillingService {
         log.info("Starting bill generation/update for Unit ID: {}, Period: {}/{}", unitId, month, year);
 
         Unit unit = fetchAndValidateUnit(unitId);
-        BillingPeriodDetails periodDetails = determineBillingPeriod(year, month);
+        BillingProfile profile = billingProfileService.forSociety(unit.getBuilding().getHousingComplex().getId());
+        BillingPeriodDetails periodDetails = determineBillingPeriod(year, month, profile);
        // GlobalSettingsService.GlobalBillingSettings globalSettings = fetchGlobalSettings();
         GlobalSettings globalSettings = fetchGlobalSettings();
 
@@ -142,13 +155,14 @@ public class BillingService {
                 electricityResult.usageKwh(),
                 electricityResult.electricityCharge(),
                 electricityResult.electricityConfig(),
-                applicableConfigs
+                applicableConfigs,
+                profile
         );
 
         TaxCalculationResult taxResult = calculateTaxes(
                 lineItemCalculation.currentTaxableTotal(),
-                //globalSettings.getGstRate()
-                BigDecimal.valueOf(globalSettings.getGstRate())
+                // Societies not registered under GST bill without tax, whatever the heads say.
+                profile.isGstApplicable() ? BigDecimal.valueOf(globalSettings.getGstRate()) : BigDecimal.ZERO
         );
 
         BillFinancials financials = calculateFinancialSummary(
@@ -156,7 +170,9 @@ public class BillingService {
                 periodDetails.previousPeriodEnd(),
                 lineItemCalculation.currentTaxableTotal(),
                 lineItemCalculation.currentNonTaxableTotal(),
-                taxResult.totalGst()
+                taxResult.totalGst(),
+                profile,
+                periodDetails.billGenerationDate()
         );
 
         Optional<Bill> existingBillOpt = billRepository.findByUnitIdAndBillYearAndBillMonth(unitId, year, month);
@@ -167,7 +183,7 @@ public class BillingService {
             log.info("No existing bill found for Unit ID: {}, Period: {}/{}. Creating new bill.", unitId, month, year);
             bill = new Bill();
             bill.setUnit(unit);
-            bill.setBillNumber(generateBillNumber(unit, year, month));
+            bill.setBillNumber(generateBillNumber(unit, year, month, profile));
             bill.setStatus(Bill.BillStatus.GENERATED);
         } else {
             log.info("Existing bill found for Unit ID: {}, Period: {}/{}. Updating bill ID: {}.", unitId, month, year, existingBillOpt.get().getId());
@@ -177,6 +193,7 @@ public class BillingService {
         }
 
         populateBillEntity(bill, unit, year, month, periodDetails, electricityResult, taxResult, financials, lineItemCalculation.currentTaxableTotal(), lineItemCalculation.currentNonTaxableTotal());
+        bill.setInterestLabel(BillingProfileService.interestLabel(profile));
 
         for (BillDetailsLineItem lineItem : lineItemCalculation.lineItems()) {
             lineItem.setBill(bill);
@@ -211,12 +228,20 @@ public class BillingService {
         return finalBill;
     }
 
-    private String generateBillNumber(Unit unit, int year, int month) {
-        String billMonthName = Month.of(month).getDisplayName(TextStyle.SHORT, Locale.ENGLISH).toUpperCase();
-        String yearStr = String.valueOf(year).substring(2);
-        String nextYearStr = String.valueOf(year + 1).substring(2);
-        String uniquePart = String.format("%04d", billRepository.countByBillYearAndBillMonth(year, month) + 1);
-        return String.format("ARG/%s-%s/%s-%s", yearStr, nextYearStr, unit.getNumber(), uniquePart);
+    /**
+     * Next bill number in the society's configured format. The sequence is a locked per-society counter
+     * (restarting each financial year when the format contains {FY}, each calendar year with {YYYY}),
+     * so numbers never collide (replaces the old count-of-bills scheme, QA report D-06).
+     */
+    private String generateBillNumber(Unit unit, int year, int month, BillingProfile profile) {
+        String society = unit.getBuilding().getHousingComplex().getId();
+        LocalDate period = LocalDate.of(year, month, 1);
+        String format = profile.getBillNumberFormat();
+        String series = format.contains("{FY}") ? "BILL:" + BillNumberFormat.fyLabel(period, profile.getFyStartMonth())
+                : format.contains("{YYYY}") ? "BILL:" + year : "BILL";
+        long seq = sequenceService.next(society, series);
+        return BillNumberFormat.format(format, profile.getBillNumberPrefix(), period, profile.getFyStartMonth(), unit.getNumber(), seq,
+                profile.getBillNumberPadding());
     }
 
     private void populateBillEntity(Bill bill, Unit unit, int year, int month, BillingPeriodDetails periodDetails,
@@ -239,6 +264,7 @@ public class BillingService {
         bill.setCurrentCharges(financials.currentCharges());
         bill.setAmountDue(financials.totalAmountDue());
         bill.setAmountDueInWords(numberToWords(financials.totalAmountDue()));
+        bill.setRoundOff(financials.roundOff());
 
         bill.setTaxableAmountTotal(currentTaxableTotalFromCalc);
         bill.setNonTaxableAmountTotal(currentNonTaxableTotalFromCalc);
@@ -278,13 +304,20 @@ public class BillingService {
         return unit;
     }
 
-    private BillingPeriodDetails determineBillingPeriod(int year, int month) {
+    private BillingPeriodDetails determineBillingPeriod(int year, int month, BillingProfile profile) {
         LocalDate billingPeriodStart = LocalDate.of(year, month, 1);
         LocalDate billingPeriodEnd = billingPeriodStart.withDayOfMonth(billingPeriodStart.lengthOfMonth());
         LocalDate previousPeriodEnd = billingPeriodStart.minusDays(1);
-        LocalDate billGenerationDate = LocalDate.now();
-        //LocalDate dueDate = billGenerationDate.plusDays(globalSettingsService.getCurrentSettings().defaultDueDaysOffset());
-        LocalDate dueDate = billGenerationDate.plusDays(globalSettingsService.getGlobalSettings().getDefaultDueDaysOffset());
+        // Bill date: when it is generated (default) or the 1st of the billed month (bills raised in advance).
+        LocalDate billGenerationDate = profile.getBillDateRule() == BillingProfile.DateRule.FIRST_OF_PERIOD ? billingPeriodStart : LocalDate.now();
+        LocalDate dueDate;
+        if (profile.getDueRule() == BillingProfile.DueRule.DAY_OF_MONTH) {
+            int day = Math.max(1, Math.min(28, profile.getDueDayOfMonth()));
+            dueDate = billGenerationDate.withDayOfMonth(day);
+            if (dueDate.isBefore(billGenerationDate)) dueDate = dueDate.plusMonths(1);
+        } else {
+            dueDate = billGenerationDate.plusDays(globalSettingsService.getGlobalSettings().getDefaultDueDaysOffset());
+        }
 
         log.debug("Billing Period: Start={}, End={}, PrevPeriodEnd={}, BillDate={}, DueDate={}",
                 billingPeriodStart, billingPeriodEnd, previousPeriodEnd, billGenerationDate, dueDate);
@@ -372,11 +405,23 @@ public class BillingService {
         return new ElectricityCalculationResult(startReadingEntity, endReadingEntity, usageKwh, electricityConfig, electricityCharge);
     }
 
-    private CalculatedLineItems calculateLineItems(Unit unit, BigDecimal usageKwh, BigDecimal electricityCharge, BillItemConfig electricityConfig, List<BillItemConfig> applicableConfigs) {
+    private CalculatedLineItems calculateLineItems(Unit unit, BigDecimal usageKwh, BigDecimal electricityCharge, BillItemConfig electricityConfig,
+                                                  List<BillItemConfig> applicableConfigs, BillingProfile profile) {
         List<BillDetailsLineItem> lineItems = new ArrayList<>();
         BigDecimal currentTaxableTotal = BigDecimal.ZERO;
         BigDecimal currentNonTaxableTotal = BigDecimal.ZERO;
         BigDecimal unitArea = unit.getAreaSqFt() != null ? unit.getAreaSqFt() : BigDecimal.ZERO;
+
+        // Occupancy decides heads such as non-occupancy charges (tenant-occupied units only).
+        List<UnitResident> occupants = unitResidentRepository.findByUnitId(unit.getId());
+        boolean tenantOccupied = occupants.stream().anyMatch(r -> r.getRelationshipType() == UnitResident.RelationshipType.TENANT);
+        // Unit-specific amounts (parking slots, exemptions) configured under Finance → Unit charges.
+        Map<String, UnitChargeOverride> overrides = new HashMap<>();
+        for (UnitChargeOverride o : unitChargeOverrideRepository.findBySocietyIdAndUnitId(unit.getBuilding().getHousingComplex().getId(), unit.getId())) {
+            overrides.put(o.getBillItemConfigId(), o);
+        }
+        Map<String, BigDecimal> totalsByConfig = new HashMap<>();
+        List<BillItemConfig> percentHeads = new ArrayList<>();
 
         if (unit.getAreaSqFt() == null || unit.getAreaSqFt().compareTo(BigDecimal.ZERO) <= 0) {
             log.warn("Unit {} has invalid area: {}. Area-based charges might be zero.", unit.getNumber(), unit.getAreaSqFt());
@@ -386,15 +431,38 @@ public class BillingService {
             BigDecimal quantity;
             BigDecimal itemTotal;
 
+            boolean applies = switch (config.effectiveApplicability()) {
+                case ALL -> true;
+                case TENANT_OCCUPIED -> tenantOccupied;
+                case OWNER_OCCUPIED -> !tenantOccupied;
+            };
+            UnitChargeOverride override = overrides.get(config.getId());
+            if (!applies || (override != null && override.isExcluded())) {
+                if (profile.isShowZeroLines()) lineItems.add(zeroLine(config));
+                continue;
+            }
+            if (override != null && override.getAmount() != null) {
+                BigDecimal amount = BillMath.round(override.getAmount(), profile.getLineRounding());
+                totalsByConfig.put(config.getId(), amount);
+                BillDetailsLineItem line = buildLine(config, BigDecimal.ONE, amount, profile);
+                lineItems.add(line);
+                if (line.isTaxable()) currentTaxableTotal = currentTaxableTotal.add(amount); else currentNonTaxableTotal = currentNonTaxableTotal.add(amount);
+                continue;
+            }
+
             switch (config.getCalculationBasis()) {
                 case AREA:
                     quantity = unitArea;
-                    itemTotal = config.getRate().multiply(quantity).setScale(2, RoundingMode.HALF_UP);
+                    // A rate stated per year (or quarter) is billed pro-rata each month.
+                    itemTotal = BillMath.round(BillMath.monthlyAmount(config.getRate(), quantity, config.effectiveRatePeriod()), profile.getLineRounding());
                     break;
                 case FIXED_AMOUNT:
                     quantity = BigDecimal.ONE;
-                    itemTotal = config.getRate().setScale(2, RoundingMode.HALF_UP);
+                    itemTotal = BillMath.round(BillMath.monthlyAmount(config.getRate(), quantity, config.effectiveRatePeriod()), profile.getLineRounding());
                     break;
+                case PERCENT_OF_HEAD:
+                    percentHeads.add(config); // needs the base head's amount: second pass below
+                    continue;
                 case COMPLEX_WEIGHTED_CAPACITY:
                     quantity = complexBillingService.calculateElectricityReimbursementRate(config.getHousingComplex().getId(),LocalDateTime.now());
                     //quantity = BigDecimal.ONE;
@@ -414,33 +482,69 @@ public class BillingService {
                     continue;
             }
 
-            BillDetailsLineItem line = new BillDetailsLineItem();
-            line.setBillItemConfig(config);
-            line.setDescription(config.getDescription());
-            line.setRate(config.getRate());
-            line.setRateUnit(config.getRateUnit());
-            line.setQuantity(quantity);
-            line.setCalculationBasis(config.getCalculationBasis());
-            line.setTaxable(config.isTaxable());
-            line.setDisplayOrder(config.getDisplayOrder());
-            line.setSacCode(config.getSacCode());
-
-            if (config.isTaxable()) {
-                line.setTaxableAmount(itemTotal);
-                line.setNonTaxableAmount(BigDecimal.ZERO);
+            BillDetailsLineItem line = buildLine(config, quantity, itemTotal, profile);
+            totalsByConfig.put(config.getId(), itemTotal);
+            if (line.isTaxable()) {
                 currentTaxableTotal = currentTaxableTotal.add(itemTotal);
             } else {
-                line.setTaxableAmount(BigDecimal.ZERO);
-                line.setNonTaxableAmount(itemTotal);
                 currentNonTaxableTotal = currentNonTaxableTotal.add(itemTotal);
             }
-            line.setTotal(itemTotal);
             lineItems.add(line);
             log.trace("Line Item ({}): '{}', Rate={}, Qty={}, ItemTotal={}, Taxable={}, SAC={}",
                     config.getCalculationBasis(), config.getDescription(), config.getRate(), quantity, itemTotal, config.isTaxable(), config.getSacCode());
         }
+
+        // Second pass: heads charged as a percentage of another head on the same bill
+        // (e.g. non-occupancy charges = 10% of service charges).
+        for (BillItemConfig config : percentHeads) {
+            BigDecimal base = totalsByConfig.getOrDefault(config.getBaseConfigId(), BigDecimal.ZERO);
+            BigDecimal itemTotal = BillMath.round(BillMath.percentOf(base, config.getRate()), profile.getLineRounding());
+            if (itemTotal.signum() == 0 && !profile.isShowZeroLines()) continue;
+            BillDetailsLineItem line = buildLine(config, base, itemTotal, profile);
+            totalsByConfig.put(config.getId(), itemTotal);
+            if (line.isTaxable()) currentTaxableTotal = currentTaxableTotal.add(itemTotal); else currentNonTaxableTotal = currentNonTaxableTotal.add(itemTotal);
+            lineItems.add(line);
+        }
+        lineItems.sort(Comparator.comparing(l -> l.getDisplayOrder() == null ? Integer.MAX_VALUE : l.getDisplayOrder()));
         log.debug("Calculated Line Items: Count={}, TaxableTotal={}, NonTaxableTotal={}", lineItems.size(), currentTaxableTotal, currentNonTaxableTotal);
         return new CalculatedLineItems(lineItems, currentTaxableTotal, currentNonTaxableTotal);
+    }
+
+    /** A bill line; without GST registration every line is non-taxable. */
+    private BillDetailsLineItem buildLine(BillItemConfig config, BigDecimal quantity, BigDecimal itemTotal, BillingProfile profile) {
+        boolean taxable = config.isTaxable() && profile.isGstApplicable();
+        BillDetailsLineItem line = new BillDetailsLineItem();
+        line.setBillItemConfig(config);
+        line.setDescription(config.getDescription());
+        line.setRate(config.getRate());
+        line.setRateUnit(config.getRateUnit());
+        line.setQuantity(quantity);
+        line.setCalculationBasis(config.getCalculationBasis());
+        line.setTaxable(taxable);
+        line.setDisplayOrder(config.getDisplayOrder());
+        line.setSacCode(config.getSacCode());
+        line.setTaxableAmount(taxable ? itemTotal : BigDecimal.ZERO);
+        line.setNonTaxableAmount(taxable ? BigDecimal.ZERO : itemTotal);
+        line.setTotal(itemTotal);
+        return line;
+    }
+
+    /** A zero line for a head that does not apply to this unit (printed when the profile lists every head). */
+    private BillDetailsLineItem zeroLine(BillItemConfig config) {
+        BillDetailsLineItem line = new BillDetailsLineItem();
+        line.setBillItemConfig(config);
+        line.setDescription(config.getDescription());
+        line.setRate(config.getRate());
+        line.setRateUnit(config.getRateUnit());
+        line.setQuantity(BigDecimal.ZERO);
+        line.setCalculationBasis(config.getCalculationBasis());
+        line.setTaxable(false);
+        line.setDisplayOrder(config.getDisplayOrder());
+        line.setSacCode(config.getSacCode());
+        line.setTaxableAmount(BigDecimal.ZERO);
+        line.setNonTaxableAmount(BigDecimal.ZERO);
+        line.setTotal(BigDecimal.ZERO.setScale(2));
+        return line;
     }
 
     private TaxCalculationResult calculateTaxes(BigDecimal currentTaxableTotal, BigDecimal globalGstRate) {
@@ -460,7 +564,9 @@ public class BillingService {
             LocalDate previousPeriodEnd,
             BigDecimal currentTaxableTotal,
             BigDecimal currentNonTaxableTotal,
-            BigDecimal totalGst
+            BigDecimal totalGst,
+            BillingProfile profile,
+            LocalDate billDate
     ) {
         BigDecimal previousDues = BigDecimal.ZERO;
         BigDecimal credits = BigDecimal.ZERO;
@@ -485,12 +591,13 @@ public class BillingService {
             BigDecimal outstandingFromLastBill = lastBillAmountDue.subtract(paymentsForLastBill);
             if (outstandingFromLastBill.compareTo(BigDecimal.ZERO) > 0) {
                 previousDues = outstandingFromLastBill;
-                if (lastBill.getDueDate().isBefore(LocalDate.now()) && lastBill.getStatus() != Bill.BillStatus.PAID) {
-                  //  GlobalSettingsService.GlobalBillingSettings settings = globalSettingsService.getCurrentSettings();
+                // Interest starts after the previous bill's due date plus the grace period, as of this bill's date.
+                LocalDate interestFrom = lastBill.getDueDate().plusDays(Math.max(0, profile.getInterestGraceDays()));
+                if (interestFrom.isBefore(billDate) && lastBill.getStatus() != Bill.BillStatus.PAID) {
                     GlobalSettings settings = globalSettingsService.getGlobalSettings();
-                    //delayedPaymentCharges = previousDues.multiply(settings.getLateFeePercentage().divide(BigDecimal.valueOf(100)))
-                    delayedPaymentCharges = previousDues.multiply(BigDecimal.valueOf(settings.getLateFeePercentage()).divide(BigDecimal.valueOf(100)))
-                            .setScale(2, RoundingMode.HALF_UP);
+                    delayedPaymentCharges = BillMath.interest(profile.getInterestMethod(), previousDues, profile.getInterestRateAnnual(),
+                            BigDecimal.valueOf(settings.getLateFeePercentage()), profile.getInterestFixedAmount(),
+                            ChronoUnit.DAYS.between(interestFrom, billDate), profile.getInterestRounding());
                 }
             } else if (outstandingFromLastBill.compareTo(BigDecimal.ZERO) < 0) {
                 credits = outstandingFromLastBill.abs();
@@ -499,10 +606,12 @@ public class BillingService {
 
         BigDecimal balanceCf = previousDues.subtract(credits);
         BigDecimal currentBillTotal = currentTaxableTotal.add(currentNonTaxableTotal).add(totalGst);
-        BigDecimal totalAmountDue = balanceCf.add(delayedPaymentCharges).add(currentBillTotal);
-        log.debug("Financial Summary: PrevDues={}, Credits={}, BalanceCF={}, Delayed={}, CurrentCharges={}, TotalDue={}",
-                previousDues, credits, balanceCf, delayedPaymentCharges, currentBillTotal, totalAmountDue);
-        return new BillFinancials(previousDues, credits, balanceCf, delayedPaymentCharges, currentBillTotal, totalAmountDue);
+        BigDecimal unrounded = balanceCf.add(delayedPaymentCharges).add(currentBillTotal).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal totalAmountDue = BillMath.round(unrounded, profile.getTotalRounding());
+        BigDecimal roundOff = totalAmountDue.subtract(unrounded);
+        log.debug("Financial Summary: PrevDues={}, Credits={}, BalanceCF={}, Delayed={}, CurrentCharges={}, RoundOff={}, TotalDue={}",
+                previousDues, credits, balanceCf, delayedPaymentCharges, currentBillTotal, roundOff, totalAmountDue);
+        return new BillFinancials(previousDues, credits, balanceCf, delayedPaymentCharges, currentBillTotal, totalAmountDue, roundOff);
     }
 
     private void sendNewBillNotification(Bill bill, boolean isNewBill) {

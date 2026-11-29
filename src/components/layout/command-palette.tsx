@@ -19,7 +19,7 @@ import { residentsApi } from '@/features/people/api';
 /** Quick actions per portal; each is shown only if its page is visible to the user. */
 const ACTIONS: Record<PortalRole, { label: string; href: string; keywords?: string[] }[]> = {
   admin: [
-    { label: 'Record a payment', href: '/admin/collections', keywords: ['cash', 'cheque', 'receipt', 'dues'] },
+    { label: 'Record a payment', href: '/finance/maintenance/collections', keywords: ['cash', 'cheque', 'receipt', 'dues'] },
     { label: 'Send a notification', href: '/admin/notifications', keywords: ['notice', 'announce'] },
     { label: 'Add a unit', href: '/admin/units', keywords: ['flat', 'apartment'] },
     { label: 'Review flagged readings', href: '/admin/readings?flagged=true', keywords: ['meter', 'lower'] },

@@ -33,15 +33,34 @@ public class AuthController {
     @Autowired
     private JwtUtil jwtUtil;
 
-    @PostMapping("/login")
-    public ResponseEntity<?> authenticateUser(@Valid @RequestBody LoginRequest loginRequest) {
+    @Autowired
+    private com.example.metermestrobackend.security.LoginThrottle loginThrottle;
 
-        Authentication authentication = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(
-                        loginRequest.getEmail(),
-                        loginRequest.getPassword()
-                )
-        );
+    @PostMapping("/login")
+    public ResponseEntity<?> authenticateUser(@Valid @RequestBody LoginRequest loginRequest,
+                                              jakarta.servlet.http.HttpServletRequest request) {
+        String client = request.getRemoteAddr();
+        long wait = loginThrottle.retryAfterSeconds(loginRequest.getEmail(), client);
+        if (wait > 0) {
+            return ResponseEntity.status(org.springframework.http.HttpStatus.TOO_MANY_REQUESTS)
+                    .header(org.springframework.http.HttpHeaders.RETRY_AFTER, String.valueOf(wait))
+                    .body(Map.of("status", 429, "error", "Too Many Requests",
+                            "message", "Too many failed sign-in attempts. Try again in " + Math.max(1, (wait + 59) / 60) + " minute(s)."));
+        }
+
+        Authentication authentication;
+        try {
+            authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(
+                            loginRequest.getEmail(),
+                            loginRequest.getPassword()
+                    )
+            );
+        } catch (org.springframework.security.core.AuthenticationException e) {
+            loginThrottle.recordFailure(loginRequest.getEmail(), client);
+            throw e;
+        }
+        loginThrottle.recordSuccess(loginRequest.getEmail());
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
 

@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2026-11-28T22:44:14+0530",
+    date = "2026-11-29T15:28:21+0530",
     comments = "version: 1.6.3, compiler: javac, environment: Java 21.0.8 (Oracle Corporation)"
 )
 @Component
@@ -40,6 +40,13 @@ public class BillItemConfigMapperImpl implements BillItemConfigMapper {
         billItemConfigDto.setValidUntil( config.getValidUntil() );
         billItemConfigDto.setDisplayOrder( config.getDisplayOrder() );
         billItemConfigDto.setSacCode( config.getSacCode() );
+        if ( config.getRatePeriod() != null ) {
+            billItemConfigDto.setRatePeriod( config.getRatePeriod().name() );
+        }
+        if ( config.getApplicability() != null ) {
+            billItemConfigDto.setApplicability( config.getApplicability().name() );
+        }
+        billItemConfigDto.setBaseConfigId( config.getBaseConfigId() );
 
         return billItemConfigDto;
     }
@@ -78,6 +85,13 @@ public class BillItemConfigMapperImpl implements BillItemConfigMapper {
         billItemConfig.setValidUntil( dto.getValidUntil() );
         billItemConfig.setDisplayOrder( dto.getDisplayOrder() );
         billItemConfig.setSacCode( dto.getSacCode() );
+        if ( dto.getRatePeriod() != null ) {
+            billItemConfig.setRatePeriod( Enum.valueOf( BillItemConfig.RatePeriod.class, dto.getRatePeriod() ) );
+        }
+        if ( dto.getApplicability() != null ) {
+            billItemConfig.setApplicability( Enum.valueOf( BillItemConfig.Applicability.class, dto.getApplicability() ) );
+        }
+        billItemConfig.setBaseConfigId( dto.getBaseConfigId() );
 
         return billItemConfig;
     }
@@ -118,6 +132,15 @@ public class BillItemConfigMapperImpl implements BillItemConfigMapper {
         }
         if ( dto.getSacCode() != null ) {
             entity.setSacCode( dto.getSacCode() );
+        }
+        if ( dto.getRatePeriod() != null ) {
+            entity.setRatePeriod( Enum.valueOf( BillItemConfig.RatePeriod.class, dto.getRatePeriod() ) );
+        }
+        if ( dto.getApplicability() != null ) {
+            entity.setApplicability( Enum.valueOf( BillItemConfig.Applicability.class, dto.getApplicability() ) );
+        }
+        if ( dto.getBaseConfigId() != null ) {
+            entity.setBaseConfigId( dto.getBaseConfigId() );
         }
     }
 

@@ -1,1 +1,6 @@
-export { CollectionsPage as default } from '@/features/collections/collections-page';
+import { redirect } from 'next/navigation';
+
+/** Moved to the finance portal (/finance/maintenance/collections); kept so old links and bookmarks still work. */
+export default function Moved() {
+  redirect('/finance/maintenance/collections');
+}

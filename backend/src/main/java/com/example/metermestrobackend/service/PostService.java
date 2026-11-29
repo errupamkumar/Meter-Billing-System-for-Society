@@ -38,13 +38,16 @@ public class PostService {
     @Transactional
     public Post update(String id, Post incoming) {
         Post existing = get(id);
+        SecurityUtils.requireOwnerOrOffice(existing.getAuthorUserId(), "posts");
         existing.setBody(incoming.getBody());
         return postRepository.save(existing);
     }
 
     @Transactional
     public void delete(String id) {
-        postRepository.delete(get(id));
+        Post existing = get(id);
+        SecurityUtils.requireOwnerOrOffice(existing.getAuthorUserId(), "posts");
+        postRepository.delete(existing);
     }
 
     @Transactional

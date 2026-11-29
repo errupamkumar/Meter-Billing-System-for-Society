@@ -44,6 +44,8 @@ public class BillDto {
     private BigDecimal sgstAmount;
     private BigDecimal igstAmount;
     private BigDecimal totalGstAmount;
+    private BigDecimal roundOff;
+    private String interestLabel;
 
     // Status
     private Bill.BillStatus status;

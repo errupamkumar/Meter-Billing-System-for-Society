@@ -60,7 +60,36 @@ public class BillingConfigService {
             config.setHousingComplex(null);
         }
 
+        validate(config);
         return billItemConfigRepository.save(config);
+    }
+
+    /**
+     * Rules for configurable charge heads: a "percentage of another head" must name a different,
+     * non-percentage head (no chains or loops) and use a percentage between 0 and 100.
+     */
+    void validate(BillItemConfig config) {
+        if (config.getCalculationBasis() == BillItemConfig.CalculationBasis.PERCENT_OF_HEAD) {
+            if (config.getBaseConfigId() == null || config.getBaseConfigId().isBlank()) {
+                throw new IllegalArgumentException("Choose the charge head this one is a percentage of.");
+            }
+            if (config.getBaseConfigId().equals(config.getId())) {
+                throw new IllegalArgumentException("A charge head cannot be a percentage of itself.");
+            }
+            BillItemConfig base = billItemConfigRepository.findById(config.getBaseConfigId())
+                    .orElseThrow(() -> new IllegalArgumentException("The base charge head was not found."));
+            if (base.getCalculationBasis() == BillItemConfig.CalculationBasis.PERCENT_OF_HEAD) {
+                throw new IllegalArgumentException("The base charge head cannot itself be a percentage of another head.");
+            }
+            if (config.getRate().signum() < 0 || config.getRate().compareTo(new java.math.BigDecimal("100")) > 0) {
+                throw new IllegalArgumentException("Enter a percentage between 0 and 100.");
+            }
+        } else {
+            config.setBaseConfigId(null);
+        }
+        if (config.getRate() != null && config.getRate().signum() < 0) {
+            throw new IllegalArgumentException("Rates cannot be negative.");
+        }
     }
 
     @Transactional
@@ -80,6 +109,7 @@ public class BillingConfigService {
                 existingConfig.setHousingComplex(null); // Set to null if ID is removed
             }
 
+            validate(existingConfig);
             return billItemConfigRepository.save(existingConfig);
         });
     }

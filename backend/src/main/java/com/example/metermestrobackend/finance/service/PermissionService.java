@@ -53,6 +53,21 @@ public class PermissionService {
         return effective(FinanceContext.role());
     }
 
+    /** Maintenance-billing permissions held by the caller, whether or not the accounting module is on. */
+    public Set<Permission> billingMine() {
+        if (com.example.metermestrobackend.security.TenantContext.getSocietyId() == null) return EnumSet.noneOf(Permission.class);
+        Set<Permission> out = EnumSet.noneOf(Permission.class);
+        out.addAll(effective(FinanceContext.role()));
+        out.retainAll(Permission.MAINTENANCE);
+        return out;
+    }
+
+    /** For @PreAuthorize on maintenance-billing endpoints (not gated by the accounting module). */
+    public boolean billing(String permission) {
+        Permission p = Permission.valueOf(permission);
+        return Permission.MAINTENANCE.contains(p) && billingMine().contains(p);
+    }
+
     /** For @PreAuthorize expressions. */
     public boolean has(String permission) {
         return mine().contains(Permission.valueOf(permission));

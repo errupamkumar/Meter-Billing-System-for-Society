@@ -46,7 +46,7 @@ public class MeterController {
     // --- Meter Endpoints ---
 
     @GetMapping
-    @PreAuthorize("isAuthenticated()") // Any authenticated user can view meters
+    @PreAuthorize("@access.isOffice()")
     public ResponseEntity<List<MeterDto>> getAllMeters(@RequestParam(required = false) Meter.MeterType type) {
         log.info("GET /api/meters called with type: {}", type);
         List<Meter> meters;
@@ -59,7 +59,7 @@ public class MeterController {
     }
 
     @GetMapping("/{meterId}")
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("@access.canViewMeter(#meterId)")
     public ResponseEntity<MeterDto> getMeterById(@PathVariable String meterId) {
         log.info("GET /api/meters/{} called", meterId);
         Optional<Meter> meter = meterService.getMeterById(meterId);
@@ -119,7 +119,7 @@ public class MeterController {
 
     // Endpoint to get meters for a specific unit
     @GetMapping("/unit/{unitId}")
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("@access.canViewUnit(#unitId)")
     public ResponseEntity<MeterDto> getMetersForUnit(@PathVariable String unitId) {
         log.info("GET /api/meters/unit/{} called", unitId);
         Optional<Meter> meters = meterService.getMetersForUnit(unitId);
@@ -155,7 +155,7 @@ public class MeterController {
     }
 
     @GetMapping("/{meterId}/readings")
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("@access.canViewMeter(#meterId)")
     public ResponseEntity<Page<MeterReadingDto>> getReadingHistory(
             @PathVariable String meterId,
             Pageable pageable) {
@@ -165,7 +165,7 @@ public class MeterController {
     }
 
     @GetMapping("/{meterId}/readings/latest")
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("@access.canViewMeter(#meterId)")
     public ResponseEntity<MeterReadingDto> getLatestReading(@PathVariable String meterId) {
         log.info("GET /api/meters/{}/readings/latest called", meterId);
         Optional<MeterReading> latestReading = meterService.getLatestReading(meterId);

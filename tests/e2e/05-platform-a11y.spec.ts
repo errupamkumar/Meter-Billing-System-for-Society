@@ -47,15 +47,15 @@ test.describe('Accessibility (axe-core, WCAG 2.1 AA)', () => {
 
   test('A11Y-02 admin tables, forms and dialogs', async ({ page }) => {
     await signIn(page, ACCOUNTS.admin);
-    for (const path of ['/admin/dashboard', '/admin/units', '/admin/billing', '/admin/transactions', '/admin/settings']) {
+    for (const path of ['/admin/dashboard', '/admin/units', '/finance/maintenance/charge-heads', '/finance/maintenance/receipts', '/finance/maintenance/bill-format', '/finance/maintenance/unit-charges']) {
       await page.goto(path);
       await page.getByRole('heading', { level: 1 }).waitFor();
       await page.waitForTimeout(400);
       await axe(page, path);
     }
-    await page.goto('/admin/billing');
-    await page.getByRole('button', { name: 'Add bill item' }).click();
-    await axe(page, 'bill item dialog');
+    await page.goto('/finance/maintenance/charge-heads');
+    await page.getByRole('button', { name: 'Add charge head' }).click();
+    await axe(page, 'charge head dialog');
   });
 
   test('A11Y-03 staff and resident screens', async ({ page, browser }) => {

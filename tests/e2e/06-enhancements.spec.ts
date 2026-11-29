@@ -21,9 +21,9 @@ test.describe.serial('Collections and payments (admin)', () => {
     const box = page.getByRole('combobox', { name: 'Search pages, actions and people' });
     await expect(box).toBeFocused();
     await box.fill('collections');
-    await expect(page.getByRole('option').first()).toContainText('Collections');
+    await expect(page.getByRole('option').first()).toContainText(/collections/i);
     await page.keyboard.press('Enter');
-    await expect(page).toHaveURL('/admin/collections');
+    await expect(page).toHaveURL('/finance/maintenance/collections');
 
     await page.getByRole('button', { name: /Search or jump to/ }).click();
     await page.getByRole('combobox').fill('anil');
@@ -39,7 +39,7 @@ test.describe.serial('Collections and payments (admin)', () => {
   });
 
   test('ENH-02 collections: rate, outstanding, unpaid-first list, filters and CSV export', async ({ page }) => {
-    await page.goto('/admin/collections');
+    await page.goto('/finance/maintenance/collections');
     await expectHeading(page, 'Collections');
     await expect(page.getByRole('progressbar', { name: 'Collection rate' })).toBeVisible();
     await expect(row(page, 'A-102')).toContainText('Partially paid');
@@ -56,7 +56,7 @@ test.describe.serial('Collections and payments (admin)', () => {
   });
 
   test('ENH-03 record an office payment with validation; the unit turns Paid', async ({ page }) => {
-    await page.goto('/admin/collections');
+    await page.goto('/finance/maintenance/collections');
     await row(page, 'B-101').getByRole('button', { name: 'Record payment' }).click();
     const d = dialog(page);
     await expect(d).toContainText('Outstanding');
@@ -76,7 +76,7 @@ test.describe.serial('Collections and payments (admin)', () => {
   });
 
   test('ENH-04 send a payment reminder; the owner receives it', async ({ page, browser }) => {
-    await page.goto('/admin/collections');
+    await page.goto('/finance/maintenance/collections');
     await row(page, 'V-01').getByRole('button', { name: 'Actions for V-01' }).click();
     await page.getByRole('menuitem', { name: 'Send reminder' }).click();
     await expect(toast(page, 'Reminder sent to Rahul Mehta')).toBeVisible();
@@ -89,7 +89,7 @@ test.describe.serial('Collections and payments (admin)', () => {
   });
 
   test('ENH-05 receipts: printable receipt for any recorded payment', async ({ page }) => {
-    await page.goto('/admin/transactions');
+    await page.goto('/finance/maintenance/receipts');
     await row(page, 'Kavita Das').getByRole('button', { name: /Receipt for Kavita Das/ }).click();
     const receipt = page.getByRole('article', { name: /Receipt RCPT-/ });
     await expect(receipt).toContainText('Payment receipt');

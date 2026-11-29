@@ -18,7 +18,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "Bill")
+// Bill numbers are unique per society (each society has its own series, e.g. "001/26-27").
+@Table(name = "Bill", uniqueConstraints = @UniqueConstraint(name = "uk_bill_society_number", columnNames = {"societyId", "billNumber"}))
 @Getter
 @Setter
 @NoArgsConstructor
@@ -40,7 +41,7 @@ public class Bill implements TenantOwned {
     @JoinColumn(name = "unitId", nullable = false)
     private Unit unit;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false)
     private String billNumber;
 
     @Column(nullable = false)
@@ -95,6 +96,14 @@ public class Bill implements TenantOwned {
     private BigDecimal igstAmount = BigDecimal.ZERO;
     @Column(precision = 15, scale = 2)
     private BigDecimal totalGstAmount = BigDecimal.ZERO;
+
+    /** Rounding adjustment added to the amount due (billing profile → total rounding). */
+    @Column(name = "round_off", precision = 19, scale = 2)
+    private BigDecimal roundOff;
+
+    /** Label printed for delayed payment charges, e.g. "Interest@21%" (from the billing profile). */
+    @Column(name = "interest_label", length = 60)
+    private String interestLabel;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

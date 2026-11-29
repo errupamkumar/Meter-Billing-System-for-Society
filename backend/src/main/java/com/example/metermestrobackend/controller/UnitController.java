@@ -40,6 +40,7 @@ public class UnitController {
 
     // Endpoint to get all units (consider pagination for large datasets)
     @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF') or @perm.billing('FINANCE_VIEW')")
     public ResponseEntity<List<UnitDto>> getAllUnits() {
         log.info("GET /api/units called");
         List<Unit> units = unitService.getAllUnits();
@@ -48,6 +49,7 @@ public class UnitController {
 
     // Endpoint to get a single unit by ID
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF') or @perm.billing('FINANCE_VIEW')")
     public ResponseEntity<UnitDto> getUnitById(@PathVariable String id) {
         log.info("GET /api/units/{} called", id);
         Optional<Unit> unit = unitService.getUnitById(id);

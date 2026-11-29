@@ -26,7 +26,7 @@ public class NotificationController {
     private NotificationService notificationService;
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF') or @perm.billing('PAYMENT_RECORD')")
     public ResponseEntity<NotificationDto> sendNotification(
             @Valid @RequestBody CreateNotificationRequestDto request,
             Authentication authentication) {

@@ -10,7 +10,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Ban, NotebookPen, Plus, Trash } from 'lucide-react';
+import Link from 'next/link';
+import { Ban, NotebookPen, Plus, Printer, Trash } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -248,13 +249,18 @@ function VoucherView({ voucher, onClose }: { voucher: Voucher | null; onClose: (
                 </table>
                 <p className="mt-3 text-xs text-muted-foreground">Recorded {formatDateTime(voucher.createdAt)}</p>
               </DialogBody>
-              {voucher.status === 'POSTED' && voucher.source === 'MANUAL' && can('JOURNAL_POST') && (
-                <DialogFooter className="sm:justify-start">
+              <DialogFooter className="sm:justify-start">
+                <Button variant="secondary" asChild>
+                  <Link href={`/finance/vouchers/${voucher.id}`}>
+                    <Printer /> Print voucher
+                  </Link>
+                </Button>
+                {voucher.status === 'POSTED' && voucher.source === 'MANUAL' && can('JOURNAL_POST') && (
                   <Button variant="ghost" onClick={() => setCancelling(true)}>
                     <Ban /> Cancel voucher
                   </Button>
-                </DialogFooter>
-              )}
+                )}
+              </DialogFooter>
             </>
           )}
         </DialogContent>

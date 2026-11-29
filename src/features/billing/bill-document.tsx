@@ -15,13 +15,25 @@ import { formatDate, formatFixed, formatPeriod, toNumber } from '@/lib/format';
 import { notify } from '@/lib/notify';
 import { downloadElementAsPdf } from '@/lib/pdf';
 import { BILL_STATUS, StatusBadge } from '@/components/shared/status';
-import type { Bill } from '@/types/api';
-import { useUnitBills } from './api';
+import type { Bill, BillingProfile } from '@/types/api';
+import { useBillingProfile, useUnitBills } from './api';
+import { SocietyBill } from './society-bill';
 
 const cell = 'border border-black/70 px-1.5 py-1';
 
-export function BillDocument({ bill, id = 'bill-document' }: { bill: Bill; id?: string }) {
-  const history = useUnitBills(bill.unitId);
+/**
+ * A maintenance bill in the society's chosen layout (Finance → Bill format and rules): the classic
+ * GST invoice, or the society-standard format. `profile` is passed by the settings preview.
+ */
+export function BillDocument({ bill, id = 'bill-document', profile }: { bill: Bill; id?: string; profile?: BillingProfile }) {
+  const loaded = useBillingProfile(!profile);
+  const p = profile ?? loaded.data;
+  if (p?.layout === 'SOCIETY_STANDARD') return <SocietyBill bill={bill} profile={p} id={id} />;
+  return <ClassicBill bill={bill} id={id} />;
+}
+
+function ClassicBill({ bill, id }: { bill: Bill; id: string }) {
+  const history = useUnitBills(bill.id === 'preview' ? undefined : bill.unitId);
   const company = bill.companyDetails;
   const complex = bill.complexDetails;
   const unit = bill.unitDetails;
@@ -100,7 +112,7 @@ export function BillDocument({ bill, id = 'bill-document' }: { bill: Bill; id?: 
       <table className="mt-2 w-full border-collapse text-center">
         <thead>
           <tr className="bg-black/[0.04]">
-            {['Previous dues', 'Credits', 'Balance c/f', 'Delayed payment charges', 'Current charges'].map((h) => (
+            {['Previous dues', 'Credits', 'Balance c/f', bill.interestLabel || 'Delayed payment charges', 'Current charges'].map((h) => (
               <th key={h} className={`${cell} font-semibold`}>
                 {h}
               </th>

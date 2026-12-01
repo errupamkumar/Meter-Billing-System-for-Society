@@ -14,6 +14,7 @@ import { formatCurrency, formatDate, formatNumber } from '@/lib/format';
 import { Button } from '@/components/ui/button';
 import { Card, Skeleton } from '@/components/ui/primitives';
 import { EmptyState, ErrorState, PageHeader, Section } from '@/components/shared/page';
+import { percentChange, Sparkline, TrendChip } from '@/components/shared/sparkline';
 import { financeApi, fk, useCan, useFinanceMutation, voucherTypeLabel, type Granularity, type Kpi } from './api';
 import { Delta, Gate } from './components';
 import { shiftAnchor, todayIso } from './period';
@@ -25,20 +26,37 @@ const GRANULARITIES: { value: Granularity; label: string }[] = [
   { value: 'YEAR', label: 'Year' },
 ];
 
-function KpiCard({ kpi, previousLabel }: { kpi: Kpi; previousLabel: string }) {
+/** Which trend series (if any) a KPI's sparkline draws. Only flows have a per-period series. */
+export function kpiSeries(key: string, trend: { revenue: number; expenses: number; net: number }[]): number[] | undefined {
+  if (key === 'REVENUE') return trend.map((t) => t.revenue);
+  if (key === 'EXPENSES') return trend.map((t) => t.expenses);
+  if (key === 'NET_PROFIT') return trend.map((t) => t.net);
+  return undefined;
+}
+
+function KpiCard({ kpi, previousLabel, series }: { kpi: Kpi; previousLabel: string; series?: number[] }) {
   const show = (v: number | null) => (v === null ? '—' : kpi.format === 'count' ? formatNumber(v, 0) : formatCurrency(v));
+  const change = percentChange(kpi.value, kpi.previous);
+  const good = change === null || change === 0 || change > 0 === kpi.higherIsBetter;
   return (
     <Card className="flex h-full flex-col px-5 py-4" data-kpi={kpi.key}>
-      <p className="text-[13px] text-subtle">{kpi.label}</p>
-      <p className={cn('mt-1.5 text-[26px] leading-8 font-medium tabular', kpi.key === 'NET_PROFIT' && kpi.value < 0 && 'text-destructive')}>
-        {show(kpi.value)}
-      </p>
-      <div className="mt-auto flex items-center gap-2 pt-2 text-xs text-muted-foreground">
-        <Delta current={kpi.value} previous={kpi.previous} higherIsBetter={kpi.higherIsBetter} />
-        <span className="truncate">
-          {previousLabel}: {show(kpi.previous)}
-        </span>
+      <p className="text-[13px] font-medium text-subtle">{kpi.label}</p>
+      <div className="mt-1 flex flex-wrap items-center gap-2">
+        <p className={cn('text-[26px] leading-9 font-semibold tracking-tight tabular', kpi.key === 'NET_PROFIT' && kpi.value < 0 && 'text-destructive')}>
+          {show(kpi.value)}
+        </p>
+        {change !== null ? (
+          <TrendChip change={change} higherIsBetter={kpi.higherIsBetter} />
+        ) : (
+          <Delta current={kpi.value} previous={kpi.previous} higherIsBetter={kpi.higherIsBetter} />
+        )}
       </div>
+      {series && series.some((v) => v !== 0) && (
+        <Sparkline values={series} tone={good ? 'primary' : 'danger'} width={240} height={40} className="mt-3 h-10 w-full" />
+      )}
+      <p className="mt-auto truncate pt-2 text-xs text-muted-foreground">
+        {previousLabel}: {show(kpi.previous)}
+      </p>
     </Card>
   );
 }
@@ -139,7 +157,7 @@ function DashboardContent() {
         <>
           <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Key figures">
             {d.kpis.map((k) => (
-              <KpiCard key={k.key} kpi={k} previousLabel={d.previousPeriod.label} />
+              <KpiCard key={k.key} kpi={k} previousLabel={d.previousPeriod.label} series={kpiSeries(k.key, d.trend)} />
             ))}
           </div>
 

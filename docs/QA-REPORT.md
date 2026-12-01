@@ -3,19 +3,19 @@
 | | |
 |---|---|
 | Build under test | Backend `metermestro-backend-1.0.0.jar` (Spring Boot 4.2.0) · Frontend `metermaestro-web@1.0.0` (Next.js 16.4.6, production build) |
-| Date | 29 November 2026 (configurable maintenance billing, single finance home, security hardening) |
+| Date | 2 December 2026 (speed fixes, dashboard UI refresh, landing page and /login); previous round 29 November 2026 (configurable maintenance billing, security hardening) |
 | Environment | Windows 11, Java 21.0.8, Node 22.12, SQL Server 2022 (Docker), Chromium (Playwright 1.65.1), 1440×900 and 390×844 viewports |
 | Data | Fresh database seeded by `npm run seed:demo` before every full run |
-| Verdict | **Pass.** All automated gates are green on a fresh database. Seven security gaps and defect D-06 were fixed in this round (§5.3). The remaining pre-existing business-logic defects are documented below and were deliberately not changed. |
+| Verdict | **Pass.** All automated gates are green on a fresh database. This round fixed five speed defects and two UI defects (§5.4); the November round fixed seven security gaps and defect D-06 (§5.3). The remaining pre-existing business-logic defects are documented below and were deliberately not changed. |
 
 ## 1. Results
 
 | Suite | Tool | Tests | Pass | Fail | Flaky |
 |---|---|---|---|---|---|
-| Backend unit + integration | JUnit 5, Spring Boot Test, H2 | 104 | 104 | 0 | 0 |
-| Frontend unit | vitest + Testing Library | 99 | 99 | 0 | 0 |
-| End-to-end, real stack | Playwright | 88 | 88 | 0 | 0 |
-| Accessibility (within E2E) | axe-core, WCAG 2.1 A/AA + keyboard | 31 screen/dialog scans + keyboard check | 0 serious/critical | — | — |
+| Backend unit + integration | JUnit 5, Spring Boot Test, H2 | 110 | 110 | 0 | 0 |
+| Frontend unit | vitest + Testing Library | 114 | 114 | 0 | 0 |
+| End-to-end, real stack | Playwright | 92 | 92 | 0 | 0 |
+| Accessibility (within E2E) | axe-core, WCAG 2.1 A/AA + keyboard | 33 screen/dialog scans (incl. the landing page in light and dark) + keyboard check | 0 serious/critical | — | — |
 | Static checks | `tsc --noEmit`, ESLint 9 | — | clean | — | — |
 | Production build | `next build` | — | succeeds | — | — |
 
@@ -53,7 +53,7 @@ npm run test:e2e
 
 ## 3. End-to-end test matrix
 
-All 80 cases passed on a freshly seeded database (run of 28 Nov 2026, 3.3 min, 0 retries used, 0 flaky).
+All 92 cases passed on a freshly seeded database (run of 2 Dec 2026, 4.3 min, 0 retries used, 0 flaky).
 
 ### Authentication and access (`01-auth.spec.ts`)
 
@@ -67,6 +67,9 @@ All 80 cases passed on a freshly seeded database (run of 28 Nov 2026, 3.3 min, 0
 | AUTH-06 | Sign out clears the session | Pass |
 | AUTH-07 | Session stores the full identity (v1 stored only the token) | Pass |
 | AUTH-08 | Demo-account shortcuts fill the form | Pass |
+| AUTH-09 | The landing page (`/`) leads to sign-in at `/login` | Pass |
+| AUTH-10 | Signed-in visitors get "Open your dashboard" on the landing page; `/login` sends them to their portal | Pass |
+| AUTH-11 | The sidebar collapses to an icon rail, stays collapsed after a reload; breadcrumbs show the portal | Pass |
 
 ### Admin portal (`02-admin.spec.ts`)
 
@@ -165,7 +168,8 @@ See [FINANCE.md](FINANCE.md) for the module design.
 | ID | Scenario | Result |
 |---|---|---|
 | PLT-01 | Super admin onboards a society; its admin signs in and sees only their own data | Pass |
-| A11Y-01 | Sign-in page: axe WCAG 2.1 AA | Pass (0 serious/critical) |
+| A11Y-01 | Sign-in page (`/login`): axe WCAG 2.1 AA | Pass (0 serious/critical) |
+| A11Y-08 | Landing page (`/`), light and dark theme | Pass (0 serious/critical) |
 | A11Y-02 | Admin tables, forms and dialogs | Pass (0 serious/critical) |
 | A11Y-03 | Staff and resident screens | Pass (0 serious/critical) |
 | A11Y-04 | Keyboard: skip link and visible focus | Pass |
@@ -268,6 +272,32 @@ accounting-off notice and always switches accounting back on, so a failure can't
 tests. Updated for the moved pages: ADM-11, ADM-12, ADM-14, ADM-19, A11Y-02, ENH-01 to ENH-05,
 A11Y-05, and the staff bill test (amount in words).
 
+### 5.4 Found and fixed in the speed and UI round (December 2026)
+
+Measured on the demo data (15 units) with SQL logging on a QA copy; details in
+[MIGRATION.md §13](MIGRATION.md#13-speed-fixes-and-ui-refresh-december-2026).
+
+| ID | Severity | Area | Defect | Fix | Regression test |
+|---|---|---|---|---|---|
+| P-01 | High | Operations | The frontend was run with `npm run dev` (pages compile on first visit, unminified React), and the production start script rebuilt everything on every start | `npm run serve` / `start-frontend.cmd` rebuild only when sources or `NEXT_PUBLIC_*` changed | Manual: second start skips the build |
+| P-02 | High | Database | 37 foreign-key columns and 23 `society_id` columns had no index (SQL Server does not index FKs; `ddl-auto` ignored `schema.sql`) | 40 `@Index` declarations, created at start-up | Start-up DDL checked on a copy of the database |
+| P-03 | High | Backend | N+1 queries: `/units` and `/residents` 17 statements, `/finance/vouchers` 30, growing with each row | `default_batch_fetch_size=64`; batched resident queries (`Batches`) | `QueryEfficiencyIntegrationTest` (statement count equal at 3 and 6 units), `BatchesTest` |
+| P-04 | Medium | Frontend | Charts (recharts ~470 KB) loaded with every dashboard; `zod` (~160 KB) on the sign-in page | Lazy chart wrappers; a local two-field validator on `/login` | `ui-refresh.test.tsx` (validator keeps the old messages) |
+| P-05 | Medium | Errors | A report called without its date returned 500 | 400 "The 'asOf' parameter is required." | `aMissingRequiredParameterIsABadRequestNotAServerError` |
+| U-01 | Low | Frontend | After signing in on a phone the portal opened part-way scrolled (kept the sign-in form's scroll position) | The shell scrolls to the top when it first opens | Visual check at 390×844 |
+| U-02 | Medium | Frontend / a11y | (Introduced and caught in this round.) The new sidebar portal card had an `aria-label` ("Administration portal. Switch portal") that did not contain its visible text, failing WCAG 2.5.3 label-in-name on every portal screen | The visible text is the name; screen-reader-only text adds the portal when collapsed and ", switch portal" | A11Y-02, 03, 05, 06, 07 |
+
+New tests: AUTH-09…11, A11Y-08 (E2E); `ui-refresh.test.tsx` (15 unit tests: breadcrumbs, sparkline
+geometry, trend chip wording and colour, KPI series, sign-in validation); `QueryEfficiencyIntegrationTest`
+(4) and `BatchesTest` (2). Updated for sign-in at `/login`: AUTH-01, 02, 04, 06, 08, A11Y-01 and the
+`signIn` helper.
+
+The first full run of this round had 7 failures, all caused by the new code and fixed at the root,
+not by loosening the suite: five axe scans found U-02; RES-06's `getByLabel('To')` also matched the
+new theme button labelled "Switch to dark theme", so the button is now "Use dark theme" (no
+accidental label collisions); AUTH-11 (new) used a non-exact link name that also matched dashboard
+cards.
+
 ## 6. Test-stability notes
 
 During stabilisation, three intermittent failures were investigated to the root cause rather than retried away:
@@ -291,4 +321,4 @@ The final run used no retries.
 | Email, SMS, WhatsApp delivery | Needs provider credentials | Set `MAIL_*` / `TWILIO_*`, then send a broadcast |
 | Web push delivery | Needs a user permission prompt | Click "Enable alerts", send a notification, see the OS notification |
 | Browsers other than Chromium | Single-browser run | Smoke test in Firefox and Safari before release |
-| Load and performance | Out of scope | Recommend a k6 run on bill generation and the transactions search |
+| Load and performance | Query counts per request, page weight and load times were measured on demo data (§5.4); no high-volume load test | Recommend a k6 run on bill generation and the transactions search with a few thousand units |

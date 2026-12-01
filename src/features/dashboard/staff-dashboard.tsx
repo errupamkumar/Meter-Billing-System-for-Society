@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight, PencilLine, Route } from 'lucide-react';
+import { ArrowRight, CalendarClock, ClipboardCheck, PencilLine, Route, TriangleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ErrorState, PageHeader, Section, Stat } from '@/components/shared/page';
 import { formatNumber } from '@/lib/format';
@@ -44,10 +44,11 @@ export function StaffDashboardPage() {
       ) : (
         <div className="flex flex-col gap-6 animate-enter">
           <div className="grid gap-4 sm:grid-cols-3">
-            <Stat label="Readings due" value={formatNumber(data?.readingsDue)} hint="Estimate for this period" loading={isLoading} href="/staff/reading-round" />
-            <Stat label="Entered today" value={formatNumber(data?.readingsEnteredToday)} loading={isLoading} href="/staff/view-readings" />
+            <Stat label="Readings due" icon={CalendarClock} value={formatNumber(data?.readingsDue)} hint="Estimate for this period" loading={isLoading} href="/staff/reading-round" />
+            <Stat label="Entered today" icon={ClipboardCheck} hint="Saved since midnight" value={formatNumber(data?.readingsEnteredToday)} loading={isLoading} href="/staff/view-readings" />
             <Stat
               label="Flagged readings"
+              icon={TriangleAlert}
               value={formatNumber(data?.flaggedReadings)}
               hint="Lower than the previous reading"
               tone={(data?.flaggedReadings ?? 0) > 0 ? 'attention' : 'default'}

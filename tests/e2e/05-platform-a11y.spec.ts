@@ -41,8 +41,16 @@ async function axe(page: Page, label: string) {
 
 test.describe('Accessibility (axe-core, WCAG 2.1 AA)', () => {
   test('A11Y-01 sign-in', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/login');
     await axe(page, 'sign-in');
+  });
+
+  test('A11Y-08 landing page, light and dark', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('heading', { level: 1 }).waitFor();
+    await axe(page, 'landing (light)');
+    await page.getByRole('button', { name: 'Use dark theme' }).click();
+    await axe(page, 'landing (dark)');
   });
 
   test('A11Y-02 admin tables, forms and dialogs', async ({ page }) => {

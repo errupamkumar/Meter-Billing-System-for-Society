@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 
 /** Money received against an invoice, or paid against an expense. */
 @Entity
-@Table(name = "fin_settlement")
+@Table(name = "fin_settlement", indexes = {@Index(name = "idx_fin_settlement_society", columnList = "society_id"), @Index(name = "idx_fin_settlement_account", columnList = "account_id")})
 @Data
 @NoArgsConstructor
 @EntityListeners(TenantEntityListener.class)

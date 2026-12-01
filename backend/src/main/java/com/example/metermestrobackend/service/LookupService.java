@@ -7,7 +7,10 @@ import org.springframework.stereotype.Service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.example.metermestrobackend.utils.Batches;
+
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -48,23 +51,25 @@ public class LookupService {
     // Helper method to get units along with their primary resident's name for display
     public List<UnitWithResident> getUnitsInBuildingWithResident(String buildingId) {
         log.debug("Fetching units with resident info for building ID: {}", buildingId);
-        List<Unit> units = unitRepository.findByBuildingId(buildingId);
-        return units.stream().map(this::mapUnitToUnitWithResident).collect(Collectors.toList());
+        return withResidents(unitRepository.findByBuildingId(buildingId));
     }
 
     // Helper method to get ALL units along with their primary resident's name for display
     public List<UnitWithResident> getAllUnitsWithResident() {
         log.debug("Fetching all units with resident info");
-        List<Unit> units = unitRepository.findAll();
-        return units.stream().map(this::mapUnitToUnitWithResident).collect(Collectors.toList());
+        return withResidents(unitRepository.findAll());
     }
 
-    // Common mapping function
-    private UnitWithResident mapUnitToUnitWithResident(Unit unit) {
-        List<UnitResident> residents = unitResidentRepository.findByUnitId(unit.getId());
-        User primaryResident = findPrimaryResident(residents);
-        String residentName = (primaryResident != null) ? primaryResident.getName() : "Vacant";
-        return new UnitWithResident(unit, residentName);
+    /** Pairs each unit with its primary resident's name, loading every unit's residents in one query. */
+    private List<UnitWithResident> withResidents(List<Unit> units) {
+        Map<String, List<UnitResident>> byUnit = Batches.load(units.stream().map(Unit::getId).toList(),
+                        unitResidentRepository::findWithUserByUnitIdIn)
+                .stream().collect(Collectors.groupingBy(ur -> ur.getUnit().getId()));
+        return units.stream().map(unit -> {
+            User primaryResident = findPrimaryResident(byUnit.getOrDefault(unit.getId(), List.of()));
+            String residentName = (primaryResident != null) ? primaryResident.getName() : "Vacant";
+            return new UnitWithResident(unit, residentName);
+        }).collect(Collectors.toList());
     }
 
 

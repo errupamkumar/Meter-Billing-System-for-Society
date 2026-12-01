@@ -18,6 +18,18 @@ were skipped and why.
 - [ ] **Business logic unchanged** unless the task asks for a change. Record behaviour changes in
       `docs/MIGRATION.md`.
 
+## 1b. Performance (every new entity, list endpoint or heavy screen)
+
+- [ ] **Index new foreign keys and `society_id`.** SQL Server does not index foreign keys and
+      `ddl-auto=update` only creates indexes declared with `@Table(indexes = @Index(name = "idx_…"))`.
+- [ ] **No repository call inside a loop over rows** (N+1). Load related rows for all ids in one
+      query (`… where x.id in :ids`, chunked with `utils/Batches`); lazy relations are already
+      batched by `hibernate.default_batch_fetch_size=64`. Add the endpoint to
+      `QueryEfficiencyIntegrationTest` (statement count must not grow with the data).
+- [ ] **Heavy frontend libraries load lazily** (charts via the `trend-chart` / `usage-chart` wrappers,
+      PDF via `import()`); keep `/` and `/login` free of them.
+- [ ] Judge speed on the production build (`npm run serve`), never on `npm run dev`.
+
 ## 2. Security (every new or changed endpoint)
 
 - [ ] `@PreAuthorize` on the method:

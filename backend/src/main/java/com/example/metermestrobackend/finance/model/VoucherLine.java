@@ -13,7 +13,7 @@ import java.math.BigDecimal;
 
 /** One debit or credit line of a voucher. Exactly one of debit / credit is non-zero. */
 @Entity
-@Table(name = "fin_voucher_line", indexes = @Index(columnList = "society_id,account_id"))
+@Table(name = "fin_voucher_line", indexes = {@Index(columnList = "society_id,account_id"), @Index(name = "idx_fin_voucher_line_voucher", columnList = "voucher_id")})
 @Data
 @NoArgsConstructor
 @EntityListeners(TenantEntityListener.class)

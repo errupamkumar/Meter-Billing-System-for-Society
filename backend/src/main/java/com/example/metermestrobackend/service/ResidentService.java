@@ -12,7 +12,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.metermestrobackend.utils.Batches;
+
+import java.util.HashMap;
 import java.util.List; // Import List
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors; // Import Collectors
 
@@ -64,10 +68,16 @@ public class ResidentService {
         List<User> residents = userRepository.findByRole(User.Role.RESIDENT);
         log.debug("Found {} users with RESIDENT role.", residents.size());
 
-        // For each resident, fetch their UnitResident details (if any) and map
+        // Every resident's unit link in one query (was one query per resident). Same rule as
+        // getResidentDetails: the first link per user, or the basic user details when there is none.
+        Map<String, UnitResident> firstLink = new HashMap<>();
+        Batches.load(residents.stream().map(User::getId).toList(), unitResidentRepository::findWithUnitByUserIdIn)
+                .forEach(ur -> firstLink.putIfAbsent(ur.getUser().getId(), ur));
         return residents.stream()
-                .map(user -> getResidentDetails(user.getId()).orElse(null)) // Reuse existing method
-                .filter(dto -> dto != null) // Filter out any nulls (shouldn't happen with current logic, but safe)
+                .map(user -> {
+                    UnitResident link = firstLink.get(user.getId());
+                    return link != null ? residentDetailMapper.toDto(link) : mapUserToResidentDetailDto(user);
+                })
                 .collect(Collectors.toList());
     }
 

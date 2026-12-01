@@ -8,7 +8,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "SupportTicketComment")
+@Table(name = "SupportTicketComment", indexes = @Index(name = "idx_ticket_comment_ticket", columnList = "supportTicketId"))
 @Data
 @NoArgsConstructor
 public class SupportTicketComment {

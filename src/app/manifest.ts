@@ -6,7 +6,8 @@ export default function manifest(): MetadataRoute.Manifest {
     name: 'MeterMaestro — Society Management',
     short_name: 'MeterMaestro',
     description: 'Billing, bookings, community and notices for your housing society.',
-    start_url: '/',
+    // Signed-in users are sent from /login straight to their portal.
+    start_url: '/login',
     display: 'standalone',
     background_color: '#fafafa',
     theme_color: '#0f766e',

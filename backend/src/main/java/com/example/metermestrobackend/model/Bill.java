@@ -19,7 +19,8 @@ import java.util.List;
 
 @Entity
 // Bill numbers are unique per society (each society has its own series, e.g. "001/26-27").
-@Table(name = "Bill", uniqueConstraints = @UniqueConstraint(name = "uk_bill_society_number", columnNames = {"societyId", "billNumber"}))
+@Table(name = "Bill", uniqueConstraints = @UniqueConstraint(name = "uk_bill_society_number", columnNames = {"societyId", "billNumber"}),
+        indexes = {@Index(name = "idx_bill_unit", columnList = "unitId"), @Index(name = "idx_bill_start_reading", columnList = "startReadingId"), @Index(name = "idx_bill_end_reading", columnList = "endReadingId")})
 @Getter
 @Setter
 @NoArgsConstructor

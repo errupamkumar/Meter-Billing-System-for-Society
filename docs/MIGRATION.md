@@ -435,3 +435,47 @@ needs a product decision before anyone fixes it (details in the QA report):
   the default VAPID keys and JWT secret. Login rate limiting was added in §11.
 * Billing: arrears split by charge head, and bills in advance for a quarter, are not implemented.
   Both would be profile options.
+
+## 13. Speed fixes and UI refresh (December 2026)
+
+### 13.1 Why the app felt slow (measured, not guessed)
+
+| Finding | Measured | Fix |
+|---|---|---|
+| The frontend was running in **dev mode** (`npm run dev`): every page compiles on first visit and React runs unminified with extra checks | Dev server on 9002 while the production build was 3 days old | `npm run serve` / `start-frontend.cmd` now serve the production build and rebuild **only when sources or `NEXT_PUBLIC_*` changed** (`scripts/build-if-stale.mjs`), so the fast mode starts in seconds |
+| **Missing indexes.** SQL Server does not index foreign keys, and `ddl-auto=update` never created the indexes in the old `schema.sql` | 37 unindexed FK columns and 23 tables with an unindexed `society_id` (every query filters on it through the tenant filter) | 40 `@Index` declarations on 22 entities. Hibernate creates them at start-up on existing databases (verified on a copy) |
+| **N+1 queries**: list screens ran one extra query per row | `/units` 17, `/residents` 17, `/finance/vouchers` 30 statements for 15 units / 8 vouchers, growing with every row | `hibernate.default_batch_fetch_size=64` (related rows for up to 64 parents in one `IN (…)` query) plus two explicit batch queries (`UnitResidentRepository.findWithUserByUnitIdIn / findWithUnitByUserIdIn`, chunked by `utils/Batches` under SQL Server's 2,100-parameter limit). Now 5–6 statements whatever the size |
+| **Charts loaded on every dashboard**: recharts (~470 KB) blocked the first paint | Chunk analysis of the production build | Charts load lazily (`next/dynamic`, box keeps its height) |
+| **`zod` (~160 KB) on the sign-in page** for a two-field form | Chunk analysis | A tiny local validator on `/login`, same messages |
+| Reports without a required date returned **500** | `GET /finance/reports/trial-balance` without `asOf` | `MissingServletRequestParameterException` → 400 "The 'asOf' parameter is required." |
+
+### 13.2 Behaviour changes
+
+* **Sign-in moved to `/login`.** `/` is now the public landing page. Signed-out users, expired
+  sessions and sign-out go to `/login`; `/login` sends signed-in users to their portal; the PWA starts
+  at `/login`. Bookmarks to `/` still work (the landing page has a *Sign in* / *Open your dashboard*
+  button).
+* Residents list and unit lookup return the same data as before; the "primary resident" rule
+  (owner first, else the first linked resident, else "Vacant") is unchanged and now deterministic
+  (links ordered by id).
+* No API contract, permission or billing calculation changed.
+
+### 13.3 Schema (created by `ddl-auto=update`, nothing dropped)
+
+New non-unique indexes: `idx_bill_unit`, `idx_bill_start_reading`, `idx_bill_end_reading`,
+`idx_bill_line_bill`, `idx_meter_{society,unit,building,complex}`, `idx_reading_society_date`,
+`idx_reading_meter_date`, `idx_payment_{society,bill,user}`, `idx_ledger_{society,unit,user,bill,payment}`,
+`idx_unit_{society,building}`, `idx_building_{society,complex}`, `idx_unit_resident_user`,
+`idx_notification_society`, `idx_notification_status_user`, `idx_ticket_{society,resident,staff}`,
+`idx_ticket_comment_ticket`, `idx_user_society`, `idx_booking_society`, `idx_post_society`,
+`idx_post_comment_society`, `idx_fin_invoice_party`, `idx_fin_invoice_line_{invoice,account}`,
+`idx_fin_expense_{party,account}`, `idx_fin_settlement_{society,account}`, `idx_fin_voucher_line_voucher`.
+Creating them takes seconds on a society-sized database; on a very large one, create them in a
+maintenance window first (same names) and the start-up step becomes a no-op.
+
+### 13.4 UI refresh
+
+Dashboard-template layout on the existing Tailwind 4 + Radix stack (no new UI library, so no extra
+JavaScript): collapsible sidebar with portal switcher and user card, breadcrumb top bar, KPI cards
+with trend chips and sparklines from real data, tinted status chips, cooler surfaces and a deep-navy
+dark theme. Details and rules: [UI-UX-GUIDE.md](UI-UX-GUIDE.md).

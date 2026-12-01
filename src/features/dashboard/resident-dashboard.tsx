@@ -1,9 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight, CreditCard, TriangleExclamationPoint } from 'lucide-react';
+import { ArrowRight, CreditCard, Gauge, ReceiptIndianRupee, TriangleExclamationPoint, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { EmptyState, ErrorState, LoadingRows, PageHeader, Section, Stat } from '@/components/shared/page';
+import { percentChange } from '@/components/shared/sparkline';
 import { BILL_STATUS, PAYABLE_BILL_STATUSES, StatusBadge } from '@/components/shared/status';
 import { formatCurrency, formatDate, formatNumber, formatPeriod, toNumber } from '@/lib/format';
 import { payHref, useMyBills } from '@/features/billing/api';
@@ -33,6 +34,13 @@ export function ResidentDashboardPage() {
   const payable = !!status && PAYABLE_BILL_STATUSES.includes(status) && !!d?.currentBillId;
   const amount = toNumber(d?.currentBillAmountDue);
   const recentBills = [...(bills.data ?? [])].sort((a, b) => b.billYear - a.billYear || b.billMonth - a.billMonth).slice(0, 4);
+  // Real history only: bill amounts (oldest first) and monthly usage drive the sparklines and trend chips.
+  const billHistory = [...(bills.data ?? [])]
+    .sort((a, b) => a.billYear - b.billYear || a.billMonth - b.billMonth)
+    .slice(-6)
+    .map((b) => toNumber(b.amountDue) ?? 0);
+  const usageValues = series.map((s) => s.usage);
+  const usageTrend = usageValues.length > 1 ? percentChange(usageValues[usageValues.length - 1], usageValues[usageValues.length - 2]) : null;
 
   return (
     <>
@@ -64,6 +72,8 @@ export function ResidentDashboardPage() {
         <div className="grid gap-4 sm:grid-cols-3">
           <Stat
             label="Current bill"
+            icon={ReceiptIndianRupee}
+            series={billHistory}
             loading={isLoading}
             value={amount !== null ? formatCurrency(amount) : '—'}
             hint={
@@ -78,12 +88,16 @@ export function ResidentDashboardPage() {
           />
           <Stat
             label="Latest meter reading"
+            icon={Gauge}
             loading={isLoading}
             value={toNumber(d?.currentReadingValue) !== null ? `${formatNumber(d?.currentReadingValue)} kWh` : '—'}
             hint={d?.currentReadingDate ? `Read on ${formatDate(d.currentReadingDate)}` : 'No reading yet'}
           />
           <Stat
             label="Last month’s usage"
+            icon={Zap}
+            series={usageValues}
+            trend={usageTrend !== null ? { change: usageTrend, higherIsBetter: false } : undefined}
             loading={isLoading}
             value={toNumber(d?.lastMonthUsageKwh) !== null ? `${formatNumber(d?.lastMonthUsageKwh)} kWh` : '—'}
             hint="Previous billing cycle"

@@ -16,7 +16,8 @@ import java.time.LocalDateTime;
  * vendor and settled later (accounts payable).
  */
 @Entity
-@Table(name = "fin_expense", uniqueConstraints = @UniqueConstraint(columnNames = {"society_id", "number"}))
+@Table(name = "fin_expense", uniqueConstraints = @UniqueConstraint(columnNames = {"society_id", "number"}),
+        indexes = {@Index(name = "idx_fin_expense_party", columnList = "party_id"), @Index(name = "idx_fin_expense_account", columnList = "account_id")})
 @Data
 @NoArgsConstructor
 @EntityListeners(TenantEntityListener.class)

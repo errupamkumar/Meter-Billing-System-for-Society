@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "UserNotificationStatus", uniqueConstraints = {
         @UniqueConstraint(columnNames = {"notification_id", "user_id"})
-})
+}, indexes = @Index(name = "idx_notification_status_user", columnList = "user_id"))
 @Data
 @NoArgsConstructor
 public class UserNotificationStatus {

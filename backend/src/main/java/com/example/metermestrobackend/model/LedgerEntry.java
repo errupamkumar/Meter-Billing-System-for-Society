@@ -13,7 +13,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "LedgerEntry")
+@Table(name = "LedgerEntry", indexes = {@Index(name = "idx_ledger_society", columnList = "societyId"), @Index(name = "idx_ledger_unit", columnList = "unitId"), @Index(name = "idx_ledger_user", columnList = "userId"), @Index(name = "idx_ledger_bill", columnList = "relatedBillId"), @Index(name = "idx_ledger_payment", columnList = "relatedPaymentId")})
 @Data
 @NoArgsConstructor
 @EntityListeners(TenantEntityListener.class)

@@ -28,12 +28,12 @@ api.interceptors.response.use(
     const isLogin = String(error?.config?.url ?? '').includes('/auth/login');
     if (status === 401 && !isLogin && typeof window !== 'undefined') {
       clearSession();
-      if (window.location.pathname !== '/' && !redirecting) {
+      if (window.location.pathname !== '/login' && window.location.pathname !== '/' && !redirecting) {
         redirecting = true;
         notify.error('Your session has expired', 'Sign in again to continue');
         // Full reload on purpose: drops every cached query and in-memory state of the expired session.
         // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-        window.location.assign('/');
+        window.location.assign('/login');
       }
     }
     return Promise.reject(error);

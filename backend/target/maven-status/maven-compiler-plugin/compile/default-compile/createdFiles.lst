@@ -16,6 +16,7 @@ com\example\metermestrobackend\finance\model\InvoiceLine.class
 com\example\metermestrobackend\service\billing\calculation\BillingCalculationStrategy.class
 com\example\metermestrobackend\security\JwtRequestFilter.class
 com\example\metermestrobackend\finance\model\RolePermission.class
+com\example\metermestrobackend\mapper\MeterMapperImpl.class
 com\example\metermestrobackend\controller\MonthlyBillingController.class
 com\example\metermestrobackend\finance\dto\ReportDtos$LedgerLine.class
 com\example\metermestrobackend\model\Post.class
@@ -48,11 +49,13 @@ com\example\metermestrobackend\service\LookupService.class
 com\example\metermestrobackend\service\BuildingService.class
 com\example\metermestrobackend\service\StaffDashboardService.class
 com\example\metermestrobackend\finance\dto\FinanceDtos$VoucherDto.class
+com\example\metermestrobackend\mapper\lookup\UnitLookupMapperImpl.class
 com\example\metermestrobackend\dto\MeterReadingRequest.class
 com\example\metermestrobackend\finance\model\VoucherLine.class
 com\example\metermestrobackend\security\ApiKeyAuthenticationToken.class
 com\example\metermestrobackend\service\BillingService$CalculatedLineItems.class
 com\example\metermestrobackend\model\SupportTicket$TicketPriority.class
+com\example\metermestrobackend\mapper\HousingComplexMapperImpl.class
 com\example\metermestrobackend\model\Payment.class
 com\example\metermestrobackend\service\NotificationService$1.class
 com\example\metermestrobackend\finance\dto\FinanceDtos$PartyRequest.class
@@ -65,6 +68,7 @@ com\example\metermestrobackend\finance\service\AccountService.class
 com\example\metermestrobackend\service\HousingComplexService.class
 com\example\metermestrobackend\service\SupportTicketService.class
 com\example\metermestrobackend\controller\SupportTicketController.class
+com\example\metermestrobackend\utils\ResidentUtils.class
 com\example\metermestrobackend\controller\GlobalSettingsController.class
 com\example\metermestrobackend\controller\NotificationPreferenceController.class
 com\example\metermestrobackend\repository\UnitResidentRepository.class
@@ -74,6 +78,7 @@ com\example\metermestrobackend\model\SupportTicket$TicketCategory.class
 com\example\metermestrobackend\finance\service\Periods$Granularity.class
 com\example\metermestrobackend\finance\model\Party.class
 com\example\metermestrobackend\model\User$Role.class
+com\example\metermestrobackend\mapper\UserMapperImpl.class
 com\example\metermestrobackend\dto\NotificationDto.class
 com\example\metermestrobackend\dto\PushSubscribeRequest.class
 com\example\metermestrobackend\exception\ErrorResponse.class
@@ -202,6 +207,7 @@ com\example\metermestrobackend\service\AdminDashboardService.class
 com\example\metermestrobackend\service\billing\BillMath$1.class
 com\example\metermestrobackend\service\SseNotificationService.class
 com\example\metermestrobackend\service\BillingService.class
+com\example\metermestrobackend\security\LoginThrottle$Attempts.class
 com\example\metermestrobackend\finance\model\Invoice$Status.class
 com\example\metermestrobackend\finance\dto\FinanceDtos$JournalRequest.class
 com\example\metermestrobackend\finance\service\FinanceContext.class
@@ -235,6 +241,7 @@ com\example\metermestrobackend\controller\BuildingController.class
 com\example\metermestrobackend\service\UnitChargeService.class
 com\example\metermestrobackend\mapper\LedgerMapper.class
 com\example\metermestrobackend\mapper\UnitMapper.class
+com\example\metermestrobackend\tenancy\TenantEntityListener$CrossTenantAccessException.class
 com\example\metermestrobackend\finance\dto\FinanceDtos$CardConfig.class
 com\example\metermestrobackend\service\notification\InAppChannelSender.class
 com\example\metermestrobackend\finance\service\FinanceSettingsService$1.class
@@ -357,6 +364,7 @@ com\example\metermestrobackend\repository\AmenityBookingRepository.class
 com\example\metermestrobackend\dto\MeterReadingDto.class
 com\example\metermestrobackend\service\integration\BaseIntegrationService.class
 com\example\metermestrobackend\service\notification\NotificationChannel.class
+com\example\metermestrobackend\security\AccessPolicy.class
 com\example\metermestrobackend\finance\repository\VoucherLineRepository$AccountTotals.class
 com\example\metermestrobackend\mapper\SalesforceConfigMapperImpl.class
 com\example\metermestrobackend\dto\UpdateMeterRequestDto.class
@@ -386,6 +394,7 @@ com\example\metermestrobackend\model\Channel.class
 com\example\metermestrobackend\mapper\SalesforceConfigMapper.class
 com\example\metermestrobackend\repository\NotificationRepository.class
 com\example\metermestrobackend\mapper\BillDetailsLineItemMapper.class
+com\example\metermestrobackend\security\LoginThrottle.class
 com\example\metermestrobackend\service\payment\PaymentGateway$PaymentOrder.class
 com\example\metermestrobackend\finance\dto\FinanceDtos$ExpenseRequest.class
 com\example\metermestrobackend\repository\ApiKeyRepository.class

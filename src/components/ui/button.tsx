@@ -6,16 +6,17 @@ import { cn } from '@/lib/utils';
 
 export const buttonVariants = cva(
   [
-    'inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium select-none',
-    'transition-[color,background-color,border-color,transform] duration-150 ease-[var(--ease-soft)]',
+    'inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium select-none',
+    'transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-[var(--ease-soft)]',
     'active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50',
     '[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*=size-])]:size-4',
   ].join(' '),
   {
     variants: {
       variant: {
-        primary: 'bg-primary text-primary-foreground hover:bg-primary-hover',
-        secondary: 'border border-input bg-card text-foreground shadow-card hover:bg-raised',
+        primary:
+          'bg-primary text-primary-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_1px_2px_rgb(15_23_42/0.18)] hover:bg-primary-hover',
+        secondary: 'border border-input bg-card text-foreground shadow-[0_1px_2px_rgb(15_23_42/0.05)] hover:border-foreground/25 hover:bg-raised/60',
         ghost: 'text-subtle hover:bg-hover hover:text-foreground',
         destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
         'destructive-ghost': 'text-destructive hover:bg-destructive/10',

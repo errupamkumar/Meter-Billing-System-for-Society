@@ -12,7 +12,7 @@ import org.hibernate.annotations.Filter;
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "fin_invoice_line")
+@Table(name = "fin_invoice_line", indexes = {@Index(name = "idx_fin_invoice_line_invoice", columnList = "invoice_id"), @Index(name = "idx_fin_invoice_line_account", columnList = "account_id")})
 @Data
 @NoArgsConstructor
 @EntityListeners(TenantEntityListener.class)

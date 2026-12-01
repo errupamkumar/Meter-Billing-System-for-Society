@@ -17,7 +17,8 @@ import java.util.List;
 
 /** A sales invoice to a customer (hall hire, parking, sale of scrap, services to members, …). */
 @Entity
-@Table(name = "fin_invoice", uniqueConstraints = @UniqueConstraint(columnNames = {"society_id", "number"}))
+@Table(name = "fin_invoice", uniqueConstraints = @UniqueConstraint(columnNames = {"society_id", "number"}),
+        indexes = @Index(name = "idx_fin_invoice_party", columnList = "party_id"))
 @Data
 @NoArgsConstructor
 @EntityListeners(TenantEntityListener.class)

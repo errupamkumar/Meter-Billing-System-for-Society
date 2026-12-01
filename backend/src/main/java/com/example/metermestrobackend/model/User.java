@@ -16,7 +16,7 @@ import java.util.Collection;
 import java.util.List;
 
 @Entity
-@Table(name = "\"User\"") // Use quotes for reserved keyword "User" in SQL Server
+@Table(name = "\"User\"", indexes = @Index(name = "idx_user_society", columnList = "societyId")) // Use quotes for reserved keyword "User" in SQL Server
 @Data
 @NoArgsConstructor
 @EntityListeners(TenantEntityListener.class)

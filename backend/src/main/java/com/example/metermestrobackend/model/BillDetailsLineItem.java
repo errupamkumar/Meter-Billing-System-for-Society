@@ -11,7 +11,7 @@ import lombok.EqualsAndHashCode;
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "BillDetailsLineItem")
+@Table(name = "BillDetailsLineItem", indexes = @Index(name = "idx_bill_line_bill", columnList = "billId"))
 @Getter
 @Setter
 @NoArgsConstructor

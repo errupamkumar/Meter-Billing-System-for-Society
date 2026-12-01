@@ -47,7 +47,7 @@ async function signOut(page: Page) {
 }
 
 async function signInSlowly(page: Page, email: string, caption: string) {
-  await page.goto('/');
+  await page.goto('/login');
   await say(page, caption);
   await page.getByLabel('Email').pressSequentially(email, { delay: 35 });
   await page.getByLabel('Password').pressSequentially('password', { delay: 35 });
@@ -262,7 +262,7 @@ test.describe.serial('MeterMaestro demo', () => {
       await p.screenshot({ path: path.join(SHOTS, `${String(n).padStart(2, '0')}-${name}.png`), fullPage: !phone });
     };
 
-    await page.goto('/');
+    await page.goto('/login');
     await page.getByLabel('Email').waitFor();
     await shot(page, 'sign-in');
 

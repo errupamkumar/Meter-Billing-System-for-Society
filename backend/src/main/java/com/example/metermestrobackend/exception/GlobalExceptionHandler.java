@@ -112,6 +112,15 @@ public class GlobalExceptionHandler {
                 "The request could not be read. Check the fields and try again.", request.getRequestURI()), HttpStatus.BAD_REQUEST);
     }
 
+    /** A required query parameter is missing (e.g. a report without its date): a client error, not a server error. */
+    @ExceptionHandler(org.springframework.web.bind.MissingServletRequestParameterException.class)
+    public ResponseEntity<ErrorResponse> handleMissingParameter(org.springframework.web.bind.MissingServletRequestParameterException ex,
+                                                                HttpServletRequest request) {
+        log.warn("Missing request parameter '{}' for path: {}", ex.getParameterName(), request.getRequestURI());
+        return new ResponseEntity<>(new ErrorResponse(LocalDateTime.now(), HttpStatus.BAD_REQUEST.value(), HttpStatus.BAD_REQUEST.getReasonPhrase(),
+                "The '" + ex.getParameterName() + "' parameter is required.", request.getRequestURI()), HttpStatus.BAD_REQUEST);
+    }
+
      @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ErrorResponse> handleAccessDeniedException(AccessDeniedException ex, HttpServletRequest request) {
         log.warn("Access denied: {} for path: {}", ex.getMessage(), request.getRequestURI());

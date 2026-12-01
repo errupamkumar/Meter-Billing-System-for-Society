@@ -36,7 +36,7 @@ export function CardHeader({ className, ...props }: React.ComponentProps<'div'>)
 }
 
 export function CardTitle({ className, ...props }: React.ComponentProps<'h2'>) {
-  return <h2 className={cn('text-[15px] font-medium leading-[22px]', className)} {...props} />;
+  return <h2 className={cn('text-[15px] font-semibold leading-[22px]', className)} {...props} />;
 }
 
 export function CardDescription({ className, ...props }: React.ComponentProps<'p'>) {
@@ -53,20 +53,20 @@ export function CardFooter({ className, ...props }: React.ComponentProps<'div'>)
 
 // ---------------------------------------------------------------- Badge
 /**
- * Quiet status label: a small dot plus sentence-case text. Colour lives in the dot, so a table
- * full of statuses stays calm. Height 22px, radius half the height.
+ * Status chip: a tinted pill with a coloured dot and sentence-case text. The tint and the dot carry
+ * the tone; the text stays in the foreground colour so it always passes 4.5:1. Height 22px.
  */
 const badgeVariants = cva(
-  'inline-flex h-[22px] items-center gap-1.5 whitespace-nowrap rounded-[11px] border bg-card px-2 text-xs font-medium text-subtle',
+  'inline-flex h-[22px] items-center gap-1.5 whitespace-nowrap rounded-full border px-2 text-xs font-medium text-foreground',
   {
     variants: {
       tone: {
-        neutral: '[--dot:var(--muted-foreground)]',
-        success: '[--dot:var(--success)]',
-        warning: '[--dot:var(--warning)]',
-        danger: '[--dot:var(--destructive)] text-destructive',
-        info: '[--dot:var(--primary)]',
-        progress: '[--dot:var(--info)]',
+        neutral: 'border-border bg-raised/70 [--dot:var(--muted-foreground)]',
+        success: 'border-success/20 bg-success/8 [--dot:var(--success)]',
+        warning: 'border-warning/25 bg-warning/8 [--dot:var(--warning)]',
+        danger: 'border-destructive/25 bg-destructive/8 [--dot:var(--destructive)]',
+        info: 'border-primary/20 bg-primary-soft [--dot:var(--primary)]',
+        progress: 'border-info/20 bg-info/8 [--dot:var(--info)]',
       },
     },
     defaultVariants: { tone: 'neutral' },
@@ -106,9 +106,9 @@ export function Separator({
 }
 
 // ---------------------------------------------------------------- Skeleton
-/** Static placeholder block (no pulsing: nothing here is "live"). */
+/** Placeholder block with a slow, subtle pulse while data loads. */
 export function Skeleton({ className, ...props }: React.ComponentProps<'div'>) {
-  return <div aria-hidden className={cn('rounded-md bg-raised', className)} {...props} />;
+  return <div aria-hidden className={cn('animate-pulse rounded-md bg-raised', className)} {...props} />;
 }
 
 // ---------------------------------------------------------------- Table
@@ -131,7 +131,7 @@ export function TableBody({ className, ...props }: React.ComponentProps<'tbody'>
 export function TableRow({ className, ...props }: React.ComponentProps<'tr'>) {
   return (
     <tr
-      className={cn('border-b transition-colors duration-150 hover:bg-hover data-[state=selected]:bg-selected', className)}
+      className={cn('border-b transition-colors duration-150 hover:bg-primary-soft/60 data-[state=selected]:bg-selected', className)}
       {...props}
     />
   );
@@ -141,7 +141,7 @@ export function TableHead({ className, ...props }: React.ComponentProps<'th'>) {
   return (
     <th
       className={cn(
-        'h-9 whitespace-nowrap border-b bg-raised/60 px-3 text-left align-middle text-xs font-medium text-subtle first:pl-5 last:pr-5',
+        'h-10 whitespace-nowrap border-b bg-raised/50 px-3 text-left align-middle text-xs font-semibold text-subtle first:pl-5 last:pr-5',
         className,
       )}
       {...props}

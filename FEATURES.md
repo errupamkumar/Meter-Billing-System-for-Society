@@ -3,7 +3,8 @@
 A plain-language guide to everything MeterMaestro does, for society committee members, office staff,
 accountants and residents. Each feature says who uses it, where to find it and what it does.
 
-Everyone signs in at the same page. MeterMaestro then opens the right portal for your role:
+The home page (`/`) explains what MeterMaestro does for a society. Everyone signs in at the same
+page, `/login`. MeterMaestro then opens the right portal for your role:
 
 | Portal | Who uses it | Home page |
 |---|---|---|
@@ -11,6 +12,22 @@ Everyone signs in at the same page. MeterMaestro then opens the right portal for
 | Operations | Office staff (meter readings, bookings, front desk) | `/staff/dashboard` |
 | Finance and accounts | Treasurer, accountant, billing clerk, auditor, plus admins | `/finance/dashboard` |
 | Resident | Flat and shop owners and tenants | `/user/dashboard` |
+
+### Finding your way around (every portal)
+
+- **Menu on the left.** Pages are grouped (for example Property, People, Finance). Click
+  **Collapse** at the bottom to shrink the menu to icons for more room; MeterMaestro remembers
+  your choice on that computer. On a phone, the menu opens from the ☰ button.
+- **Switch portal.** Society admins also work in Finance and accounts. Click the MeterMaestro card at
+  the top of the menu to switch between the two.
+- **Where am I.** The bar at the top shows the path, for example *Administration › Property › Units*.
+  Click a part of it to go back.
+- **Your account.** Your name and email sit at the bottom of the menu. Click them to switch between
+  light and dark theme or to sign out. The moon/sun button at the top also switches the theme.
+- **Search.** Press Ctrl + K (⌘ + K on a Mac) to jump to any page or person.
+- **Dashboard cards.** Each card shows the figure, and where there is history, a small line of recent
+  values and a green or red chip with the change since the previous period (green means the change
+  is good, for example lower expenses).
 
 ---
 

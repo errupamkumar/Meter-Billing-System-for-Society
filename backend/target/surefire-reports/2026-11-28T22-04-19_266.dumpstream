@@ -1,5 +1,0 @@
-# Created at 2026-11-28T22:04:19.529
-Boot Manifest-JAR contains absolute paths in classpath 'D:\SRM Products\Meter-Billing System\Meter-Billing\backend\target\test-classes'
-Hint: <argLine>-Djdk.net.URLClassPath.disableClassPathURLCheck=true</argLine>
-'other' has different root
-

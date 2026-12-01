@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 @Entity
 @Table(name = "UnitResident", uniqueConstraints = {
     @UniqueConstraint(columnNames = {"unitId", "userId"}) // Ensure a user isn't linked to the same unit twice
-})
+}, indexes = @Index(name = "idx_unit_resident_user", columnList = "userId"))
 @Data
 @NoArgsConstructor
 public class UnitResident {

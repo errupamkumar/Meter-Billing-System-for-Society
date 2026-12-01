@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
  * (denormalized) to keep the entity tenant-scopable and serialization-safe. Tenant-scoped.
  */
 @Entity
-@Table(name = "amenity_booking")
+@Table(name = "amenity_booking", indexes = @Index(name = "idx_booking_society", columnList = "society_id"))
 @Data
 @NoArgsConstructor
 @EntityListeners(TenantEntityListener.class)

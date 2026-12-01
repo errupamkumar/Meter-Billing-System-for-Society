@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "SupportTicket")
+@Table(name = "SupportTicket", indexes = {@Index(name = "idx_ticket_society", columnList = "societyId"), @Index(name = "idx_ticket_resident", columnList = "residentUserId"), @Index(name = "idx_ticket_staff", columnList = "assignedStaffUserId")})
 @Data
 @NoArgsConstructor
 @EntityListeners(TenantEntityListener.class)

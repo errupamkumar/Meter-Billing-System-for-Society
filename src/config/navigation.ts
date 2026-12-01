@@ -283,6 +283,35 @@ export function isActive(pathname: string, href: string, home: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+export interface Crumb {
+  label: string;
+  href?: string;
+}
+
+/**
+ * Breadcrumb trail for the top bar: portal › section › page (› sub-page). The page is the nav item
+ * the path belongs to (longest matching href wins); deeper paths add "New", "Edit" or "Details".
+ */
+export function breadcrumbs(portal: PortalConfig, groups: NavGroup[], pathname: string): Crumb[] {
+  const trail: Crumb[] = [{ label: portal.title, href: portal.home }];
+  let best: { group: NavGroup; item: NavItem } | null = null;
+  for (const group of groups) {
+    for (const item of group.items) {
+      if (!isActive(pathname, item.href, portal.home)) continue;
+      if (!best || item.href.length > best.item.href.length) best = { group, item };
+    }
+  }
+  if (!best) return trail;
+  if (best.group.label) trail.push({ label: best.group.label });
+  const deeper = pathname !== best.item.href;
+  trail.push({ label: best.item.label, href: deeper ? best.item.href : undefined });
+  if (deeper) {
+    const last = pathname.split('/').filter(Boolean).pop() ?? '';
+    trail.push({ label: last === 'new' ? 'New' : last === 'edit' ? 'Edit' : 'Details' });
+  }
+  return trail;
+}
+
 /** Where the notification bell's "View all" leads for each portal (v1 always sent everyone to /user). */
 export const NOTIFICATIONS_HREF: Record<PortalRole, string> = {
   admin: '/admin/notifications',

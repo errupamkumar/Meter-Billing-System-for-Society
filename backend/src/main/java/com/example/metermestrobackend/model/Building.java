@@ -9,7 +9,7 @@ import org.hibernate.annotations.Filter;
 import java.util.List;
 
 @Entity
-@Table(name = "Building")
+@Table(name = "Building", indexes = {@Index(name = "idx_building_society", columnList = "societyId"), @Index(name = "idx_building_complex", columnList = "housingComplexId")})
 @Data
 @NoArgsConstructor
 @EntityListeners(TenantEntityListener.class)

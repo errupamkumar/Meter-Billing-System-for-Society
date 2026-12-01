@@ -14,21 +14,19 @@ if not exist "node_modules" (
     echo.
 )
 
-REM Build the optimized production bundle so every page is compiled up front.
-REM (Dev mode compiles each page on first visit, which is slow while browsing.)
-echo Building optimized production bundle ^(compiles all pages once^)...
-call npm run build
+REM Serve the optimized production bundle. It is rebuilt only when source files or NEXT_PUBLIC_*
+REM settings changed since the last build, so a normal start takes seconds.
+REM (Dev mode, "npm run dev", compiles each page on first visit and runs unminified React with extra
+REM checks: several times slower while browsing. Use it only while editing code.)
+echo Starting the production server on http://localhost:9002 ... (press Ctrl+C to stop)
+echo (Builds first only if something changed. Force a rebuild with:  node scripts\build-if-stale.mjs --force)
+echo.
+call npm run serve
 if errorlevel 1 (
     echo.
-    echo Build failed. Fix the error above and re-run.
+    echo Build or start failed. Fix the error above and re-run.
     pause
     exit /b 1
 )
-
-echo.
-echo Starting production server on http://localhost:9002 ... (press Ctrl+C to stop)
-echo (For active development with hot-reload instead, run:  npm run dev)
-echo.
-call npm run start
 
 endlocal

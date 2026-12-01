@@ -11,7 +11,7 @@ import org.hibernate.annotations.Filter;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "Notification")
+@Table(name = "Notification", indexes = @Index(name = "idx_notification_society", columnList = "societyId"))
 @Data
 @NoArgsConstructor
 @EntityListeners(TenantEntityListener.class)

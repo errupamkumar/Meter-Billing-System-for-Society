@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils';
 import { getErrorMessage } from '@/lib/api/errors';
 import { Button } from '@/components/ui/button';
 import { Card, Skeleton } from '@/components/ui/primitives';
+import { Sparkline, TrendChip } from './sparkline';
 
 // ---------------------------------------------------------------- PageHeader
 export function PageHeader({
@@ -32,7 +33,7 @@ export function PageHeader({
             ← {back.label}
           </Link>
         )}
-        <h1 className="text-[26px] leading-[1.15] font-medium text-foreground sm:text-[28px]">{title}</h1>
+        <h1 className="text-2xl leading-[1.2] font-semibold tracking-tight text-foreground sm:text-[28px]">{title}</h1>
         {description && <p className="mt-1.5 max-w-2xl text-sm text-subtle">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
@@ -106,6 +107,10 @@ export function LoadingRows({ rows = 5, className }: { rows?: number; className?
 }
 
 // ---------------------------------------------------------------- Stat
+/**
+ * KPI card: label (+ optional icon), large value, optional trend chip against the previous period
+ * and an optional sparkline of recent values. Only pass `trend`/`series` from real data.
+ */
 export function Stat({
   label,
   value,
@@ -113,6 +118,10 @@ export function Stat({
   href,
   loading,
   tone,
+  icon: Icon,
+  trend,
+  series,
+  seriesTone,
 }: {
   label: string;
   value: React.ReactNode;
@@ -120,18 +129,38 @@ export function Stat({
   href?: string;
   loading?: boolean;
   tone?: 'default' | 'attention';
+  icon?: React.ElementType;
+  /** Percentage change against the previous period (see `percentChange`). */
+  trend?: { change: number | null; higherIsBetter?: boolean };
+  /** Recent values, oldest first, drawn as a sparkline. */
+  series?: number[];
+  seriesTone?: 'primary' | 'success' | 'danger' | 'neutral';
 }) {
   const body = (
-    <Card className={cn('h-full px-5 py-4', href && 'transition-colors duration-150 hover:bg-raised/50')}>
-      <p className="text-[13px] text-subtle">{label}</p>
-      {loading ? (
-        <Skeleton className="mt-2 h-8 w-20" />
-      ) : (
-        <p className={cn('mt-1.5 text-[28px] leading-8 font-medium tabular', tone === 'attention' && 'text-destructive')}>
-          {value}
-        </p>
+    <Card
+      className={cn(
+        'group flex h-full flex-col px-5 py-4',
+        href && 'transition-[border-color,box-shadow] duration-150 hover:border-primary/30 hover:shadow-float',
       )}
-      {hint && <p className="mt-1.5 text-xs text-muted-foreground">{hint}</p>}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-[13px] font-medium text-subtle">{label}</p>
+        {Icon && (
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary" aria-hidden>
+            <Icon className="size-4" strokeWidth={1.75} />
+          </span>
+        )}
+      </div>
+      {loading ? (
+        <Skeleton className="mt-2 h-8 w-24" />
+      ) : (
+        <div className="mt-1 flex flex-wrap items-center gap-2">
+          <p className={cn('text-[28px] leading-9 font-semibold tracking-tight tabular', tone === 'attention' && 'text-destructive')}>{value}</p>
+          {trend && <TrendChip change={trend.change} higherIsBetter={trend.higherIsBetter} />}
+        </div>
+      )}
+      {!loading && series && series.length > 1 && <Sparkline values={series} tone={seriesTone} width={240} height={40} className="mt-3 h-10 w-full" />}
+      {hint && <div className="mt-auto pt-1.5 text-xs text-muted-foreground">{hint}</div>}
     </Card>
   );
   return href ? (
@@ -167,7 +196,7 @@ export function Section({
       {(title || actions) && (
         <div className="flex flex-wrap items-start justify-between gap-3 border-b px-5 py-4">
           <div className="min-w-0">
-            {title && <h2 className="text-[15px] leading-[22px] font-medium">{title}</h2>}
+            {title && <h2 className="text-[15px] leading-[22px] font-semibold">{title}</h2>}
             {description && <p className="mt-0.5 text-[13px] text-subtle">{description}</p>}
           </div>
           {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}

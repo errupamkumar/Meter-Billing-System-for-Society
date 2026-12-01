@@ -18,8 +18,21 @@ npm run seed:demo
 
 `start-backend.cmd` first frees port 8080 if a previous run is stuck. **Note:** it stops whatever
 process is listening on 8080.
-`start-frontend.cmd` builds the optimized production bundle (`next build`) and serves it
-(`next start`), so every page is compiled up front. For hot reload while developing, run `npm run dev`.
+`start-frontend.cmd` runs `npm run serve`: it serves the optimized production bundle and rebuilds it
+**only when source files or `NEXT_PUBLIC_*` settings changed** since the last build, so a normal start
+takes seconds. Force a rebuild with `node scripts/build-if-stale.mjs --force`.
+
+Open http://localhost:9002 for the landing page; sign in at http://localhost:9002/login.
+
+### Fast mode vs dev mode
+
+| Command | Use it for | Speed |
+|---|---|---|
+| `start-frontend.cmd` or `npm run serve` | Using the app, demos, testing | Fast: pages are pre-compiled and minified |
+| `npm run dev` | Editing frontend code (hot reload) | **Several times slower**: each page compiles on its first visit and React runs with development checks |
+
+If the app feels slow, check you are not on `npm run dev`. The backend creates its database
+indexes on start-up (see `docs/MIGRATION.md` §13), so restart it once after updating.
 
 ## Prerequisites
 

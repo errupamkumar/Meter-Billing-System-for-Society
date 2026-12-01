@@ -13,19 +13,20 @@ screens stay consistent. The source of truth for values is `src/app/globals.css`
 | Users | Society admins (desk, daily), field staff (often on phones), residents (occasional, mobile) |
 | Character | Precise, calm, ledger-like. A tool people trust with money |
 | World | Utility meters, paper maintenance bills, account statements |
-| Signature | Identifiers (meter serials, bill numbers, short IDs) set in **Geist Mono on a hairline tag** (`IdTag`) |
+| Signature | Identifiers (meter serials, bill numbers, short IDs) set in **Geist Mono on a hairline tag** (`IdTag`), and the **teal "meter line"**: the deep-teal gradient on the brand glyph and hero surfaces, and teal sparklines on KPI cards |
+| Layout (Dec 2026) | A modern dashboard-template layout (in the spirit of MUI's dashboard template), built on our own Tailwind + Radix components: layered surfaces, a collapsible sidebar with a portal switcher and user card, a breadcrumb top bar, KPI cards with trend chips and sparklines |
 
 What we avoid, and why:
 
 | Avoided | Instead |
 |---|---|
-| Gradients, glows, glassmorphism, coloured shadows | Flat surfaces separated by hairline borders and surface steps |
-| Purple/blue "AI" palette, several competing accents | One brand teal (kept from v1's `#009688`, darkened for contrast) |
-| Greeting headlines ("Welcome back, Ritu!"), emoji, exclamation marks | The page's subject as the title ("Overview", "Unit A-101"), sentence case, plain verbs |
-| Big coloured status pills | A quiet dot plus a label (`StatusBadge`) |
-| Decorative stat walls and several charts per page | A few numbers that drive action, and one main chart with one accent colour |
-| "No data" placeholders, fake numbers | Honest empty states that say what will appear and how to make it appear |
-| Spinners over whole pages | Row skeletons in place; buttons show their own loading state |
+| Gradients behind body text, glows on controls, glassmorphism on content | Gradients only on the brand glyph, the primary call-to-action band, the landing hero and sparkline fills. Text on a gradient always sits on the fixed deep-teal `bg-brand-deep` (white on `#0f766e` is 5.5:1) |
+| Purple "AI" palette, several competing accents | One brand teal (kept from v1's `#009688`, darkened for contrast). Charts add indigo and amber as series colours only |
+| Greeting **titles** ("Welcome back, Ritu!"), emoji, exclamation marks | The page's subject as the title ("Overview", "Unit A-101"). A short greeting may sit in the description line |
+| Saturated status pills with coloured text | Tinted chips: a soft tone background, a coloured dot, and text in the foreground colour (`StatusBadge`, `TrendChip`) so 12 px text always passes 4.5:1 |
+| Trend chips or sparklines invented for decoration | Only from real series: the finance dashboard's period trend, a resident's bills and usage. Counts with no history (users, units) get an icon, not a fake trend |
+| "No data" placeholders, fake numbers | Honest empty states that say what will appear and how to make it appear. Product previews on the landing and sign-in pages are clearly illustrations, never claims about customers |
+| Spinners over whole pages | Pulsing skeletons in place; buttons show their own loading state |
 
 ## 2. Tokens
 
@@ -33,40 +34,59 @@ What we avoid, and why:
 
 | Role | Light | Dark | Use |
 |---|---|---|---|
-| `background` | `#fafafa` | `#141415` | App canvas |
-| `card` | `#ffffff` | `#19191b` | Cards, dialogs, menus |
-| `raised` | `#f4f4f5` | `#232325` | Table headers, avatars, inset wells |
-| `foreground` | `#171717` | `#ededed` | Primary text |
-| `subtle` | `#525252` | `#a1a1a6` | Secondary text, inactive nav |
-| `muted-foreground` | `#6b6b6b` | `#85858b` | Labels, hints, captions |
-| `border` | 8% of text colour | 8% | Every divider and outline |
-| `input` | 16% | 16% | Form control borders |
-| `primary` | `#0f766e` | `#2dd4bf` | Primary buttons, links, focus ring, the chart accent. **Sparingly** |
-| `destructive` / `success` / `warning` / `info` | `#dc2626` / `#15803d` / `#b45309` / `#1d4ed8` | `#e5484d` / `#4cc38a` / `#f5a524` / `#7aa7ff` | Status dots, errors, flagged values |
+| `background` | `#f5f7fa` (cool slate) | `#0b0f17` (deep navy) | App canvas |
+| `sidebar` | `#fbfcfd` | `#0d121b` | Sidebar, alternating landing sections |
+| `card` / `popover` | `#ffffff` | `#111722` / `#151c28` | Cards, dialogs, menus |
+| `raised` | `#eef1f5` | `#19212e` | Table headers, inset wells, neutral chips |
+| `foreground` | `#0f172a` | `#e6eaf0` | Primary text |
+| `subtle` | `#3f4b5c` | `#a8b2c1` | Secondary text, inactive nav |
+| `muted-foreground` | `#5f6b7c` | `#8a95a8` | Labels, hints, captions |
+| `border` | 9% of text colour | 9% | Every divider and outline |
+| `input` | 18% | 18% | Form control borders |
+| `primary` | `#0f766e` | `#2dd4bf` | Primary buttons, links, focus ring, active nav, first chart series |
+| `selected` | 9% teal | 12% teal | Active nav item, selected rows |
+| `chart-1` / `chart-2` / `chart-3` | `#0d9488` / `#6366f1` / `#d97706` | `#2dd4bf` / `#818cf8` / `#fbbf24` | Chart series (revenue, expenses, a third series) and sparklines |
+| `destructive` / `success` / `warning` / `info` | `#dc2626` / `#15803d` / `#b45309` / `#1d4ed8` | `#f2555a` / `#4cc38a` / `#f5a524` / `#7aa7ff` | Status dots and chip tints, errors, flagged values |
+| `bg-brand` / `bg-brand-deep` | teal gradient / fixed deep teal | lighter teal gradient / same deep teal | Gradient text in the hero / surfaces carrying white text or icons |
 
-Every text/background pair meets WCAG 2.1 AA, which axe-core checks in E2E `A11Y-01…03`.
+Every text/background pair meets WCAG 2.1 AA (lowest: muted text on `raised`, 4.8:1 light, 5.4:1 dark),
+which axe-core checks in E2E `A11Y-01…08`, including the landing page in both themes.
 
 ### Type
 
 * **Geist** for UI and **Geist Mono** for identifiers, numbers in bills and chart axes.
-* Base size 14 px. Page title 30/600 tight; section title 15/600; body 14; labels and help text 12–13.
+* Base size 14 px. Page title 28/600 tight; section title 15/600; KPI values 26–28/600 tight; body 14;
+  labels and help text 12–13; sidebar group labels 11/600 uppercase.
 * Tabular numerals for money and kWh (`tabular-nums`).
 
 ### Space, shape, depth, motion
 
 * 4 px grid: control height 36 px (32 px compact), card padding 20 px, page gutters 16/24/32 px by breakpoint.
-* Radii 6 / 8 / 12 / 14 (`sm` controls, `md` buttons and menus, `lg` cards, `xl` dialogs).
-* Depth comes from surface steps and borders. Light theme uses one soft card shadow; dark uses none.
+* Radii 6 / 8 / 12 / 16 (`sm` small chips, `md`/`lg` buttons, inputs and cards, `xl` dialogs and landing cards).
+* Depth comes from surface steps and borders plus a soft two-layer card shadow in light theme
+  (`--elev-card`); dark theme uses a faint ring instead. Floating layers (menus, dialogs, hover on
+  linked cards) use `--elev-float`.
+* Inputs show a teal border and a soft 4 px focus halo; buttons have a subtle inner highlight.
 * One easing curve, `cubic-bezier(0.22, 1, 0.36, 1)`. Durations: 150 ms for hover and colour, 200–360 ms for
   enter animations. `prefers-reduced-motion` disables motion.
 
 ## 3. Layout
 
-* **Shell**: a 248 px sidebar with grouped navigation (Property, People, Finance, Engagement,
-  Configuration for admins) and a 56 px top bar holding search (Ctrl/⌘ + K), the bell and the
-  account menu. On small screens the sidebar becomes a sheet behind the menu button. Residents and
-  staff also get a bottom tab bar with their four main destinations plus *More* (§7). Content is
-  capped at 1440 px.
+* **Public pages**: `/` is the landing page (server-rendered, almost no JavaScript: only the theme
+  toggle and the session-aware "Sign in" / "Open your dashboard" button are client code). Sign-in is
+  at `/login`; signed-in visitors are sent from `/login` to their portal.
+* **Shell**: a 264 px sidebar (collapsible to a 76 px icon rail with tooltips, remembered per browser
+  in `localStorage` `mm-sidebar`). Top: a **portal switcher** card (product, current portal; a menu
+  when the person can enter more than one portal, e.g. admins → Finance). Middle: grouped navigation
+  with uppercase group labels and a teal indicator on the active item. Bottom: *Collapse* and the
+  **user card** (avatar, name, email; menu with theme and sign out). The 64 px top bar holds
+  **breadcrumbs** (portal › section › page › New/Edit/Details, from `breadcrumbs()` in
+  `navigation.ts`), search (Ctrl/⌘ + K), a theme toggle and the bell. On small screens the sidebar
+  becomes a sheet behind the menu button. Residents and staff also get a bottom tab bar with their
+  four main destinations plus *More* (§7). Content is capped at 1480 px.
+* **Dashboards**: a row of KPI cards (`Stat`: label + icon, large value, trend chip, full-width
+  sparkline, hint), then a two-column grid of sections. One highlight card per dashboard at most
+  (deep-teal, white text, one action).
 * **Page**: `PageHeader` (title, one-line description, primary action on the right) → content in
   `Section` cards. Grids align to the top (`items-start`), so cards never stretch to fill space.
 * **Tables**: `DataTable` with a search and filter toolbar, row
@@ -87,7 +107,11 @@ Every text/background pair meets WCAG 2.1 AA, which axe-core checks in E2E `A11Y
 | Form fields with label, error and ARIA | `components/ui/form.tsx` |
 | Dialog, sheet, dropdown menu, tooltip | `components/ui/dialog.tsx`, `menu.tsx` |
 | Card, badge, table, skeleton, separator | `components/ui/primitives.tsx` |
-| Page header, section, stat, definition list, empty/error/loading states, ID tag | `components/shared/page.tsx` |
+| Page header, section, stat (KPI card), definition list, empty/error/loading states, ID tag | `components/shared/page.tsx` |
+| Sparkline (dependency-free SVG), trend chip, `percentChange` | `components/shared/sparkline.tsx` |
+| Brand glyph and wordmark | `components/layout/brand.tsx` |
+| Charts (recharts, loaded lazily: the library downloads only when a chart is on screen) | `features/finance/trend-chart.tsx`, `features/readings/usage-chart.tsx` (implementations in `*-impl.tsx`) |
+| Landing page and its client islands | `features/landing/landing-page.tsx`, `features/landing/islands.tsx` |
 | Status badges and the status → label/tone maps | `components/shared/status.tsx` |
 | Data table, search, pagination | `components/shared/data-table.tsx` |
 | Confirm and form dialogs | `components/shared/dialogs.tsx` |
@@ -135,7 +159,10 @@ Background and sources: [MARKET-RESEARCH.md](MARKET-RESEARCH.md).
 - [ ] The title names the subject, not a greeting. One-line description.
 - [ ] Uses shared components and no hard-coded colours (tokens only).
 - [ ] Loading (skeleton), empty (honest), error (with retry) and success (toast) states.
-- [ ] Forms use zod plus field helpers; errors read well; required fields are marked.
+- [ ] Forms use zod plus field helpers (the two-field sign-in form uses a tiny local validator so
+      `/login` doesn't ship zod); errors read well; required fields are marked.
+- [ ] Heavy libraries (charts, PDF) load lazily with `next/dynamic` or `import()` and keep their box size while loading.
+- [ ] Trend chips and sparklines only from real series.
 - [ ] Works at 390 px width; tables scroll inside their card.
 - [ ] Keyboard-only pass, and axe passes.
 - [ ] Copy is sentence case, with no exclamation marks and no raw IDs.

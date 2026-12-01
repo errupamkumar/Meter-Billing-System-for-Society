@@ -13,7 +13,7 @@ import java.time.Month;
 import java.time.Year;
 
 @Entity
-@Table(name = "MeterReading")
+@Table(name = "MeterReading", indexes = {@Index(name = "idx_reading_society_date", columnList = "societyId,readingDate"), @Index(name = "idx_reading_meter_date", columnList = "meterId,readingDate")})
 @Data
 @NoArgsConstructor
 @EntityListeners(TenantEntityListener.class)

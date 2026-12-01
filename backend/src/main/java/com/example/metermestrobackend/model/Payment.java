@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "Payment")
+@Table(name = "Payment", indexes = {@Index(name = "idx_payment_society", columnList = "societyId"), @Index(name = "idx_payment_bill", columnList = "billId"), @Index(name = "idx_payment_user", columnList = "userId")})
 @Data
 @NoArgsConstructor
 @EntityListeners(TenantEntityListener.class)

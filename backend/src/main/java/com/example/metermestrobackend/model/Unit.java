@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 @Entity
-@Table(name = "Unit")
+@Table(name = "Unit", indexes = {@Index(name = "idx_unit_society", columnList = "societyId"), @Index(name = "idx_unit_building", columnList = "buildingId")})
 @Data
 @NoArgsConstructor
 @EntityListeners(TenantEntityListener.class)
